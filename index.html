@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>태양궤도 카메라 시험판</title>
+<title>태양궤도 카메라 시험판 V0.3</title>
 <style>
 :root{--hi:#ffe600;--sun:#ffd400;--win:#ff9f43;--sum:#6fd0ff;--obs:#ff5252}
 *{box-sizing:border-box}
@@ -24,14 +24,23 @@ video,canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #bar button.on{background:var(--hi);color:#111;border-color:var(--hi)}
 #bar button:active{transform:scale(.96)}
 @media (orientation:landscape){
- #top{right:auto;width:200px;grid-template-columns:repeat(2,minmax(0,1fr));top:calc(env(safe-area-inset-top) + 6px);left:calc(env(safe-area-inset-left) + 6px)}
+ #top{right:auto;width:236px;grid-template-columns:repeat(2,minmax(0,1fr));top:calc(env(safe-area-inset-top) + 6px);left:calc(env(safe-area-inset-left) + 6px)}
  #legend{top:auto;bottom:calc(env(safe-area-inset-bottom) + 6px);left:calc(env(safe-area-inset-left) + 6px);max-width:200px}
- #bar{left:auto;right:calc(env(safe-area-inset-right) + 6px);top:calc(env(safe-area-inset-top) + 6px);bottom:calc(env(safe-area-inset-bottom) + 6px);width:190px;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr}
+ #top .v{font-size:16px}#legend{max-width:236px}#bar{left:auto;right:calc(env(safe-area-inset-right) + 6px);top:calc(env(safe-area-inset-top) + 6px);bottom:calc(env(safe-area-inset-bottom) + 6px);width:190px;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr}
 }
 #toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 132px);transform:translateX(-50%);padding:10px 14px;max-width:86vw;text-align:center;display:none;font-size:14px;white-space:pre-line}
 #panel{position:fixed;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 130px);max-height:58vh;overflow:auto;padding:12px 14px;display:none;font-size:13px;background:#000e}
-@media (orientation:landscape){#toast{bottom:calc(env(safe-area-inset-bottom) + 10px);max-width:46vw}#panel{left:220px;right:210px;top:8px;bottom:8px;max-height:none}}
+@media (orientation:landscape){#toast{bottom:calc(env(safe-area-inset-bottom) + 10px);max-width:46vw}#panel{left:252px;right:210px;top:8px;bottom:8px;max-height:none}}
 #panel.on{display:block}
+#panel{padding-top:0}
+#panel .ph{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;background:#000;margin:0 -14px 8px;padding:8px 10px;border-bottom:1px solid #fff3}
+#panel .ph b{font-size:15px;flex:1;text-align:center}
+#panel .ph .pb{min-width:44px;min-height:40px;margin:0;padding:0 8px;font-size:18px;border-color:#fff8}
+#panel.max{left:6px;right:6px;top:calc(env(safe-area-inset-top) + 6px);bottom:calc(env(safe-area-inset-bottom) + 130px);max-height:none}
+@media (orientation:landscape){#panel.max{left:6px;right:210px;top:6px;bottom:6px}}
+#toast .tx{position:absolute;top:2px;right:4px;min-width:36px;min-height:32px;border:0;background:none;color:#fff;font-size:16px}
+#toast{padding-right:40px!important}
+#bar button.open{outline:3px solid var(--hi);outline-offset:-3px}
 #panel h3{margin:2px 0 8px;font-size:15px}
 #panel table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 #panel td,#panel th{border-bottom:1px solid #333;padding:3px 4px;text-align:center;white-space:nowrap}
@@ -107,11 +116,11 @@ function sunpos(y,m,d,hour,lat,lon,tz=9){
 // ---------- 상태 ----------
 const MONTHS=[[1,20],[2,19],[3,21],[4,21],[5,21],[6,21],[7,23],[8,23],[9,23],[10,23],[11,22],[12,22]];
 const st={lat:36.35,lon:127.40,acc:null,gpsOk:false,a:null,b:null,g:null,decl:-8.5,off:0,fov:65,mode:'basic',obs:[{type:'bld',pts:[]}],cur:0,absolute:false};
-const KEY='camtest-v2';
+const KEY='camtest-v2'; /* V0.3도 V0.2 기록을 이어 씀 */
 try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');for(const k of ['decl','off','fov','mode','obs','cur'])if(s[k]!==undefined)st[k]=s[k]}catch(e){}
 if(!st.obs.length)st.obs=[{type:'bld',pts:[]}];if(st.cur>=st.obs.length)st.cur=st.obs.length-1;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({decl:st.decl,off:st.off,fov:st.fov,mode:st.mode,obs:st.obs,cur:st.cur}))}catch(e){}};
-const toast=(t,ms=3200)=>{const m=$('toast');m.textContent=t;m.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>m.style.display='none',ms)};
+const toast=(t,ms=3000)=>{const m=$('toast');m.innerHTML='<button class="tx" aria-label="닫기">✕</button><div></div>';m.querySelector('div').textContent=t;m.querySelector('.tx').onclick=()=>m.style.display='none';m.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>m.style.display='none',ms)};
 const TYPE={bld:'건물',mtn:'임야(산)'},KIND={L:'좌',H:'고',R:'우'};
 // ---------- 방향: W3C 회전행렬(ZXY), 세계좌표 x=동 y=북 z=위 ----------
 function rot(){const a=st.a*R,b=st.b*R,g=st.g*R,ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b),cg=Math.cos(g),sg=Math.sin(g);
@@ -141,20 +150,28 @@ function skyEl(az){let m=null;for(const o of st.obs){const e=obsEl(o,az);if(e!==
 // ---------- 궤도 ----------
 const yr=()=>new Date().getFullYear();
 function dayPath(m,d){const o=[];for(let h=4;h<=20;h+=0.25){const p=sunpos(yr(),m,d,h,st.lat,st.lon);o.push({h,az:p.az,el:p.alt})}return o}
+const hm=h=>{const t=Math.round(h*60);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+function dayInfo(m,d){const f=h=>sunpos(yr(),m,d,h,st.lat,st.lon);
+  let lo=8,hi=16;for(let i=0;i<40;i++){const a=lo+(hi-lo)/3,b=hi-(hi-lo)/3;if(f(a).alt<f(b).alt)lo=a;else hi=b}const nh=(lo+hi)/2,n=f(nh);
+  const up=h=>f(h).alt>-0.833; /* 공식 일출·일몰 기준: 해 윗가장자리+대기굴절 */
+  const cross=(a,b)=>{for(let i=0;i<40;i++){const c=(a+b)/2;if(up(a)===up(c))a=c;else b=c}return(a+b)/2};
+  const rh=cross(3,nh),sh=cross(nh,21);return{noonH:nh,noonAlt:n.alt,noonAz:n.az,riseH:rh,riseAz:f(rh).az,setH:sh,setAz:f(sh).az}}
 const monthCol=m=>{const k=Math.abs(6.5-m)/5.5;const r=Math.round(111+k*(255-111)),g=Math.round(208-k*(208-159)),b=Math.round(255-k*(255-67));return`rgb(${r},${g},${b})`};
 let cache={k:'',sets:[]};
 function sets(){const t=new Date(),k=[st.mode,st.lat.toFixed(2),st.lon.toFixed(2),t.toDateString()].join('|');if(cache.k===k)return cache.sets;
   const s=[];
-  if(st.mode==='basic'){s.push({p:dayPath(6,21),c:'#6fd0ff',w:2,icons:true,lab:'하지'});s.push({p:dayPath(12,22),c:'#ff9f43',w:2,icons:true,lab:'동지'});s.push({p:dayPath(t.getMonth()+1,t.getDate()),c:'#ffd400',w:3.5,icons:true,lab:'오늘'})}
-  else if(st.mode==='all'){for(const[m,d]of MONTHS)s.push({p:dayPath(m,d),c:monthCol(m),w:2,icons:false,noon:m+'월'})}
-  else{const m=+st.mode.slice(1),d=MONTHS[m-1][1];s.push({p:dayPath(6,21),c:'#6fd0ff88',w:1.5,dash:true});s.push({p:dayPath(12,22),c:'#ff9f4388',w:1.5,dash:true});s.push({p:dayPath(m,d),c:'#ffd400',w:3.5,icons:true,lab:m+'월'})}
+  const P=(m,d,o)=>Object.assign({p:dayPath(m,d),m,d},o);
+  if(st.mode==='basic'){s.push(P(6,21,{c:'#6fd0ff',w:2,icons:true,ticks:true,nums:true,noonLab:true}));s.push(P(12,22,{c:'#ff9f43',w:2,icons:false,ticks:true,noonLab:true,below:true}));s.push(P(t.getMonth()+1,t.getDate(),{c:'#ffd400',w:3.5,icons:true,ticks:true,nums:true,noonLab:true,rise:true}))}
+  else if(st.mode==='all'){for(const[m,d]of MONTHS)s.push(P(m,d,{c:monthCol(m),w:2,ticks:true,noon:m+'월'}))}
+  else{const m=+st.mode.slice(1),d=MONTHS[m-1][1];s.push(P(6,21,{c:'#6fd0ff88',w:1.5,dash:true}));s.push(P(12,22,{c:'#ff9f4388',w:1.5,dash:true}));s.push(P(m,d,{c:'#ffd400',w:3.5,icons:true,ticks:true,nums:true,noonLab:true,rise:true}))}
+  for(const S of s)S.info=dayInfo(S.m,S.d);
   cache={k,sets:s};return s}
 function legend(){const t=new Date(),md=`${t.getMonth()+1}/${t.getDate()}`;let h='';
   if(st.mode==='basic'){const near=Math.abs((Date.UTC(yr(),11,22)-Date.UTC(yr(),t.getMonth(),t.getDate()))/864e5)<=35||t.getMonth()===0&&t.getDate()<=25;
     h=`<div><i style="background:#ffd400"></i>노랑: 오늘(${md}) 궤도</div><div><i style="background:#ff9f43"></i>주황: 동지(12/22) — 1년 중 해가 가장 낮음</div><div><i style="background:#6fd0ff"></i>하늘: 하지(6/21) — 가장 높음</div>`+(near?`<div style="color:#ccc">※ 지금은 동지 무렵이라 노랑·주황 선이 거의 겹칩니다.</div>`:'')}
   else if(st.mode==='all')h=`<div><i style="background:${monthCol(6)}"></i>여름(높음) → <i style="background:${monthCol(12)}"></i>겨울(낮음)</div><div style="color:#ccc">12개월 대표일 궤도 · 12시 위치에 월 표시</div>`;
   else h=`<div><i style="background:#ffd400"></i>${st.mode.slice(1)}월 대표일 궤도</div><div style="color:#ccc">점선: 하지(위)·동지(아래) 참고선</div>`;
-  h+=`<div style="color:#ccc">☀ 6·9·12·15·18시 위치 · 빨간 면: 기록한 장애물</div>`;$('legend').innerHTML=`<div class="d">${h}<div style="color:#888">눌러서 접기</div></div><div class="m" style="color:#ccc">궤도 설명 ▾</div>`;$('legend').querySelector('.m').style.display=$('legend').classList.contains('min')?'block':'none'}
+  h+=`<div style="color:#ccc">☀ 3시간·눈금 1시간 간격 · ▲일출 ▼일몰 · 남중=가장 높은 점 · 빨간 면: 장애물</div>`;$('legend').innerHTML=`<div class="d">${h}<div style="color:#888">눌러서 접기</div></div><div class="m" style="color:#ccc">궤도 설명 ▾</div>`;$('legend').querySelector('.m').style.display=$('legend').classList.contains('min')?'block':'none'}
 $('legend').onclick=()=>{$('legend').classList.toggle('min');legend()};
 // ---------- 그리기 ----------
 const cv=$('c'),cx=cv.getContext('2d');
@@ -165,10 +182,19 @@ function sunIcon(x,y,r,label){cx.save();cx.translate(x,y);cx.strokeStyle='#ffd40
 function txt(t,x,y,col='#fff',sz=12,al='left'){cx.font=`bold ${sz}px system-ui`;cx.textAlign=al;cx.lineWidth=3;cx.strokeStyle='#000';cx.strokeText(t,x,y);cx.fillStyle=col;cx.fillText(t,x,y);cx.textAlign='left'}
 function drawPath(M,W,H,S){cx.strokeStyle=S.c;cx.lineWidth=S.w;cx.setLineDash(S.dash?[6,6]:[]);cx.beginPath();let on=false;
   for(const p of S.p){const s=p.el>-1?project(M,p.az,p.el,W,H):null;if(!s){on=false;continue}on?cx.lineTo(s[0],s[1]):cx.moveTo(s[0],s[1]);on=true}cx.stroke();cx.setLineDash([]);
-  for(const p of S.p){if(p.h%1||p.el<=0)continue;const s=project(M,p.az,p.el,W,H);if(!s)continue;
+  S.p.forEach((p,i)=>{if(p.h%1||p.el<=0)return;const s=project(M,p.az,p.el,W,H);if(!s)return;
+    if(S.ticks){const a=S.p.at(Math.max(0,i-1)),b=S.p.at(Math.min(S.p.length-1,i+1)),sa=project(M,a.az,a.el,W,H),sb=project(M,b.az,b.el,W,H);
+      if(sa&&sb){let tx=sb[0]-sa[0],ty=sb[1]-sa[1];const l=Math.hypot(tx,ty)||1;const nx=-ty/l,ny=tx/l;
+        cx.strokeStyle=S.c;cx.lineWidth=2;cx.beginPath();cx.moveTo(s[0]-nx*7,s[1]-ny*7);cx.lineTo(s[0]+nx*7,s[1]+ny*7);cx.stroke();
+        if(S.nums&&!(S.icons&&p.h%3===0)){const ox=ny>0?-nx:nx,oy=ny>0?-ny:ny;txt(String(p.h),s[0]+ox*17,s[1]+oy*17+4,S.c,11,'center')}}}
     if(S.icons&&p.h%3===0)sunIcon(s[0],s[1],p.h===12?9:7,p.h+'시');
-    else if(!S.dash){cx.fillStyle=S.c;cx.beginPath();cx.arc(s[0],s[1],2.5,0,7);cx.fill()}
-    if(S.noon&&p.h===12)txt(S.noon,s[0]+6,s[1]-6,S.c,12)}}
+    if(S.noon&&p.h===12)txt(S.noon,s[0]+6,s[1]-8,S.c,12)});
+  const I=S.info;if(!I)return;
+  if(S.noonLab&&I.noonAlt>0){const s=project(M,I.noonAz,I.noonAlt,W,H);if(s){cx.fillStyle=S.c;cx.beginPath();cx.moveTo(s[0],s[1]-6);cx.lineTo(s[0]+5,s[1]);cx.lineTo(s[0],s[1]+6);cx.lineTo(s[0]-5,s[1]);cx.fill();
+    txt(`${S.below?'동지 ':''}남중 ${I.noonAlt.toFixed(1)}° (${hm(I.noonH)})`,s[0],S.below?s[1]+22:s[1]-24,S.c,12,'center')}}
+  if(S.rise){for(const[h,az,lab,up]of[[I.riseH,I.riseAz,'일출',true],[I.setH,I.setAz,'일몰',false]]){const s=project(M,az,0,W,H);if(!s)continue;
+    cx.fillStyle=S.c;cx.beginPath();if(up){cx.moveTo(s[0],s[1]-9);cx.lineTo(s[0]+7,s[1]+3);cx.lineTo(s[0]-7,s[1]+3)}else{cx.moveTo(s[0],s[1]+9);cx.lineTo(s[0]+7,s[1]-3);cx.lineTo(s[0]-7,s[1]-3)}cx.fill();
+    txt(`${lab} ${hm(h)} (${az.toFixed(0)}°)`,s[0],s[1]-14,S.c,12,'center')}}}
 function drawSouth(M,W,H,hd){const s0=project(M,180,0,W,H),s1=project(M,180,6,W,H);
   if(s0&&s1&&s0[0]>0&&s0[0]<W&&s0[1]>0&&s0[1]<H){const dx=s0[0]-s1[0],dy=s0[1]-s1[1],l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l,tx=s0[0]-ux*70,ty=s0[1]-uy*70;
     cx.strokeStyle='#4dff88';cx.fillStyle='#4dff88';cx.lineWidth=4;cx.beginPath();cx.moveTo(tx,ty);cx.lineTo(s0[0]-ux*14,s0[1]-uy*14);cx.stroke();
@@ -227,50 +253,61 @@ $('bNew').onclick=()=>{const o=st.obs[st.cur];if(!o.pts.length){toast('지금 �
 $('bType').onclick=()=>{const o=st.obs[st.cur];o.type=o.type==='bld'?'mtn':'bld';save();guide();
   toast(o.type==='bld'?'건물: ◧좌방위 → ▲고도점(지붕선, 여러 개) → ◨우방위 순서로 기록':'임야(산): 능선을 왼쪽에서 오른쪽으로 따라가며 ▲고도점을 여러 번 기록',4000)};
 // ---------- 패널 ----------
-function open(html,bind){$('toast').style.display='none';const p=$('panel');p.innerHTML=html+'<div style="margin-top:8px"><button data-a="close">닫기</button></div>';p.classList.add('on');
-  p.querySelectorAll('[data-a="close"]').forEach(b=>b.onclick=()=>p.classList.remove('on'));if(bind)bind(p)}
+let openId=null;
+function closeP(){const p=$('panel');p.classList.remove('on','max');openId=null;document.querySelectorAll('#bar button').forEach(b=>b.classList.remove('open'))}
+// id: 메뉴 버튼 id. 같은 메뉴를 다시 누르면 닫힘. keep=true면 내용만 다시 그림
+function open(id,title,html,bind,keep){if(!keep&&openId===id){closeP();return}
+  $('toast').style.display='none';const p=$('panel'),mx=p.classList.contains('max')&&keep;
+  p.innerHTML=`<div class="ph"><button class="pb" id="pmax" aria-label="확대">${mx?'⤡':'⤢'}</button><b>${title}</b><button class="pb" id="pcl" aria-label="닫기">✕</button></div><div class="pc">${html}</div>`;
+  p.classList.add('on');if(!keep)p.classList.remove('max');openId=id;p.scrollTop=0;
+  document.querySelectorAll('#bar button').forEach(b=>b.classList.toggle('open',b.id===id));
+  p.querySelector('#pcl').onclick=closeP;
+  p.querySelector('#pmax').onclick=()=>{const on=p.classList.toggle('max');p.querySelector('#pmax').textContent=on?'⤡':'⤢'};
+  if(bind)bind(p)}
 $('bPath').onclick=()=>{const opt=[['basic','기본\n오늘·동지·하지'],['all','12개월\n전체']].concat(MONTHS.map(([m])=>['m'+m,m+'월']));
-  open(`<h3>태양궤도 표시 선택</h3><div class="grid">${opt.map(([k,t])=>`<button data-m="${k}" class="${st.mode===k?'sel':''}" style="white-space:pre-line">${t}</button>`).join('')}</div>
-  <p style="color:#ccc">각 월은 대표일(절기 무렵) 하루의 궤도입니다. ☀ 그림은 12시 기준 3시간 간격(6·9·12·15·18시) 위치입니다.</p>`,
-  p=>p.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{st.mode=b.dataset.m;save();legend();guide();p.classList.remove('on')}))};
+  open('bPath','태양궤도 표시 선택',`<div class="grid">${opt.map(([k,t])=>`<button data-m="${k}" class="${st.mode===k?'sel':''}" style="white-space:pre-line">${t}</button>`).join('')}</div>
+  <p style="color:#ccc">각 월은 대표일(절기 무렵) 하루의 궤도입니다. ☀ 그림은 12시 기준 3시간 간격(6·9·12·15·18시), 작은 눈금은 1시간 간격입니다. 굵은 궤도에는 일출·일몰 시각과 남중 고도각을 표시합니다.</p>`,
+  p=>p.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{st.mode=b.dataset.m;save();legend();guide();closeP()}))};
 function result(){
   const usable=st.obs.filter(o=>o.pts.length>=2);
   let list=st.obs.map((o,i)=>`<tr><td>${i+1}</td><td>${TYPE[o.type]}</td><td style="text-align:left">${o.pts.map(p=>`${KIND[p.k]}(${p.az}°,${p.el}°)`).join(' ')||'—'}</td><td><button data-del="${i}" style="min-height:34px;padding:2px 8px">삭제</button></td></tr>`).join('');
-  if(!usable.length)return `<h3>간섭 결과</h3><p>장애물마다 점을 2개 이상 기록해야 계산할 수 있습니다.</p><table>${list}</table>`;
+  if(!usable.length)return `<p>장애물마다 점을 2개 이상 기록해야 계산할 수 있습니다.</p><table>${list}</table>`;
   const hrs=[];for(let h=6;h<=18;h++)hrs.push(h);let rows='',txt2='월\t'+hrs.join('\t')+'\n';
   for(const[m,d]of MONTHS){let r=`<td>${m}월</td>`,t=m+'월';for(const h of hrs){let sh=0,up=0;
       for(let q=0;q<4;q++){const p=sunpos(yr(),m,d,h+q/4,st.lat,st.lon);if(p.alt<=0)continue;up++;const s=skyEl(p.az);if(s!==null&&p.alt<s)sh++}
       const x=up&&sh?Math.round(sh/up*100):0;r+=`<td class="${x?'x':''}">${up?(x?x+'%':''):'·'}</td>`;t+='\t'+(up?x:'')}rows+=`<tr>${r}</tr>`;txt2+=t+'\n'}
   window.__txt=`위치 ${st.lat.toFixed(5)}, ${st.lon.toFixed(5)}\n`+st.obs.map((o,i)=>`장애물${i+1} ${TYPE[o.type]}: `+o.pts.map(p=>`${KIND[p.k]}${p.az}/${p.el}`).join(' ')).join('\n')+`\n음영 비율(%, 시각별)\n${txt2}`;
-  return `<h3>간섭 결과 — 붉은 칸: 해가 장애물에 가림(그 시간 중 비율)</h3><div style="overflow-x:auto"><table><tr><th></th>${hrs.map(h=>`<th>${h}</th>`).join('')}</tr>${rows}</table></div>
+  return `<p>붉은 칸: 해가 장애물에 가림(그 시간 중 비율)</p><div style="overflow-x:auto"><table><tr><th></th>${hrs.map(h=>`<th>${h}</th>`).join('')}</tr>${rows}</table></div>
   <p style="color:#ccc">위치 ${st.lat.toFixed(4)}, ${st.lon.toFixed(4)} · 각 월 대표일 기준 · 현장 사전검토용</p>
   <h3>기록한 장애물</h3><div style="overflow-x:auto"><table>${list}</table></div><button id="cp">결과 복사</button><button id="clr">모두 지우기</button>`}
-function bindRes(p){p.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{st.obs.splice(+b.dataset.del,1);if(!st.obs.length)st.obs=[{type:'bld',pts:[]}];st.cur=Math.min(st.cur,st.obs.length-1);save();guide();open(result(),bindRes)});
+function bindRes(p){p.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{st.obs.splice(+b.dataset.del,1);if(!st.obs.length)st.obs=[{type:'bld',pts:[]}];st.cur=Math.min(st.cur,st.obs.length-1);save();guide();open('bRes','간섭 결과',result(),bindRes,true)});
   const c=p.querySelector('#cp');if(c)c.onclick=async()=>{try{await navigator.clipboard.writeText(window.__txt);toast('복사했습니다')}catch(e){toast('복사 실패')}};
-  const x=p.querySelector('#clr');if(x)x.onclick=()=>{st.obs=[{type:'bld',pts:[]}];st.cur=0;save();guide();open(result(),bindRes)}}
-$('bRes').onclick=()=>open(result(),bindRes);
+  const x=p.querySelector('#clr');if(x)x.onclick=()=>{st.obs=[{type:'bld',pts:[]}];st.cur=0;save();guide();open('bRes','간섭 결과',result(),bindRes,true)}}
+$('bRes').onclick=()=>open('bRes','간섭 결과',result(),bindRes);
 $('bSun').onclick=()=>{if(st.a===null)return;const v=aim(rot()),n=new Date(),s=sunpos(n.getFullYear(),n.getMonth()+1,n.getDate(),n.getHours()+n.getMinutes()/60,st.lat,st.lon);
   if(s.alt<3){toast('해가 너무 낮거나 졌습니다. 해가 보일 때 사용하세요.');return}
   const d=((s.az-v.hd+540)%360)-180;st.off+=d;save();toast(`태양 보정 완료: ${d>=0?'+':''}${d.toFixed(1)}° (누적 ${st.off.toFixed(1)}°)\n조준점을 해에 맞춘 상태에서 누르는 기능입니다.\n※ 해를 눈으로 직접 보지 말고 화면으로만 맞추세요.`,5000)};
-function settings(){return `<h3>설정</h3>
+function settings(){return `
   <p><label class="s">자기 편차 <input id="dc" type="range" min="-12" max="0" step="0.5" value="${st.decl}"><span id="dcv">${st.decl}°</span></label></p>
   <p style="color:#ccc">나침반 북쪽(자북)과 지도 북쪽(진북) 차이. 국내 약 8~9° 서쪽(추정치). 해가 보이면 ◎태양 보정이 더 정확합니다.</p>
   <p><label class="s">카메라 화각(긴 변) <input id="fv" type="range" min="40" max="100" step="1" value="${st.fov}"><span id="fvv">${st.fov}°</span></label></p>
   <p style="color:#ccc">궤도선·장애물 표시가 실제 풍경과 어긋나 보이면 조절. 방위·고도 숫자에는 영향 없음.</p>
   <p>태양 보정 누적 ${st.off.toFixed(1)}° <button id="ro">보정 초기화</button></p>
   <p style="color:#ccc">센서: ${st.absolute?'절대 방위':'기본 방위'} · GPS ${st.gpsOk?'수신 중 ±'+Math.round(st.acc)+'m':'대기'} · 화면 ${Math.round(scrAng()/R)}°</p>
-  <button id="hp">도움말(시작 안내) 다시 보기</button>`}
-$('bMore').onclick=()=>open(settings(),p=>{
+  <button id="hp">도움말 보기</button>`}
+function bindSet(p){
   p.querySelector('#dc').oninput=e=>{st.decl=+e.target.value;p.querySelector('#dcv').textContent=st.decl+'°';save()};
   p.querySelector('#fv').oninput=e=>{st.fov=+e.target.value;p.querySelector('#fvv').textContent=st.fov+'°';save()};
-  p.querySelector('#ro').onclick=()=>{st.off=0;save();$('bMore').onclick()};
-  p.querySelector('#hp').onclick=()=>{p.classList.remove('on');showHelp(false)}});
+  p.querySelector('#ro').onclick=()=>{st.off=0;save();open('bMore','설정',settings(),bindSet,true)};
+  p.querySelector('#hp').onclick=()=>open('bMore','도움말',helpHtml(),null,true)}
+$('bMore').onclick=()=>open('bMore','설정',settings(),bindSet);
 // ---------- 시작 안내 ----------
-function showHelp(first){$('help').innerHTML=`<h1>태양궤도 카메라 시험판 V0.2</h1>
+function helpHtml(){return `<h1 style="font-size:18px">태양궤도 카메라 시험판 V0.3</h1>
 <p>카메라 화면 위에 방위·고도·태양궤도를 겹쳐 보여주고, 건물·산 같은 장애물을 기록해 월별·시간별 음영을 계산합니다. 현장 사전검토용입니다.</p>
 <h2>화면 구성</h2><table>
 <tr><td>위 정보창</td><td>조준점(가운데 원)이 향한 방위·고도각, 수평 기울기(초록=수평), GPS 정확도, 다음 할 일 안내</td></tr>
-<tr><td>궤도 설명</td><td><span class="sw" style="background:#ffd400"></span>오늘 <span class="sw" style="background:#ff9f43"></span>동지 <span class="sw" style="background:#6fd0ff"></span>하지 · ☀는 6·9·12·15·18시 위치 · 초록 화살표는 정남</td></tr>
+<tr><td>궤도 설명</td><td><span class="sw" style="background:#ffd400"></span>오늘 <span class="sw" style="background:#ff9f43"></span>동지 <span class="sw" style="background:#6fd0ff"></span>하지 · ☀는 6·9·12·15·18시, 작은 눈금·숫자는 1시간 간격 · 굵은 궤도에 일출·일몰 시각과 남중 고도각 · 초록 화살표는 정남</td></tr>
+<tr><td>팝업창</td><td>메뉴 내용은 모두 팝업에 표시. 왼쪽 위 ⤢ 확대(전체 화면), 오른쪽 위 ✕ 닫기. 같은 메뉴를 다시 눌러도 닫힘</td></tr>
 <tr><td>아래 메뉴</td><td>2줄 10개 버튼(가로 화면에서는 오른쪽 2열)</td></tr></table>
 <h2>메뉴</h2><table>
 <tr><td>◧ 좌방위</td><td>장애물 <b>왼쪽 끝</b>을 조준하고 누름 → 가로 시작 위치(방위) 기록</td></tr>
@@ -288,7 +325,8 @@ function showHelp(first){$('help').innerHTML=`<h1>태양궤도 카메라 시험�
 <p><b>임야(산)</b>: 능선을 왼쪽부터 오른쪽으로 따라가며 ▲고도점을 여러 번(봉우리·골짜기마다)</p>
 <p>모든 점은 방위와 고도를 함께 기록합니다. 좌·우방위는 장애물의 가로 범위를, 고도점은 높이를 정하는 데 씁니다.</p>
 <h2>주의</h2><p>휴대폰을 8자로 몇 번 돌리면 나침반이 보정됩니다. 해를 눈으로 직접 보지 마세요. 철 구조물·차량 옆에서는 방위가 틀어질 수 있습니다.</p>
-<button class="go" id="okgo">${first?'확인하고 시작 (카메라·위치 권한 허용)':'확인'}</button>`;
+`}
+function showHelp(first){$('help').innerHTML=helpHtml()+`<button class="go" id="okgo">${first?'확인하고 시작 (카메라·위치 권한 허용)':'확인'}</button>`;
   $('start').style.display='block';$('okgo').onclick=()=>{$('start').style.display='none';if(first)start()}}
 // ---------- 시작 ----------
 function onOri(e){if(e.alpha===null)return;st.a=e.alpha;st.b=e.beta;st.g=e.gamma}
