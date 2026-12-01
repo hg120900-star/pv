@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>태양궤도 카메라 시험판 V0.7</title>
+<title>태양궤도 카메라 시험판 V0.8</title>
 <style>
 :root{--hi:#ffe600;--sun:#ffd400;--win:#ff9f43;--sum:#6fd0ff;--obs:#ff5252}
 *{box-sizing:border-box}
@@ -82,6 +82,22 @@ input[type=range]{flex:1;accent-color:var(--hi)}
  #bar button{min-height:30px;font-size:9.5px;padding:2px 1px;border-radius:6px}#bar button b{font-size:11px}
  #panel{left:192px;right:126px}#panel.max{right:126px}
 }
+/* V0.8: 팝업은 화면 폭에 맞춰 줄어듦(가로 스크롤 없음) */
+#panel{left:6px;right:6px;font-size:clamp(10px,2.9vw,13px)}
+@media (orientation:landscape){#panel{left:6px;right:124px;font-size:clamp(10px,1.6vw,13px)}body.barMin #panel{right:6px}}
+#panel table.ft{width:100%;table-layout:fixed;font-size:clamp(7.5px,2.3vw,11.5px)}
+@media (orientation:landscape){#panel table.ft{font-size:clamp(8px,1.35vw,11.5px)}}
+#panel table.ft td,#panel table.ft th{white-space:nowrap;overflow:hidden;text-overflow:clip;padding:2px 1px}
+#panel table.ft th{font-weight:600;color:#ccc;white-space:normal;line-height:1.15}
+#panel .kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+@media (max-width:520px){#panel .kpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#panel .kpi div{border:1px solid #fff3;border-radius:6px;padding:5px 6px}
+#panel .kpi span{display:block;font-size:.8em;color:#ccc}#panel .kpi b{display:block;font-size:1.25em}#panel .kpi i{font-style:normal;font-size:.75em;color:#aaa}
+#panel .kpi .bad b{color:#ff8a80}
+#panel .src{font-size:.78em;color:#aaa;margin:3px 0 8px}
+#panel .fg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#panel .fg label{display:flex;flex-direction:column;font-size:.85em;color:#ccc}
+#panel input[type=number],#panel input:not([type]),#panel select{font:inherit;min-height:36px;border-radius:6px;border:1px solid #fff6;background:#111;color:#fff;padding:4px 6px;max-width:100%}
 </style>
 </head>
 <body>
@@ -132,15 +148,15 @@ function sunpos(y,m,d,hour,lat,lon,tz=9){
   const cz=Math.sin(la)*Math.sin(dr)+Math.cos(la)*Math.cos(dr)*Math.cos(ha);
   const alt=90-Math.acos(Math.max(-1,Math.min(1,cz)))/R;
   const az=((Math.atan2(Math.sin(ha),Math.cos(ha)*Math.sin(la)-Math.tan(dr)*Math.cos(la))/R+180)%360+360)%360;
-  return {alt,az};
+  return {alt,az,dec,ha:ha/R};
 }
 // ---------- 상태 ----------
 const MONTHS=[[1,20],[2,19],[3,21],[4,21],[5,21],[6,21],[7,23],[8,23],[9,23],[10,23],[11,22],[12,22]];
-const st={lat:36.35,lon:127.40,acc:null,gpsOk:false,a:null,b:null,g:null,decl:-8.5,off:0,fov:65,mode:'basic',obs:[{type:'bld',pts:[]}],cur:0,absolute:false};
+const st={lat:36.35,lon:127.40,acc:null,gpsOk:false,a:null,b:null,g:null,decl:-8.5,off:0,fov:65,mode:'basic',obs:[{type:'bld',pts:[]}],cur:0,absolute:false,cap:100,tilt:30,paz:180,pr:0.8,irr:'auto',irrManual:'',nasa:null,nasaFail:false};
 const KEY='camtest-v2'; /* V0.3도 V0.2 기록을 이어 씀 */
-try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');for(const k of ['decl','off','fov','mode','obs','cur'])if(s[k]!==undefined)st[k]=s[k]}catch(e){}
+try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');for(const k of ['decl','off','fov','mode','obs','cur','cap','tilt','paz','pr','irr','irrManual','nasa'])if(s[k]!==undefined)st[k]=s[k]}catch(e){}
 if(!st.obs.length)st.obs=[{type:'bld',pts:[]}];if(st.cur>=st.obs.length)st.cur=st.obs.length-1;
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({decl:st.decl,off:st.off,fov:st.fov,mode:st.mode,obs:st.obs,cur:st.cur}))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({decl:st.decl,off:st.off,fov:st.fov,mode:st.mode,obs:st.obs,cur:st.cur,cap:st.cap,tilt:st.tilt,paz:st.paz,pr:st.pr,irr:st.irr,irrManual:st.irrManual,nasa:st.nasa}))}catch(e){}};
 const toast=(t,ms=3000)=>{const m=$('toast');m.innerHTML='<button class="tx" aria-label="닫기">✕</button><div></div>';m.querySelector('div').textContent=t;m.querySelector('.tx').onclick=()=>m.style.display='none';m.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>m.style.display='none',ms)};
 const TYPE={bld:'건물',mtn:'임야(산)'},KIND={L:'좌',H:'고',R:'우'};
 // ---------- 방향: W3C 회전행렬(ZXY), 세계좌표 x=동 y=북 z=위 ----------
@@ -314,22 +330,115 @@ $('bPath').onclick=()=>{const opt=[['basic','기본\n오늘·동지·하지'],['
   open('bPath','태양궤도 표시 선택',`<div class="grid">${opt.map(([k,t])=>`<button data-m="${k}" class="${st.mode===k?'sel':''}" style="white-space:pre-line">${t}</button>`).join('')}</div>
   <p style="color:#ccc">각 월은 대표일(절기 무렵) 하루의 궤도입니다. ☀ 그림은 12시 기준 3시간 간격(6·9·12·15·18시), 작은 눈금은 1시간 간격입니다. 굵은 궤도에는 일출·일몰 시각과 남중 고도각을 표시합니다.</p>`,
   p=>p.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{st.mode=b.dataset.m;save();legend();guide();closeP()}))};
+// ===== V0.8 발전량·음영 손실 분석 =====
+// 일사량 자료: ① NASA POWER 장기평균(현재 GPS, 온라인) ② 국내 16개 지점 평균(KIER, 1982~2008) ③ 직접 입력
+const KIER=[2.24,3.01,3.77,4.68,5.05,4.70,4.11,4.21,3.75,3.34,2.40,2.04]; // kWh/m²/day, 조덕기·강용혁(2010) 표1 평균
+const MDAYS=[31,28,31,30,31,30,31,31,30,31,30,31];
+function ghi(){
+  if(st.irr==='manual'){const v=String(st.irrManual||'').split(/[\s,]+/).map(Number).filter(x=>x>0);if(v.length===12)return{v,src:'직접 입력'}}
+  if(st.irr!=='kier'&&st.nasa&&Math.abs(st.nasa.lat-st.lat)<0.3&&Math.abs(st.nasa.lon-st.lon)<0.3)return{v:st.nasa.vals,src:`NASA POWER 장기평균 (${st.nasa.lat.toFixed(2)}, ${st.nasa.lon.toFixed(2)})`};
+  return{v:KIER,src:'국내 16개 지점 평균 (한국에너지기술연구원, 1982~2008)'+(st.irr==='auto'&&st.nasaFail?' — NASA 자료를 받지 못해 대체':'')}}
+let nasaBusy=false;
+function fetchNasa(force){if(nasaBusy||st.irr==='kier'||!st.gpsOk)return;
+  if(!force&&st.nasa&&Math.abs(st.nasa.lat-st.lat)<0.3&&Math.abs(st.nasa.lon-st.lon)<0.3)return;
+  nasaBusy=true;const la=+st.lat.toFixed(3),lo=+st.lon.toFixed(3);
+  fetch(`https://power.larc.nasa.gov/api/temporal/climatology/point?parameters=ALLSKY_SFC_SW_DWN&community=RE&longitude=${lo}&latitude=${la}&format=JSON`)
+   .then(r=>r.json()).then(j=>{const p=j.properties.parameter.ALLSKY_SFC_SW_DWN;
+     let v=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'].map(k=>+p[k]);
+     if(v.some(x=>x>12))v=v.map(x=>x/3.6); // MJ → kWh
+     if(v.every(x=>x>0&&x<12)){st.nasa={lat:la,lon:lo,vals:v.map(x=>+x.toFixed(2))};st.nasaFail=false;save();if(openId==='bRes')open('bRes','간섭 결과·발전량 분석',result(),bindRes,true)}})
+   .catch(()=>{st.nasaFail=true}).finally(()=>{nasaBusy=false})}
+// 한 달 대표일의 경사면 일사·음영 손실 (5분 간격)
+// 수평 전일사 H → 산란비(Erbs 월평균식) → 시간 분배(Collares-Pereira·Rabl, Liu-Jordan) → 경사면(등방성 산란, 지면반사 0.2)
+// 음영: 해가 장애물 윤곽보다 낮으면 직달 성분 0 (산란·반사는 유지)
+function monthCalc(mi,H,shade){const[m,d]=MONTHS[mi],y=yr(),la=st.lat*R,be=st.tilt*R,pa=st.paz*R,rho=0.2;
+  const n=(Date.UTC(y,m-1,d)-Date.UTC(y,0,0))/864e5,dec=sunpos(y,m,d,12,st.lat,st.lon).dec*R;
+  const ws=Math.acos(Math.max(-1,Math.min(1,-Math.tan(la)*Math.tan(dec))));
+  const H0=24/Math.PI*1.367*(1+0.033*Math.cos(2*Math.PI*n/365))*(Math.cos(la)*Math.cos(dec)*Math.sin(ws)+ws*Math.sin(la)*Math.sin(dec));
+  const KT=Math.min(0.8,H/H0),wsd=ws/R;
+  const fd=wsd<=81.4?1.391-3.560*KT+4.189*KT*KT-2.137*KT**3:1.311-3.022*KT+3.427*KT*KT-1.821*KT**3,Hd=H*fd;
+  const a=0.409+0.5016*Math.sin(ws-60*R),b=0.6609-0.4767*Math.sin(ws-60*R),den=Math.sin(ws)-ws*Math.cos(ws);
+  const nv=[Math.sin(be)*Math.sin(pa),Math.sin(be)*Math.cos(pa),Math.cos(be)],dt=1/12,S=[];let sT=0,sD=0;
+  for(let t=3;t<21;t+=dt){const p=sunpos(y,m,d,t+dt/2,st.lat,st.lon),w=p.ha*R;if(Math.abs(w)>=ws||p.alt<=0)continue;
+    const rt=(a+b*Math.cos(w))*(Math.cos(w)-Math.cos(ws)),rd=Math.cos(w)-Math.cos(ws);if(rt<=0)continue;S.push({t,p,rt,rd});sT+=rt;sD+=rd}
+  const hr=new Array(24).fill(0),hrS=new Array(24).fill(0);let Ht=0,HtS=0,bm=0;
+  for(const q of S){const I=H*q.rt/sT,Id=Hd*q.rd/sD,Ib=Math.max(0,I-Id),al=q.p.alt*R,az=q.p.az*R;
+    const sv=[Math.sin(az)*Math.cos(al),Math.cos(az)*Math.cos(al),Math.sin(al)],ct=Math.max(0,sv[0]*nv[0]+sv[1]*nv[1]+sv[2]*nv[2]);
+    const beam=Ib*Math.min(ct/Math.max(Math.sin(al),0.087),8),dif=Id*(1+Math.cos(be))/2+I*rho*(1-Math.cos(be))/2;
+    const sk=shade?skyEl(q.p.az):null,hid=sk!==null&&q.p.alt<sk,v=beam+dif,vS=hid?dif:v,h=Math.floor(q.t+dt/2);
+    Ht+=v;HtS+=vS;bm+=beam;hr[h]+=v;hrS[h]+=vS}
+  return{m,H,Hd,KT,Ht,HtS,beam:bm,hr,hrS}}
+function analysis(){const g=ghi(),shade=st.obs.some(o=>o.pts.length>=2),PR=st.pr,cap=st.cap;
+  const M=g.v.map((H,i)=>{const c=monthCalc(i,H,shade),days=MDAYS[i];
+    return{...c,days,psh:c.Ht*PR,pshS:c.HtS*PR,E:c.Ht*PR*days*cap,ES:c.HtS*PR*days*cap,loss:c.Ht>0?(1-c.HtS/c.Ht)*100:0}});
+  const sum=k=>M.reduce((s,x)=>s+x[k],0),E=sum('E'),ES=sum('ES');
+  const hourLoss=new Array(24).fill(0);M.forEach(x=>x.hr.forEach((v,h)=>hourLoss[h]+=(v-x.hrS[h])*PR*x.days*cap));
+  return{g,M,E,ES,lossE:E-ES,lossP:E>0?(1-ES/E)*100:0,psh:E/cap/365,pshS:ES/cap/365,Hy:M.reduce((s,x)=>s+x.H*x.days,0)/365,Hty:M.reduce((s,x)=>s+x.Ht*x.days,0)/365,hourLoss,shade}}
+// ---- 그래프 1: 태양궤도·장애물 분석도 (방위 0~360°, 고도 −20~90°) ----
+function sunChart(){const W=720,H=430,l=42,r=12,t=14,b=44,X=az=>l+az/360*(W-l-r),Y=el=>t+(90-el)/110*(H-t-b);
+  let o=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;background:#fff;border-radius:6px;display:block" font-family="system-ui" font-size="11">`;
+  for(let e=-20;e<=90;e+=10)o+=`<line x1="${l}" x2="${W-r}" y1="${Y(e)}" y2="${Y(e)}" stroke="#ddd"/><text x="${l-4}" y="${Y(e)+4}" text-anchor="end" fill="#555">${e}</text>`;
+  for(let a=0;a<=360;a+=15)o+=`<line y1="${t}" y2="${H-b}" x1="${X(a)}" x2="${X(a)}" stroke="${a%90?'#eee':'#333'}" ${a%90||a===0||a===360?'':'stroke-dasharray="5 4"'}/>`;
+  [[0,'북'],[90,'동'],[180,'남'],[270,'서'],[360,'북']].forEach(([a,n])=>{o+=`<text x="${X(a)}" y="${H-b+16}" text-anchor="middle" fill="#333">${a.toFixed(0)}</text><text x="${X(a)}" y="${H-6}" text-anchor="middle" fill="#c00" font-weight="700">${n}</text>`});
+  o+=`<line x1="${l}" x2="${W-r}" y1="${Y(0)}" y2="${Y(0)}" stroke="#e00" stroke-width="1.6"/><text x="${W-r-4}" y="${Y(0)-5}" text-anchor="end" fill="#e00" font-weight="700">지평선</text>`;
+  const G=[[6],[5,7],[4,8],[3,9],[2,10],[1,11],[12]];let lg='';
+  G.forEach((g,gi)=>{const m=g[0],d=MONTHS[m-1][1],c=monthCol(m).replace('rgb','rgb');let pts=[];
+    for(let h=4;h<=20.01;h+=0.25){const p=sunpos(yr(),m,d,h,st.lat,st.lon);if(p.alt>-20)pts.push(`${X(p.az).toFixed(1)},${Y(p.alt).toFixed(1)}`)}
+    o+=`<polyline points="${pts.join(' ')}" fill="none" stroke="${c}" stroke-width="1.4" stroke-dasharray="2 3"/>`;
+    for(const mm of g){const dd=MONTHS[mm-1][1];for(let h=4;h<=20;h++){const p=sunpos(yr(),mm,dd,h,st.lat,st.lon);if(p.alt<-20)continue;
+        o+=`<circle cx="${X(p.az).toFixed(1)}" cy="${Y(p.alt).toFixed(1)}" r="2.6" fill="${c}" stroke="#555" stroke-width=".4"/>`;
+        if((mm===6||mm===12)&&h>=5&&h<=19)o+=`<text x="${X(p.az).toFixed(1)}" y="${(Y(p.alt)+(mm===6?-6:13)).toFixed(1)}" text-anchor="middle" fill="#333" font-size="9.5">${h}시</text>`}}
+    lg+=`<tspan x="0" dy="${gi?14:0}" fill="${c}">●</tspan><tspan fill="#333"> ${g.join('·')}월</tspan>`});
+  st.obs.forEach((ob,i)=>{const p=prof(ob);if(!p)return;const pts=[];for(let A=p.lo;A<=p.hi+1e-6;A+=Math.max(0.5,(p.hi-p.lo)/60))pts.push([((A%360)+360)%360,obsEl(ob,A)]);
+    const poly=[[pts[0][0],0],...pts,[pts.at(-1)[0],0]].map(q=>`${X(q[0]).toFixed(1)},${Y(q[1]).toFixed(1)}`).join(' ');
+    o+=`<polygon points="${poly}" fill="#1f3f8f22" stroke="#1f3f8f" stroke-width="2" stroke-dasharray="6 4"/>`;
+    for(const q of ob.pts)o+=`<rect x="${X(q.az)-3}" y="${Y(q.el)-3}" width="6" height="6" fill="#c00"/><text x="${X(q.az)}" y="${Y(q.el)-7}" text-anchor="middle" fill="#c00" font-size="10" font-weight="700">${q.az.toFixed(0)}, ${q.el.toFixed(0)}</text>`;
+    o+=`<text x="${X(pts[0][0])}" y="${Y(0)+14}" fill="#1f3f8f" font-weight="700">${i+1}</text>`});
+  o+=`<text x="${W-r-70}" y="${t+16}" font-size="11">${lg}</text>`.replace(/tspan x="0"/g,`tspan x="${W-r-70}"`);
+  return o+'</svg>'}
+// ---- 그래프 2: 월별 발전량 (음영 전/후) ----
+function barChart(A){const W=720,H=230,l=46,r=10,t=16,b=26,mx=Math.max(...A.M.map(x=>x.E))*1.1||1,bw=(W-l-r)/12;
+  let o=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;background:#fff;border-radius:6px;display:block;margin-top:6px" font-family="system-ui" font-size="11">`;
+  const Y=v=>t+(1-v/mx)*(H-t-b),step=Math.pow(10,Math.floor(Math.log10(mx/4))),tk=Math.ceil(mx/4/step)*step;
+  for(let v=0;v<=mx;v+=tk)o+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e5e5e5"/><text x="${l-4}" y="${Y(v)+4}" text-anchor="end" fill="#555">${Math.round(v).toLocaleString()}</text>`;
+  A.M.forEach((x,i)=>{const x0=l+i*bw;o+=`<rect x="${x0+bw*0.14}" y="${Y(x.E)}" width="${bw*0.34}" height="${Y(0)-Y(x.E)}" fill="#b9c4d6"/><rect x="${x0+bw*0.52}" y="${Y(x.ES)}" width="${bw*0.34}" height="${Y(0)-Y(x.ES)}" fill="#1f6fd1"/>`;
+    if(x.loss>=0.5)o+=`<text x="${x0+bw*0.5}" y="${Y(x.E)-4}" text-anchor="middle" fill="#c00" font-size="10">−${x.loss.toFixed(0)}%</text>`;
+    o+=`<text x="${x0+bw/2}" y="${H-8}" text-anchor="middle" fill="#333">${x.m}월</text>`});
+  o+=`<rect x="${l+6}" y="${t-12}" width="10" height="8" fill="#b9c4d6"/><text x="${l+20}" y="${t-5}" fill="#333">음영 없음</text><rect x="${l+82}" y="${t-12}" width="10" height="8" fill="#1f6fd1"/><text x="${l+96}" y="${t-5}" fill="#333">음영 반영 (kWh/월)</text>`;
+  return o+'</svg>'}
+const f1=x=>x.toFixed(1),f2=x=>x.toFixed(2),fk=x=>Math.round(x).toLocaleString();
 function result(){
-  const usable=st.obs.filter(o=>o.pts.length>=2);
-  let list=st.obs.map((o,i)=>`<tr><td>${i+1}</td><td>${TYPE[o.type]}</td><td style="text-align:left">${o.pts.map(p=>`${KIND[p.k]}(${p.az}°,${p.el}°)`).join(' ')||'—'}</td><td><button data-del="${i}" style="min-height:34px;padding:2px 8px">삭제</button></td></tr>`).join('');
-  if(!usable.length)return `<p>장애물마다 점을 2개 이상 기록해야 계산할 수 있습니다.</p><table>${list}</table>`;
-  const hrs=[];for(let h=6;h<=18;h++)hrs.push(h);let rows='',txt2='월\t'+hrs.join('\t')+'\n';
-  for(const[m,d]of MONTHS){let r=`<td>${m}월</td>`,t=m+'월';for(const h of hrs){let sh=0,up=0;
-      for(let q=0;q<4;q++){const p=sunpos(yr(),m,d,h+q/4,st.lat,st.lon);if(p.alt<=0)continue;up++;const s=skyEl(p.az);if(s!==null&&p.alt<s)sh++}
-      const x=up&&sh?Math.round(sh/up*100):0;r+=`<td class="${x?'x':''}">${up?(x?x+'%':''):'·'}</td>`;t+='\t'+(up?x:'')}rows+=`<tr>${r}</tr>`;txt2+=t+'\n'}
-  window.__txt=`위치 ${st.lat.toFixed(5)}, ${st.lon.toFixed(5)}\n`+st.obs.map((o,i)=>`장애물${i+1} ${TYPE[o.type]}: `+o.pts.map(p=>`${KIND[p.k]}${p.az}/${p.el}`).join(' ')).join('\n')+`\n음영 비율(%, 시각별)\n${txt2}`;
-  return `<p>붉은 칸: 해가 장애물에 가림(그 시간 중 비율)</p><div style="overflow-x:auto"><table><tr><th></th>${hrs.map(h=>`<th>${h}</th>`).join('')}</tr>${rows}</table></div>
-  <p style="color:#ccc">위치 ${st.lat.toFixed(4)}, ${st.lon.toFixed(4)} · 각 월 대표일 기준 · 현장 사전검토용</p>
-  <h3>기록한 장애물</h3><div style="overflow-x:auto"><table>${list}</table></div><button id="cp">결과 복사</button><button id="clr">모두 지우기</button>`}
-function bindRes(p){p.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{st.obs.splice(+b.dataset.del,1);if(!st.obs.length)st.obs=[{type:'bld',pts:[]}];st.cur=Math.min(st.cur,st.obs.length-1);save();guide();open('bRes','간섭 결과',result(),bindRes,true)});
+  const A=analysis();
+  const list=st.obs.map((o,i)=>`<tr><td>${i+1}</td><td>${TYPE[o.type]}</td><td style="text-align:left;white-space:normal">${o.pts.map(p=>`${KIND[p.k]}(${p.az}°,${p.el}°)`).join(' ')||'—'}</td><td><button data-del="${i}" style="min-height:30px;padding:2px 6px">삭제</button></td></tr>`).join('');
+  const mrows=A.M.map(x=>`<tr><td>${x.m}월</td><td>${f2(x.H)}</td><td>${f2(x.Ht)}</td><td>${f2(x.psh)}</td><td>${f2(x.pshS)}</td><td class="${x.loss>=0.5?'x':''}">${f1(x.loss)}</td><td>${fk(x.E)}</td><td>${fk(x.ES)}</td><td>${fk(x.E-x.ES)}</td></tr>`).join('');
+  const hrs=[];for(let h=5;h<=19;h++)hrs.push(h);
+  const hrows=A.M.map(x=>`<tr><td>${x.m}월</td>${hrs.map(h=>{const L=(x.hr[h]-x.hrS[h])*st.pr*1000,F=x.hr[h]>0?L/(x.hr[h]*st.pr*1000):0;return`<td style="${F>0.005?`background:rgba(211,47,47,${Math.min(0.9,0.25+F*0.7)})`:''}">${x.hr[h]>0?(L>=1?Math.round(L):(F>0?'<1':'')):'·'}</td>`}).join('')}</tr>`).join('')
+    +`<tr style="font-weight:700"><td>연간</td>${hrs.map(h=>{const v=A.hourLoss[h];return`<td>${v>=0.5?(v>=1000?(v/1000).toFixed(1)+'k':Math.round(v)):''}</td>`}).join('')}</tr>`;
+  window.__txt=`[간섭·발전량 분석] 위치 ${st.lat.toFixed(5)}, ${st.lon.toFixed(5)}\n일사량 자료: ${A.g.src}\n설비 ${st.cap} kW, 경사 ${st.tilt}°, 방위 ${st.paz}°, 성능비 ${st.pr}\n연 평균 발전시간 ${f2(A.psh)} → ${f2(A.pshS)} 시간/일\n연간 발전량 ${fk(A.E)} → ${fk(A.ES)} kWh (손실 ${fk(A.lossE)} kWh, ${f1(A.lossP)}%)\n`
+    +'월\t수평일사\t경사일사\t발전시간\t음영반영\t손실%\t발전량\t음영반영\t손실kWh\n'+A.M.map(x=>[x.m+'월',f2(x.H),f2(x.Ht),f2(x.psh),f2(x.pshS),f1(x.loss),fk(x.E),fk(x.ES),fk(x.E-x.ES)].join('\t')).join('\n')
+    +'\n'+st.obs.map((o,i)=>`장애물${i+1} ${TYPE[o.type]}: `+o.pts.map(p=>`${KIND[p.k]}${p.az}/${p.el}`).join(' ')).join('\n');
+  return `<div class="kpi">
+   <div><span>평균 발전시간</span><b>${f2(A.psh)}${A.shade?` → ${f2(A.pshS)}`:''}</b><i>시간/일 (kWh/kW)</i></div>
+   <div><span>연간 발전량 (${st.cap} kW)</span><b>${fk(A.shade?A.ES:A.E)}</b><i>kWh${A.shade?` (음영 없을 때 ${fk(A.E)})`:''}</i></div>
+   <div class="${A.lossP>=0.5?'bad':''}"><span>음영 손실</span><b>${A.shade?f1(A.lossP)+'%':'—'}</b><i>${A.shade?fk(A.lossE)+' kWh/년':'장애물 기록 없음'}</i></div>
+   <div><span>일사량 (연평균)</span><b>${f2(A.Hy)} → ${f2(A.Hty)}</b><i>수평 → 경사면 kWh/m²/일</i></div></div>
+  <p class="src">일사량 자료: ${A.g.src} · 경사 ${st.tilt}°, 방위 ${st.paz}°, 성능비 ${st.pr} (⋯설정에서 변경)</p>
+  <h3>태양궤도·장애물 분석도</h3>${sunChart()}
+  <p class="src">점선: 월별 태양궤도(짝 달 같은 선) · 점: 1시간 · 파란 점선 면: 기록한 장애물(빨간 숫자 = 방위, 고도)</p>
+  <h3>월별 발전량 (음영 전·후)</h3>${barChart(A)}
+  <h3>월별 분석</h3><table class="ft"><tr><th>월</th><th>수평<br>일사</th><th>경사면<br>일사</th><th>발전<br>시간</th><th>음영<br>반영</th><th>손실<br>%</th><th>발전량<br>kWh</th><th>음영<br>반영</th><th>손실<br>kWh</th></tr>${mrows}
+   <tr style="font-weight:700"><td>연간</td><td>${f2(A.Hy)}</td><td>${f2(A.Hty)}</td><td>${f2(A.psh)}</td><td>${f2(A.pshS)}</td><td>${f1(A.lossP)}</td><td>${fk(A.E)}</td><td>${fk(A.ES)}</td><td>${fk(A.lossE)}</td></tr></table>
+  <p class="src">일사 kWh/m²/일 · 발전시간 = 경사면 일사 × 성능비 (시간/일)</p>
+  <h3>시간대별 발전 손실</h3><table class="ft"><colgroup><col style="width:9%"></colgroup><tr><th>월</th>${hrs.map(h=>`<th>${h}</th>`).join('')}</tr>${hrows}</table>
+  <p class="src">칸 값: 그 시간대 하루 손실 Wh/kW (색이 진할수록 그 시간 발전이 많이 줄어듦) · 맨 아래: 연간 손실 kWh(${st.cap} kW, k=1,000)</p>
+  <h3>기록한 장애물</h3><table class="ft">${list}</table>
+  <p class="src">계산 방법: 월평균 수평 일사 → 산란 비율(Erbs 월평균식) → 시간 분배(Collares-Pereira·Rabl, Liu-Jordan) → 경사면(등방성 산란, 지면반사 0.2). 해가 장애물보다 낮은 시간은 직달 일사를 0으로, 산란광은 그대로 둠. 각 월 대표일 기준 · 현장 사전검토용(공식 음영분석 대체 아님).</p>
+  <button id="cp">결과 복사</button><button id="clr">장애물 모두 지우기</button>`}
+
+function bindRes(p){p.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{st.obs.splice(+b.dataset.del,1);if(!st.obs.length)st.obs=[{type:'bld',pts:[]}];st.cur=Math.min(st.cur,st.obs.length-1);save();guide();open('bRes','간섭 결과·발전량 분석',result(),bindRes,true)});
   const c=p.querySelector('#cp');if(c)c.onclick=async()=>{try{await navigator.clipboard.writeText(window.__txt);toast('복사했습니다')}catch(e){toast('복사 실패')}};
-  const x=p.querySelector('#clr');if(x)x.onclick=()=>{st.obs=[{type:'bld',pts:[]}];st.cur=0;save();guide();open('bRes','간섭 결과',result(),bindRes,true)}}
-$('bRes').onclick=()=>open('bRes','간섭 결과',result(),bindRes);
+  const x=p.querySelector('#clr');if(x)x.onclick=()=>{st.obs=[{type:'bld',pts:[]}];st.cur=0;save();guide();open('bRes','간섭 결과·발전량 분석',result(),bindRes,true)}}
+$('bRes').onclick=()=>{fetchNasa();open('bRes','간섭 결과·발전량 분석',result(),bindRes)};
 $('bSun').onclick=()=>{if(st.a===null)return;const v=aim(rot()),n=new Date(),s=sunpos(n.getFullYear(),n.getMonth()+1,n.getDate(),n.getHours()+n.getMinutes()/60,st.lat,st.lon);
   if(s.alt<3){toast('해가 너무 낮거나 졌습니다. 해가 보일 때 사용하세요.');return}
   const d=((s.az-v.hd+540)%360)-180;st.off+=d;save();toast(`태양 보정 완료: ${d>=0?'+':''}${d.toFixed(1)}° (누적 ${st.off.toFixed(1)}°)\n조준점을 해에 맞춘 상태에서 누르는 기능입니다.\n※ 해를 눈으로 직접 보지 말고 화면으로만 맞추세요.`,5000)};
@@ -340,15 +449,27 @@ function settings(){return `
   <p style="color:#ccc">궤도선·장애물 표시가 실제 풍경과 어긋나 보이면 조절. 방위·고도 숫자에는 영향 없음.</p>
   <p>태양 보정 누적 ${st.off.toFixed(1)}° <button id="ro">보정 초기화</button></p>
   <p style="color:#ccc">센서: ${st.absolute?'절대 방위':'기본 방위'} · GPS ${st.gpsOk?'수신 중 ±'+Math.round(st.acc)+'m':'대기'} · 화면 ${Math.round(scrAng()/R)}°</p>
+  <h3 style="margin-top:12px">발전량 분석 설정</h3>
+  <div class="fg"><label>설비용량 (kW)<input id="sCap" type="number" min="1" step="1" value="${st.cap}"></label>
+  <label>모듈 경사각 (°)<input id="sTilt" type="number" min="0" max="90" step="1" value="${st.tilt}"></label>
+  <label>모듈 방위 (°, 남=180)<input id="sPaz" type="number" min="0" max="360" step="1" value="${st.paz}"></label>
+  <label>성능비 PR<input id="sPr" type="number" min="0.5" max="1" step="0.01" value="${st.pr}"></label></div>
+  <p>일사량 자료 <select id="sIrr"><option value="auto"${st.irr==='auto'?' selected':''}>자동: NASA(현재 위치) → 없으면 국내 평균</option><option value="kier"${st.irr==='kier'?' selected':''}>국내 16개 지점 평균(KIER)</option><option value="manual"${st.irr==='manual'?' selected':''}>직접 입력</option></select></p>
+  <p><input id="sMan" placeholder="1~12월 수평 일사량 12개 (kWh/m²/일, 쉼표로 구분)" value="${st.irrManual||''}" style="width:100%"></p>
+  <p style="color:#ccc">현재 적용: ${ghi().src}<br>${ghi().v.map((v,i)=>`${i+1}월 ${(+v).toFixed(2)}`).join(' · ')}</p>
   <button id="hp">도움말 보기</button>`}
 function bindSet(p){
   p.querySelector('#dc').oninput=e=>{st.decl=+e.target.value;p.querySelector('#dcv').textContent=st.decl+'°';save()};
   p.querySelector('#fv').oninput=e=>{st.fov=+e.target.value;p.querySelector('#fvv').textContent=st.fov+'°';save()};
   p.querySelector('#ro').onclick=()=>{st.off=0;save();open('bMore','설정',settings(),bindSet,true)};
-  p.querySelector('#hp').onclick=()=>open('bMore','도움말',helpHtml(),null,true)}
+  p.querySelector('#hp').onclick=()=>open('bMore','도움말',helpHtml(),null,true);
+  const num=(id,k,lo,hi)=>p.querySelector(id).onchange=e=>{const v=+e.target.value;if(v>=lo&&v<=hi){st[k]=v;save()}};
+  num('#sCap','cap',0.1,1e6);num('#sTilt','tilt',0,90);num('#sPaz','paz',0,360);num('#sPr','pr',0.5,1);
+  p.querySelector('#sIrr').onchange=e=>{st.irr=e.target.value;save();if(st.irr==='auto')fetchNasa(true);open('bMore','설정',settings(),bindSet,true)};
+  p.querySelector('#sMan').onchange=e=>{st.irrManual=e.target.value;save();open('bMore','설정',settings(),bindSet,true)}}
 $('bMore').onclick=()=>open('bMore','설정',settings(),bindSet);
 // ---------- 시작 안내 ----------
-function helpHtml(){return `<h1 style="font-size:18px">태양궤도 카메라 시험판 V0.7</h1>
+function helpHtml(){return `<h1 style="font-size:18px">태양궤도 카메라 시험판 V0.8</h1>
 <p>카메라 화면 위에 방위·고도·태양궤도를 겹쳐 보여주고, 건물·산 같은 장애물을 기록해 월별·시간별 음영을 계산합니다. 현장 사전검토용입니다.</p>
 <h2>화면 구성</h2><table>
 <tr><td>위 정보창</td><td>조준점(가운데 원)이 향한 방위·고도각, 수평 기울기(초록=수평), GPS 정확도, 다음 할 일 안내</td></tr>
@@ -369,7 +490,7 @@ function helpHtml(){return `<h1 style="font-size:18px">태양궤도 카메라 �
 <tr><td>＋ 새 장애물</td><td>지금 장애물을 마치고 다음 장애물 시작</td></tr>
 <tr><td>▦ 건물/임야</td><td>지금 장애물 종류 바꾸기</td></tr>
 <tr><td>☀ 궤도 선택</td><td>기본(오늘·동지·하지), 12개월 전체, 특정 월 하나</td></tr>
-<tr><td>▤ 간섭 결과</td><td>월별·시간별 음영 비율 표, 장애물 목록·삭제, 결과 복사</td></tr>
+<tr><td>▤ 간섭 결과</td><td>발전량 분석: 평균 발전시간·연간 발전량·음영 손실, 태양궤도·장애물 분석도, 월별 발전량 그래프, 월별·시간대별 손실 표, 장애물 목록·삭제, 결과 복사 (설비용량·경사·방위·성능비·일사량 자료는 ⋯설정)</td></tr>
 <tr><td>◎ 태양 보정</td><td>조준점을 해에 맞추고 누르면 나침반 오차 보정</td></tr>
 <tr><td>⋯ 설정</td><td>자기 편차, 카메라 화각, 보정 초기화, 이 안내 다시 보기</td></tr></table>
 <h2>장애물 기록 방법</h2>
@@ -388,7 +509,7 @@ async function start(){
   ['top','legend','bar','barTog'].forEach(i=>$(i).hidden=false);legend();guide();
   try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});$('v').srcObject=s}catch(e){toast('카메라를 열 수 없습니다: '+e.message+'\nhttps 주소인지, 카메라 권한을 허용했는지 확인하세요.',8000)}
   if(navigator.geolocation)navigator.geolocation.watchPosition(p=>{st.lat=p.coords.latitude;st.lon=p.coords.longitude;st.acc=p.coords.accuracy;st.gpsOk=true;
-      $('gpsA').textContent='±'+Math.round(st.acc)+' m';$('gpsA').className='v'+(st.acc>30?' warn':'');$('gpsT').textContent=st.lat.toFixed(5)+', '+st.lon.toFixed(5);layout()},
+      $('gpsA').textContent='±'+Math.round(st.acc)+' m';$('gpsA').className='v'+(st.acc>30?' warn':'');$('gpsT').textContent=st.lat.toFixed(5)+', '+st.lon.toFixed(5);layout();fetchNasa()},
     e=>{$('gpsA').textContent='GPS 실패';$('gpsT').textContent=e.message},{enableHighAccuracy:true,maximumAge:2000,timeout:20000});
   try{if(navigator.wakeLock)await navigator.wakeLock.request('screen')}catch(e){}
   setTimeout(()=>{if(st.a===null)toast('방향센서 값이 없습니다. 크롬으로 열었는지 확인하세요.',5000)},2500);
