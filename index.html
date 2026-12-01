@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>태양궤도 카메라 시험판 V0.4</title>
+<title>태양궤도 카메라 시험판 V0.5</title>
 <style>
 :root{--hi:#ffe600;--sun:#ffd400;--win:#ff9f43;--sum:#6fd0ff;--obs:#ff5252}
 *{box-sizing:border-box}
@@ -17,31 +17,33 @@ video,canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #guide{grid-column:1/-1;font-size:12px;color:var(--hi);border-top:1px solid #fff2;padding-top:4px;margin-top:2px}
 #legend{position:fixed;left:6px;top:110px;padding:5px 8px;font-size:11px;max-width:62vw;overflow:auto}
 #top #gpsA{font-size:13px!important}#gpsT{font-size:10.5px!important;line-height:1.2}
-#barTog{position:fixed;right:10px;bottom:calc(env(safe-area-inset-bottom) + 132px);min-height:34px;padding:4px 12px;border-radius:8px;border:1px solid #fff8;background:#000c;color:#fff;font:inherit;font-size:12px;z-index:5}
+#barTog{position:fixed;right:8px;bottom:calc(env(safe-area-inset-bottom) + 104px);min-height:30px;padding:3px 10px;border-radius:8px;border:1px solid #fff8;background:#000c;color:#fff;font:inherit;font-size:12px;z-index:5}
 body.barMin #bar{display:none}body.barMin #barTog{bottom:calc(env(safe-area-inset-bottom) + 8px)}
-body.barMin #toast,body.barMin #panel{bottom:calc(env(safe-area-inset-bottom) + 52px)}
+body.barMin #toast,body.barMin #panel{bottom:calc(env(safe-area-inset-bottom) + 46px)}
+#toast{bottom:calc(env(safe-area-inset-bottom) + 142px)!important}#panel{bottom:calc(env(safe-area-inset-bottom) + 142px)}
 #legend.min .d{display:none}#legend{cursor:pointer}#legend i{display:inline-block;width:16px;height:3px;border-radius:2px;vertical-align:middle;margin-right:4px}
-#bar{position:fixed;left:6px;right:6px;bottom:calc(env(safe-area-inset-bottom) + 6px);padding:6px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
-#bar button{font:inherit;font-size:12.5px;line-height:1.15;min-height:46px;padding:4px 2px;border-radius:8px;border:1.5px solid #fff8;background:#111c;color:#fff}
-#bar button b{display:block;font-size:16px}
+#bar{position:fixed;left:6px;right:6px;bottom:calc(env(safe-area-inset-bottom) + 6px);padding:5px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+#bar button{font:inherit;font-size:11px;line-height:1.1;min-height:38px;padding:3px 2px;border-radius:8px;border:1.5px solid #fff8;background:#111c;color:#fff}
+#bar button b{display:block;font-size:13px}
 #bar button.rec{border-color:var(--obs)}
 #bar button.on{background:var(--hi);color:#111;border-color:var(--hi)}
 #bar button:active{transform:scale(.96)}
 @media (orientation:landscape){
  #top{right:auto;width:236px;grid-template-columns:repeat(2,minmax(0,1fr));top:calc(env(safe-area-inset-top) + 6px);left:calc(env(safe-area-inset-left) + 6px)}
- #barTog{bottom:auto;top:calc(env(safe-area-inset-top) + 6px);right:calc(env(safe-area-inset-right) + 204px)}body.barMin #barTog{right:calc(env(safe-area-inset-right) + 8px)}body.barMin #panel{right:8px}
- #top .v{font-size:16px}#legend{max-width:236px}#bar{left:auto;right:calc(env(safe-area-inset-right) + 6px);top:calc(env(safe-area-inset-top) + 6px);bottom:calc(env(safe-area-inset-bottom) + 6px);width:190px;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr}
+ #barTog{bottom:auto;top:calc(env(safe-area-inset-top) + 6px);right:calc(env(safe-area-inset-right) + 6px)}body.barMin #barTog{right:calc(env(safe-area-inset-right) + 6px);bottom:auto}body.barMin #panel{right:8px}
+ #toast{bottom:calc(env(safe-area-inset-bottom) + 10px)!important}body.barMin #toast{bottom:calc(env(safe-area-inset-bottom) + 10px)!important}
+ #top .v{font-size:16px}#legend{max-width:236px}#bar{left:auto;right:calc(env(safe-area-inset-right) + 6px);top:calc(env(safe-area-inset-top) + 42px);bottom:calc(env(safe-area-inset-bottom) + 6px);width:150px;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr}
 }
-#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 132px);transform:translateX(-50%);padding:10px 14px;max-width:86vw;text-align:center;display:none;font-size:14px;white-space:pre-line}
-#panel{position:fixed;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 130px);max-height:58vh;overflow:auto;padding:12px 14px;display:none;font-size:13px;background:#000e}
-@media (orientation:landscape){#toast{bottom:calc(env(safe-area-inset-bottom) + 10px);max-width:46vw}#panel{left:252px;right:210px;top:8px;bottom:8px;max-height:none}}
+#toast{position:fixed;left:50%;transform:translateX(-50%);padding:10px 14px;max-width:86vw;text-align:center;display:none;font-size:14px;white-space:pre-line}
+#panel{position:fixed;left:8px;right:8px;max-height:58vh;overflow:auto;padding:12px 14px;display:none;font-size:13px;background:#000e}
+@media (orientation:landscape){#toast{bottom:calc(env(safe-area-inset-bottom) + 10px);max-width:46vw}#panel{left:252px;right:166px;top:8px;bottom:8px;max-height:none}}
 #panel.on{display:block}
 #panel{padding-top:0}
 #panel .ph{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;background:#000;margin:0 -14px 8px;padding:8px 10px;border-bottom:1px solid #fff3}
 #panel .ph b{font-size:15px;flex:1;text-align:center}
 #panel .ph .pb{min-width:44px;min-height:40px;margin:0;padding:0 8px;font-size:18px;border-color:#fff8}
-#panel.max{left:6px;right:6px;top:calc(env(safe-area-inset-top) + 6px);bottom:calc(env(safe-area-inset-bottom) + 130px);max-height:none}
-@media (orientation:landscape){#panel.max{left:6px;right:210px;top:6px;bottom:6px}}
+#panel.max{left:6px;right:6px;top:calc(env(safe-area-inset-top) + 6px);bottom:calc(env(safe-area-inset-bottom) + 142px);max-height:none}
+@media (orientation:landscape){#panel.max{left:6px;right:166px;top:6px;bottom:6px}body.barMin #panel.max{right:6px}}
 #toast .tx{position:absolute;top:2px;right:4px;min-width:36px;min-height:32px;border:0;background:none;color:#fff;font-size:16px}
 #toast{padding-right:40px!important}
 #bar button.open{outline:3px solid var(--hi);outline-offset:-3px}
@@ -167,9 +169,9 @@ function sets(){const t=new Date(),k=[st.mode,st.lat.toFixed(2),st.lon.toFixed(2
   const s=[];
   const P=(m,d,o)=>Object.assign({p:dayPath(m,d),m,d},o);
   const F={ticks:true,nums:true,icons:true,labs:true};
-  if(st.mode==='basic'){s.push(P(6,21,{...F,c:'#6fd0ff',w:2,name:'6월 하지'}));s.push(P(12,22,{...F,c:'#ff9f43',w:2,name:'12월 동지',below:true}));s.push(P(t.getMonth()+1,t.getDate(),{...F,c:'#ffd400',w:3.5,name:`${t.getMonth()+1}/${t.getDate()} 오늘`}))}
-  else if(st.mode==='all'){for(const[m,d]of MONTHS){const edge=m===6||m===12;s.push(P(m,d,{c:monthCol(m),w:2,ticks:true,nums:edge,icons:edge,small:!edge,labs:true,name:m+'월'}))}}
-  else{const m=+st.mode.slice(1),d=MONTHS[m-1][1];s.push(P(6,21,{c:'#6fd0ff88',w:1.5,dash:true}));s.push(P(12,22,{c:'#ff9f4388',w:1.5,dash:true}));s.push(P(m,d,{...F,c:'#ffd400',w:3.5,name:m+'월'}))}
+  if(st.mode==='basic'){s.push(P(6,21,{...F,c:'#6fd0ff',w:2,name:'6월 하지',row:0,np:'up'}));s.push(P(12,22,{...F,c:'#ff9f43',w:2,name:'12월 동지',row:1,np:'down'}));s.push(P(t.getMonth()+1,t.getDate(),{...F,c:'#ffd400',w:3.5,name:`${t.getMonth()+1}/${t.getDate()} 오늘`,row:0,np:'up'}))}
+  else if(st.mode==='all'){const ROW={1:0,2:0,3:0,4:0,5:0,6:0,7:1,8:1,9:1,10:1,11:1,12:2};for(const[m,d]of MONTHS)s.push(P(m,d,{...F,c:monthCol(m),w:2,small:true,name:m+'월',row:ROW[m],np:m<=6?'left':'right'}))}
+  else{const m=+st.mode.slice(1),d=MONTHS[m-1][1];s.push(P(6,21,{c:'#6fd0ff88',w:1.5,dash:true}));s.push(P(12,22,{c:'#ff9f4388',w:1.5,dash:true}));s.push(P(m,d,{...F,c:'#ffd400',w:3.5,name:m+'월',row:0,np:'up'}))}
   for(const S of s)S.info=dayInfo(S.m,S.d);
   cache={k,sets:s};return s}
 function legend(){const t=new Date(),md=`${t.getMonth()+1}/${t.getDate()}`;let h='';
@@ -177,16 +179,15 @@ function legend(){const t=new Date(),md=`${t.getMonth()+1}/${t.getDate()}`;let h
     h=`<div><i style="background:#ffd400"></i>노랑: 오늘(${md}) 궤도</div><div><i style="background:#ff9f43"></i>주황: 동지(12/22) — 1년 중 해가 가장 낮음</div><div><i style="background:#6fd0ff"></i>하늘: 하지(6/21) — 가장 높음</div>`+(near?`<div style="color:#ccc">※ 지금은 동지 무렵이라 노랑·주황 선이 거의 겹칩니다.</div>`:'')}
   else if(st.mode==='all')h=`<div><i style="background:${monthCol(6)}"></i>여름(높음) → <i style="background:${monthCol(12)}"></i>겨울(낮음)</div><div style="color:#ccc">12개월 대표일 궤도 · 12시 위치에 월 표시</div>`;
   else h=`<div><i style="background:#ffd400"></i>${st.mode.slice(1)}월 대표일 궤도</div><div style="color:#ccc">점선: 하지(위)·동지(아래) 참고선</div>`;
-  h+=`<div style="color:#ccc">숫자·눈금: 1시간(12시간제, 3=오후 3시) · ☀ 3시간 · ▲일출 ▼일몰 아래 월·시각 · ◆남중 · 빨간 면: 장애물</div>`;$('legend').innerHTML=`<div class="d">${h}<div style="color:#888">눌러서 접기</div></div><div class="m" style="color:#ccc">궤도 설명 ▾</div>`;$('legend').querySelector('.m').style.display=$('legend').classList.contains('min')?'block':'none';if(typeof layout==='function')layout()}
+  h+=`<div style="color:#ccc">숫자·눈금: 1시간(12시간제, 3=오후 3시) · ☀ 3시간 · ▲일출 ▼일몰 아래 월·시각 · ◆남중(고도·시각), 점선=남중 방향 · 빨간 면: 장애물</div>`;$('legend').innerHTML=`<div class="d">${h}<div style="color:#888">눌러서 접기</div></div><div class="m" style="color:#ccc">궤도 설명 ▾</div>`;$('legend').querySelector('.m').style.display=$('legend').classList.contains('min')?'block':'none';if(typeof layout==='function')layout()}
 $('legend').onclick=()=>{$('legend').classList.toggle('min');legend()};
 // ---------- 그리기 ----------
 const cv=$('c'),cx=cv.getContext('2d');
-let LB=[]; // 이번 화면에 그린 글자 영역(겹치면 위·아래로 비켜 씀)
+let LB=[],AZD=new Set(); // 이번 화면에 그린 글자 영역(겹치면 위·아래로 비켜 씀)
 function txt(t,x,y,col='#fff',sz=12,al='left'){cx.font=`bold ${sz}px system-ui`;cx.textAlign=al;cx.lineWidth=3;cx.strokeStyle='#000';cx.strokeText(t,x,y);cx.fillStyle=col;cx.fillText(t,x,y);cx.textAlign='left'}
 function lab(lines,x,y,col,sz=12,al='center',dir=-1){cx.font=`bold ${sz}px system-ui`;const w=Math.max(...lines.map(t=>cx.measureText(t).width))+4,h=lines.length*(sz+3);
   let L=al==='center'?x-w/2:al==='left'?x:x-w,T=y-sz;
-  const st0=T,step=h/lines.length+2,free=t=>t>0&&t+h<cx.canvas.clientHeight&&!LB.some(r=>L<r.x+r.w&&L+w>r.x&&t<r.y+r.h&&t+h>r.y);
-  const tries=[0,1,2,3,4,5,6,-1,-2,-3,-4,-5,-6,7,8,9,10,11,12].map(k=>st0+dir*k*step);T=tries.find(free)??st0; // 한쪽이 막히면 반대쪽으로
+  /* V0.5: 글자는 궤도·지점에 붙은 고정 위치에 그림(조준점을 움직여도 자리 이동 없음) */
   LB.push({x:L,y:T,w,h});lines.forEach((t,i)=>txt(t,x,T+sz+i*(sz+3),col,sz,al))}
 const h12=h=>((Math.round(h)+11)%12)+1, hm2=h=>{const t=Math.round(h*60);return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')};
 function sunIcon(x,y,r){cx.save();cx.translate(x,y);cx.strokeStyle='#ffd400';cx.lineWidth=2;
@@ -200,14 +201,19 @@ function drawPath(M,W,H,S){cx.strokeStyle=S.c;cx.lineWidth=S.w;cx.setLineDash(S.
     let nx=0,ny=-1;if(sa&&sb){const tx=sb[0]-sa[0],ty=sb[1]-sa[1],l=Math.hypot(tx,ty)||1;nx=-ty/l;ny=tx/l;if(ny>0){nx=-nx;ny=-ny}}
     if(S.ticks){cx.strokeStyle=S.c;cx.lineWidth=2;cx.beginPath();cx.moveTo(s[0]-nx*7,s[1]-ny*7);cx.lineTo(s[0]+nx*7,s[1]+ny*7);cx.stroke()}
     const big=S.icons&&p.h%3===0;
-    if(big)sunIcon(s[0],s[1],p.h===12?9:7);
-    if(S.nums||big)lab([big?h12(p.h)+'시':String(h12(p.h))],s[0]+nx*(big?24:16),s[1]+ny*(big?24:16)+4,big?'#fff':S.c,big?12:11,'center',-1)});
+    if(big)sunIcon(s[0],s[1],S.small?5.5:(p.h===12?9:7));
+    if(S.nums||big)lab([big?h12(p.h)+'시':String(h12(p.h))],s[0]+nx*(big?(S.small?18:24):15),s[1]+ny*(big?(S.small?18:24):15)+4,big?'#fff':S.c,S.small?10.5:(big?12:11),'center',-1)});
   const I=S.info;if(!I||!S.labs)return;const sz=S.small?10.5:12;
-  if(I.noonAlt>0){const s=project(M,I.noonAz,I.noonAlt,W,H);if(s){cx.fillStyle=S.c;cx.beginPath();cx.moveTo(s[0],s[1]-6);cx.lineTo(s[0]+5,s[1]);cx.lineTo(s[0],s[1]+6);cx.lineTo(s[0]-5,s[1]);cx.fill();
-    lab([`${S.name} 남중 ${I.noonAlt.toFixed(1)}°`],s[0],S.below?s[1]+24:s[1]-40,S.c,sz,'center',S.below?1:-1)}}
+  if(I.noonAlt>0){const s=project(M,I.noonAz,I.noonAlt,W,H),g=project(M,I.noonAz,0,W,H);
+    if(s&&g){cx.strokeStyle=S.c;cx.lineWidth=1.5;cx.setLineDash([4,5]);cx.beginPath();cx.moveTo(g[0],g[1]);cx.lineTo(s[0],s[1]);cx.stroke();cx.setLineDash([]); /* 남중 방향 점선 */
+      const k=Math.round(I.noonAz);if(!AZD.has(k)){AZD.add(k);lab([`남중 방향 ${k}°`],g[0],g[1]-6,S.c,10,'center')}}
+    if(s){cx.fillStyle=S.c;cx.beginPath();cx.moveTo(s[0],s[1]-6);cx.lineTo(s[0]+5,s[1]);cx.lineTo(s[0],s[1]+6);cx.lineTo(s[0]-5,s[1]);cx.fill();
+      const t=`${S.name} 남중 ${I.noonAlt.toFixed(1)}° ${hm2(I.noonH)}`,np=S.np||'up';
+      if(np==='up')lab([t],s[0],s[1]-40,S.c,sz,'center');else if(np==='down')lab([t],s[0],s[1]+26,S.c,sz,'center');
+      else if(np==='left')lab([t],s[0]-12,s[1]+4,S.c,sz,'right');else lab([t],s[0]+12,s[1]+4,S.c,sz,'left')}}
   for(const[h,az,word,up]of[[I.riseH,I.riseAz,'일출',true],[I.setH,I.setAz,'일몰',false]]){const s=project(M,az,0,W,H);if(!s)continue;
     cx.fillStyle=S.c;cx.beginPath();if(up){cx.moveTo(s[0],s[1]-9);cx.lineTo(s[0]+7,s[1]+3);cx.lineTo(s[0]-7,s[1]+3)}else{cx.moveTo(s[0],s[1]+9);cx.lineTo(s[0]+7,s[1]-3);cx.lineTo(s[0]-7,s[1]-3)}cx.fill();
-    lab([S.name,`${word} ${hm2(h)}`],s[0],s[1]+38,S.c,sz,'center',1)}}
+    lab([S.name,`${word} ${hm2(h)}`],s[0],s[1]+38+(S.row||0)*(sz*2+10),S.c,sz,'center',1)}}
 // 정남(크게)·정북·정동·정서(조금 작게) 화살표
 const CARD=[[180,'정남 S','#4dff88',72,10,15],[0,'정북 N','#ff6b6b',54,8,13],[90,'정동 E','#6fd0ff',54,8,13],[270,'정서 W','#ffb347',54,8,13]];
 function drawCards(M,W,H,hd){for(const[az,name,col,len,hw,fs]of CARD){const s0=project(M,az,0,W,H),s1=project(M,az,6,W,H);
@@ -228,8 +234,7 @@ function drawObs(M,W,H){st.obs.forEach((o,i)=>{const p=prof(o),cur=i===st.cur;
   if(o.pts.length){const q=o.pts[0],s=project(M,q.az,q.el,W,H);if(s)txt(`${i+1}.${TYPE[o.type]}`,s[0],s[1]-14,'#ff8a80',12,'center')}})}
 function draw(){
   const dpr=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
-  cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);LB=[];
-  for(const id of ['top','legend','bar','barTog','toast']){const e=$(id);if(!e||e.hidden||getComputedStyle(e).display==='none')continue;const r=e.getBoundingClientRect();if(r.width)LB.push({x:r.left-4,y:r.top-4,w:r.width+8,h:r.height+8})} // 화면 위 창을 피해 글자 배치
+  cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);LB=[];AZD=new Set();
   if(st.a===null){requestAnimationFrame(draw);return}
   const M=rot(),v=aim(M);
   $('hd').innerHTML=v.hd.toFixed(1)+'°<small style="font-size:12px;margin-left:3px">'+['북','북동','동','남동','남','남서','서','북서'][Math.round(v.hd/45)%8]+'</small>';
@@ -322,7 +327,7 @@ function bindSet(p){
   p.querySelector('#hp').onclick=()=>open('bMore','도움말',helpHtml(),null,true)}
 $('bMore').onclick=()=>open('bMore','설정',settings(),bindSet);
 // ---------- 시작 안내 ----------
-function helpHtml(){return `<h1 style="font-size:18px">태양궤도 카메라 시험판 V0.4</h1>
+function helpHtml(){return `<h1 style="font-size:18px">태양궤도 카메라 시험판 V0.5</h1>
 <p>카메라 화면 위에 방위·고도·태양궤도를 겹쳐 보여주고, 건물·산 같은 장애물을 기록해 월별·시간별 음영을 계산합니다. 현장 사전검토용입니다.</p>
 <h2>화면 구성</h2><table>
 <tr><td>위 정보창</td><td>조준점(가운데 원)이 향한 방위·고도각, 수평 기울기(초록=수평), GPS 정확도, 다음 할 일 안내</td></tr>
@@ -330,7 +335,8 @@ function helpHtml(){return `<h1 style="font-size:18px">태양궤도 카메라 �
 <tr><td>조준점</td><td>가운데 원 오른쪽에 지금 조준한 방위·고도 값</td></tr>
 <tr><td>방위 화살표</td><td>초록 정남(가장 큼), 빨강 정북, 하늘 정동, 주황 정서</td></tr>
 <tr><td>궤도 글자</td><td>1시간마다 시각 숫자(12시간제), ☀ 3시간마다(9시·12시·3시…), 일출·일몰 지점 아래에 월과 시각(07:43), ◆남중 지점에 월과 남중 고도각</td></tr>
-<tr><td>메뉴 접기</td><td>메뉴 위 '메뉴 접기 ▼'로 아래 메뉴를 숨기고, '메뉴 펼치기 ▲'로 다시 열기</td></tr>
+<tr><td>메뉴 접기</td><td>'메뉴 접기'로 메뉴를 숨기고 '메뉴 펼치기'로 다시 열기 (세로 화면: 오른쪽 아래, 가로 화면: 오른쪽 위)</td></tr>
+<tr><td>남중</td><td>◆남중 지점에 월·남중 고도각·시각, 남중 방향(방위)으로 지평선까지 점선</td></tr>
 <tr><td>팝업창</td><td>메뉴 내용은 모두 팝업에 표시. 왼쪽 위 ⤢ 확대(전체 화면), 오른쪽 위 ✕ 닫기. 같은 메뉴를 다시 눌러도 닫힘</td></tr>
 <tr><td>아래 메뉴</td><td>2줄 10개 버튼(가로 화면에서는 오른쪽 2열)</td></tr></table>
 <h2>메뉴</h2><table>
