@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>카메라·GPS 시험판</title>
+<style>
+:root{--hi:#ffe600;--ink:#fff;--bg:#000}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;color:#fff;font:15px/1.4 system-ui,"Noto Sans KR",sans-serif;overflow:hidden}
+#stage{position:fixed;inset:0}
+video,canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#top{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;background:linear-gradient(#000c,#0000);display:flex;flex-wrap:wrap;gap:4px 14px;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px #000}
+#top b{font-size:22px}
+#top span{font-size:12px;opacity:.8;display:block}
+#bar{position:fixed;left:0;right:0;bottom:0;padding:8px 8px calc(env(safe-area-inset-bottom) + 8px);background:linear-gradient(#0000,#000d);display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+button,select{font:inherit;font-size:14px;min-height:44px;padding:6px 12px;border-radius:6px;border:1.5px solid #fff;background:#000a;color:#fff}
+button.main{background:var(--hi);color:#111;border-color:var(--hi);font-weight:700}
+#start{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:#111}
+#start h1{font-size:26px;margin:0}
+#start p{margin:0;max-width:30em;opacity:.85}
+#panel{position:fixed;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 120px);max-height:55vh;overflow:auto;background:#000e;border:1px solid #555;border-radius:8px;padding:12px;display:none;font-size:13px}
+#panel.on{display:block}
+#panel table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+#panel td,#panel th{border-bottom:1px solid #333;padding:3px 4px;text-align:center;white-space:nowrap}
+#panel .x{background:#b3261e}
+#panel h3{margin:4px 0 6px;font-size:15px}
+#msg{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);background:#000d;padding:10px 14px;border-radius:8px;display:none;max-width:85vw;text-align:center}
+.warn{color:#ff8a80}
+label.s{display:flex;align-items:center;gap:6px;font-size:13px}
+input[type=range]{width:110px;accent-color:var(--hi)}
+</style>
+</head>
+<body>
+<div id="stage"><video id="v" playsinline muted autoplay></video><canvas id="c"></canvas></div>
+
+<div id="top">
+  <div><b id="hd">—</b><span>방위(진북 기준)</span></div>
+  <div><b id="el">—</b><span>고도각</span></div>
+  <div><b id="rl">—</b><span>기울기(수평)</span></div>
+  <div><b id="gps" style="font-size:15px">GPS 대기</b><span id="gpsA">정확도 —</span></div>
+</div>
+
+<div id="bar">
+  <button class="main" id="bRec">장애물 점 기록</button>
+  <button id="bUndo">되돌리기</button>
+  <button id="bRes">간섭 결과</button>
+  <button id="bSun">태양 맞추기</button>
+  <button id="bSet">설정</button>
+</div>
+
+<div id="panel"></div>
+<div id="msg"></div>
+
+<div id="start">
+  <h1>카메라·GPS 시험판 V0.1</h1>
+  <p>휴대폰을 <b>세로로</b> 들고 쓰세요. 시작을 누르면 카메라·위치·방향센서 권한을 묻습니다. 모두 허용해 주세요.</p>
+  <button class="main" id="go">시작</button>
+  <p style="font-size:12px">카메라 화면 위 노란 선: 오늘 태양궤도 · 하늘색: 하지 · 주황: 동지 · 숫자: 시각</p>
+  <p id="err" class="warn"></p>
+</div>
+
+<script>
+{
+const R=Math.PI/180, $=id=>document.getElementById(id);
+// ---------- 태양위치 (NOAA, 시제품과 동일) ----------
+function sunpos(y,m,d,hour,lat,lon,tz=9){
+  const jd=Date.UTC(y,m-1,d)/864e5+2440587.5+(hour-tz)/24, T=(jd-2451545)/36525;
+  const L0=((280.46646+T*(36000.76983+T*0.0003032))%360+360)%360;
+  const M=357.52911+T*(35999.05029-0.0001537*T), e=0.016708634-T*(0.000042037+0.0000001267*T), Mr=M*R;
+  const C=Math.sin(Mr)*(1.914602-T*(0.004817+0.000014*T))+Math.sin(2*Mr)*(0.019993-0.000101*T)+Math.sin(3*Mr)*0.000289;
+  const om=125.04-1934.136*T, lam=L0+C-0.00569-0.00478*Math.sin(om*R);
+  const eps=23+(26+(21.448-T*(46.815+T*(0.00059-T*0.001813)))/60)/60+0.00256*Math.cos(om*R);
+  const dec=Math.asin(Math.sin(eps*R)*Math.sin(lam*R))/R, yv=Math.tan(eps/2*R)**2, L=L0*R;
+  const eot=4/R*(yv*Math.sin(2*L)-2*e*Math.sin(Mr)+4*e*yv*Math.sin(Mr)*Math.cos(2*L)-0.5*yv*yv*Math.sin(4*L)-1.25*e*e*Math.sin(2*Mr));
+  const tst=((hour*60+eot+4*lon-60*tz)%1440+1440)%1440, ha=(tst/4-180)*R, la=lat*R, dr=dec*R;
+  const cz=Math.sin(la)*Math.sin(dr)+Math.cos(la)*Math.cos(dr)*Math.cos(ha);
+  const alt=90-Math.acos(Math.max(-1,Math.min(1,cz)))/R;
+  const az=((Math.atan2(Math.sin(ha),Math.cos(ha)*Math.sin(la)-Math.tan(dr)*Math.cos(la))/R+180)%360+360)%360;
+  return {alt,az};
+}
+// ---------- 상태 ----------
+const st={lat:36.35,lon:127.40,acc:null,gpsOk:false,a:null,b:null,g:null,decl:-8.5,off:0,hfov:65,pts:[],absolute:false};
+try{const s=JSON.parse(localStorage.getItem('camtest-v1')||'{}');for(const k of ['decl','off','hfov','pts'])if(s[k]!==undefined)st[k]=s[k]}catch(e){}
+const save=()=>{try{localStorage.setItem('camtest-v1',JSON.stringify({decl:st.decl,off:st.off,hfov:st.hfov,pts:st.pts}))}catch(e){}};
+const msg=(t,ms=2200)=>{const m=$('msg');m.textContent=t;m.style.display='block';clearTimeout(msg.t);msg.t=setTimeout(()=>m.style.display='none',ms)};
+// ---------- 방향 계산: W3C 회전행렬(ZXY), 세계좌표 x=동 y=북 z=위 ----------
+function rot(){const a=st.a*R,b=st.b*R,g=st.g*R,ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b),cg=Math.cos(g),sg=Math.sin(g);
+  return [[ca*cg-sa*sb*sg,-cb*sa,cg*sa*sb+ca*sg],[cg*sa+ca*sb*sg,ca*cb,sa*sg-ca*cg*sb],[-cb*sg,sb,cb*cg]]}
+const corr=()=>st.decl+st.off; // 센서(자북) → 진북 보정
+function view(M){ // 카메라(기기 -z축)가 향하는 방위·고도, 화면 기울기
+  const vx=-M[0][2],vy=-M[1][2],vz=-M[2][2];
+  const hd=((Math.atan2(vx,vy)/R+corr())%360+360)%360, el=Math.asin(Math.max(-1,Math.min(1,vz)))/R;
+  const roll=Math.atan2(M[2][0],M[2][1])/R;
+  return {hd,el,roll};
+}
+function project(M,az,el,W,H){ // 세계 방향 → 화면 좌표
+  const a=(az-corr())*R,e=el*R,w=[Math.sin(a)*Math.cos(e),Math.cos(a)*Math.cos(e),Math.sin(e)];
+  const d=[0,1,2].map(i=>M[0][i]*w[0]+M[1][i]*w[1]+M[2][i]*w[2]); // Rᵀ·w
+  if(-d[2]<=0.05)return null;
+  const f=(W/2)/Math.tan(st.hfov/2*R);
+  return [W/2+d[0]/-d[2]*f, H/2-d[1]/-d[2]*f];
+}
+// ---------- 그리기 ----------
+const cv=$('c'),cx=cv.getContext('2d');
+function path(M,W,H,pts,color,labels){
+  cx.strokeStyle=color;cx.lineWidth=2.5;cx.beginPath();let on=false;
+  for(const p of pts){const s=p.el>-2?project(M,p.az,p.el,W,H):null;if(!s){on=false;continue}on?cx.lineTo(s[0],s[1]):cx.moveTo(s[0],s[1]);on=true}
+  cx.stroke();
+  if(labels){cx.fillStyle=color;cx.font='bold 13px system-ui';for(const p of pts){if(p.h%1||p.el<0)continue;const s=project(M,p.az,p.el,W,H);if(s){cx.beginPath();cx.arc(s[0],s[1],4,0,7);cx.fill();cx.fillText(p.h+'시',s[0]+6,s[1]-6)}}}
+}
+const dayPath=(m,d)=>{const y=new Date().getFullYear(),o=[];for(let h=4;h<=20;h+=0.25){const p=sunpos(y,m,d,h,st.lat,st.lon);o.push({h,az:p.az,el:p.alt})}return o};
+let paths=null,pathKey='';
+function draw(){
+  const dpr=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;
+  if(cv.width!==W*dpr){cv.width=W*dpr;cv.height=H*dpr}
+  cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);
+  if(st.a===null){requestAnimationFrame(draw);return}
+  const M=rot(),v=view(M);
+  $('hd').textContent=v.hd.toFixed(1)+'°'+' '+['북','북동','동','남동','남','남서','서','북서'][Math.round(v.hd/45)%8];
+  $('el').textContent=v.el.toFixed(1)+'°';
+  $('rl').textContent=v.roll.toFixed(1)+'°';$('rl').style.color=Math.abs(v.roll)<1?'#7CFC7C':'#fff';
+  // 수평선과 방위 눈금
+  cx.strokeStyle='#ffffffaa';cx.lineWidth=1.5;cx.beginPath();let on=false;
+  for(let az=v.hd-90;az<=v.hd+90;az+=2){const s=project(M,az,0,W,H);if(!s){on=false;continue}on?cx.lineTo(s[0],s[1]):cx.moveTo(s[0],s[1]);on=true}cx.stroke();
+  cx.fillStyle='#fff';cx.font='12px system-ui';
+  for(let az=Math.ceil((v.hd-60)/10)*10;az<=v.hd+60;az+=10){const s=project(M,az,0,W,H);if(!s)continue;const n=((az%360)+360)%360;cx.fillRect(s[0]-1,s[1]-6,2,12);cx.fillText(n===180?'남':n===90?'동':n===270?'서':n===0?'북':n+'°',s[0]+3,s[1]+16)}
+  // 태양궤도
+  const k=st.lat.toFixed(2)+st.lon.toFixed(2)+new Date().toDateString();
+  if(k!==pathKey){const t=new Date();paths={today:dayPath(t.getMonth()+1,t.getDate()),win:dayPath(12,22),sum:dayPath(6,21)};pathKey=k}
+  path(M,W,H,paths.sum,'#7fd3ff',true);path(M,W,H,paths.win,'#ff9f43',true);path(M,W,H,paths.today,'#ffe600',true);
+  const n=new Date(),sp=sunpos(n.getFullYear(),n.getMonth()+1,n.getDate(),n.getHours()+n.getMinutes()/60,st.lat,st.lon),ss=project(M,sp.az,sp.alt,W,H);
+  if(ss){cx.strokeStyle='#ffe600';cx.lineWidth=3;cx.beginPath();cx.arc(ss[0],ss[1],16,0,7);cx.stroke()}
+  // 기록한 장애물 점
+  cx.fillStyle='#ff5252';cx.strokeStyle='#ff5252';cx.lineWidth=2;cx.beginPath();let first=true;
+  for(const p of [...st.pts].sort((a,b)=>a.az-b.az)){const s=project(M,p.az,p.el,W,H);if(!s){first=true;continue}first?cx.moveTo(s[0],s[1]):cx.lineTo(s[0],s[1]);first=false}cx.stroke();
+  for(const p of st.pts){const s=project(M,p.az,p.el,W,H);if(s){cx.beginPath();cx.arc(s[0],s[1],5,0,7);cx.fill()}}
+  // 중앙 조준점
+  cx.strokeStyle='#fff';cx.lineWidth=2;cx.beginPath();cx.arc(W/2,H/2,14,0,7);cx.moveTo(W/2-26,H/2);cx.lineTo(W/2-8,H/2);cx.moveTo(W/2+8,H/2);cx.lineTo(W/2+26,H/2);cx.moveTo(W/2,H/2-26);cx.lineTo(W/2,H/2-8);cx.moveTo(W/2,H/2+8);cx.lineTo(W/2,H/2+26);cx.stroke();
+  requestAnimationFrame(draw);
+}
+// ---------- 센서·카메라·GPS 시작 ----------
+function onOri(e){if(e.alpha===null)return;st.a=e.alpha;st.b=e.beta;st.g=e.gamma;}
+async function start(){
+  $('err').textContent='';
+  try{if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission){const r=await DeviceOrientationEvent.requestPermission();if(r!=='granted')throw new Error('방향센서 권한 거부')}}catch(e){$('err').textContent=e.message}
+  if('ondeviceorientationabsolute' in window){st.absolute=true;addEventListener('deviceorientationabsolute',onOri)}else addEventListener('deviceorientation',onOri);
+  try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});$('v').srcObject=s;
+    const t=s.getVideoTracks()[0].getSettings();if(t.width&&t.height)msg(`카메라 ${t.width}×${t.height}`)}catch(e){$('err').textContent='카메라를 열 수 없음: '+e.message+' (HTTPS 주소인지 확인)';return}
+  if(navigator.geolocation)navigator.geolocation.watchPosition(p=>{st.lat=p.coords.latitude;st.lon=p.coords.longitude;st.acc=p.coords.accuracy;st.gpsOk=true;
+      $('gps').textContent=st.lat.toFixed(5)+', '+st.lon.toFixed(5);$('gpsA').textContent='정확도 ±'+Math.round(st.acc)+' m'+(p.coords.altitude!=null?' · 해발 '+Math.round(p.coords.altitude)+' m':'');$('gpsA').className=st.acc>30?'warn':''},
+    e=>{$('gps').textContent='GPS 실패';$('gpsA').textContent=e.message},{enableHighAccuracy:true,maximumAge:2000,timeout:20000});
+  $('start').style.display='none';
+  setTimeout(()=>{if(st.a===null)msg('방향센서 값이 없습니다. 이 기기·브라우저는 나침반을 지원하지 않을 수 있습니다.',5000);else if(!st.absolute)msg('절대 방위 센서가 없어 방위가 상대값일 수 있습니다. "태양 맞추기"로 보정하세요.',5000)},2500);
+  draw();
+}
+$('go').onclick=start;
+// ---------- 버튼 ----------
+const cur=()=>st.a===null?null:view(rot());
+$('bRec').onclick=()=>{const v=cur();if(!v)return;st.pts.push({az:+v.hd.toFixed(1),el:+v.el.toFixed(1)});save();msg(`점 ${st.pts.length}: 방위 ${v.hd.toFixed(1)}° 고도 ${v.el.toFixed(1)}°`)};
+$('bUndo').onclick=()=>{st.pts.pop();save();msg(`남은 점 ${st.pts.length}개`)};
+$('bSun').onclick=()=>{const v=cur();if(!v)return;const n=new Date(),s=sunpos(n.getFullYear(),n.getMonth()+1,n.getDate(),n.getHours()+n.getMinutes()/60,st.lat,st.lon);
+  if(s.alt<3){msg('해가 너무 낮거나 졌습니다.');return}
+  const d=((s.az-v.hd+540)%360)-180;st.off+=d;save();msg(`조준점을 해에 맞춘 상태로 보정: ${d>=0?'+':''}${d.toFixed(1)}° (누적 ${st.off.toFixed(1)}°)\n※ 해를 직접 보지 말고 화면으로만 맞추세요`,4000)};
+// 간섭 계산: 기록한 점을 방위순으로 이은 선(스카이라인)보다 해가 낮으면 음영
+function skyline(az){const p=[...st.pts].sort((a,b)=>a.az-b.az);if(p.length<2||az<p[0].az||az>p.at(-1).az)return null;
+  for(let i=0;i<p.length-1;i++){const a=p.at(i),b=p.at(i+1);if(az>=a.az&&az<=b.az)return b.az===a.az?Math.max(a.el,b.el):a.el+(b.el-a.el)*(az-a.az)/(b.az-a.az)}return null}
+const MONTHS=[[1,20],[2,19],[3,21],[4,21],[5,21],[6,21],[7,23],[8,23],[9,23],[10,23],[11,22],[12,22]];
+function result(){
+  if(st.pts.length<2)return '<h3>간섭 결과</h3><p>장애물 윤곽을 따라 왼쪽에서 오른쪽으로 점을 2개 이상 기록하세요.</p>';
+  const y=new Date().getFullYear(),hrs=[];for(let h=7;h<=18;h++)hrs.push(h);
+  let rows='',txt='월\t'+hrs.join('\t')+'\n';
+  for(const[m,d]of MONTHS){let r=`<td>${m}월</td>`,t=m+'월';for(const h of hrs){let sh=0,up=0;for(let q=0;q<4;q++){const p=sunpos(y,m,d,h+q/4,st.lat,st.lon);if(p.alt<=0)continue;up++;const s=skyline(p.az);if(s!==null&&p.alt<s)sh++}
+      const x=up&&sh?Math.round(sh/up*100):0;r+=`<td class="${x?'x':''}">${up?(x?x+'%':''):'·'}</td>`;t+='\t'+(up?x:'')}rows+=`<tr>${r}</tr>`;txt+=t+'\n'}
+  window.__txt=`위치 ${st.lat.toFixed(5)}, ${st.lon.toFixed(5)}\n장애물 점(방위,고도): ${st.pts.map(p=>p.az+','+p.el).join(' / ')}\n음영 비율(%)\n${txt}`;
+  return `<h3>간섭 결과 (붉은 칸 = 해가 장애물에 가림, 시간당 비율)</h3><div style="overflow-x:auto"><table><tr><th></th>${hrs.map(h=>`<th>${h}</th>`).join('')}</tr>${rows}</table></div>
+  <p>위치 ${st.lat.toFixed(4)}, ${st.lon.toFixed(4)} · 점 ${st.pts.length}개 · 각 월의 대표일 기준 · 현장 사전검토용</p>
+  <button id="cp">결과 복사</button> <button id="clr">점 모두 지우기</button> <button id="cls">닫기</button>`;
+}
+function settings(){return `<h3>설정</h3>
+  <p><label class="s">자기 편차(진북 보정) <input id="dc" type="range" min="-12" max="0" step="0.5" value="${st.decl}"> <span id="dcv">${st.decl}°</span></label></p>
+  <p style="opacity:.75">국내는 자북이 진북보다 약 8~9° 서쪽입니다(추정치). 해가 보이면 "태양 맞추기"가 더 정확합니다.</p>
+  <p><label class="s">카메라 가로 화각 <input id="fv" type="range" min="40" max="90" step="1" value="${st.hfov}"> <span id="fvv">${st.hfov}°</span></label></p>
+  <p style="opacity:.75">태양궤도 선이 실제와 어긋나 보이면 화각을 조절하세요. 방위·고도 숫자에는 영향이 없습니다.</p>
+  <p>태양 보정 누적: ${st.off.toFixed(1)}° <button id="ro">보정 초기화</button></p>
+  <p>센서: ${st.absolute?'절대 방위(deviceorientationabsolute)':'상대/기본 방위'} · GPS: ${st.gpsOk?'수신 중':'대기'}</p>
+  <button id="cls">닫기</button>`}
+function open(html){const p=$('panel');p.innerHTML=html;p.classList.add('on');
+  const b=id=>p.querySelector('#'+id);
+  if(b('cls'))b('cls').onclick=()=>p.classList.remove('on');
+  if(b('cp'))b('cp').onclick=async()=>{try{await navigator.clipboard.writeText(window.__txt);msg('복사했습니다')}catch(e){msg('복사 실패')}};
+  if(b('clr'))b('clr').onclick=()=>{st.pts=[];save();open(result())};
+  if(b('dc'))b('dc').oninput=e=>{st.decl=+e.target.value;b('dcv').textContent=st.decl+'°';save()};
+  if(b('fv'))b('fv').oninput=e=>{st.hfov=+e.target.value;b('fvv').textContent=st.hfov+'°';save()};
+  if(b('ro'))b('ro').onclick=()=>{st.off=0;save();open(settings())};
+}
+$('bRes').onclick=()=>open(result());
+$('bSet').onclick=()=>open(settings());
+window.__st=st;window.__view=()=>cur();window.__sun=sunpos;
+}
+</script>
+</body>
+</html>
