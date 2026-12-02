@@ -1,4 +1,6 @@
-// 앱뷰어 토지정보 중계 서버 (Cloudflare Workers) — V2.8.1 / 2026-12-02
+// 앱뷰어 토지정보 중계 서버 (Cloudflare Workers) — V2.8.3 / 2026-12-03
+// V2.8.3: 행위제한 필수 변수 landUseNm(행위 이름: 태양광·발전시설) 추가, ERROR_CODE 응답을 오류로 처리
+// V2.8.2: 행위제한 응답 EUC-KR 해독·구조 무관 해석·진단(raw), 조례는 최신 시행본 선택·본문 진단
 // V2.8: 국토교통부 토지이용규제정보서비스(행위제한) 조회 경로 /act 추가 (DATA_GO_KR_KEY 공용, 공공데이터포털 활용신청 필요)
 // V2.7: 법제처 자치법규(도시·군계획 조례) 조회 경로 /ordin 추가 (환경변수 LAW_OC = 법제처 Open API 신청 이메일의 @ 앞부분)
 // V2.6: 한전 전력데이터 개방포털 「분산전원연계정보」 조회 경로 /kepco 추가 (환경변수 KEPCO_KEY, 40자리 키)
@@ -39,8 +41,8 @@ export default {
       if (path.endsWith('/kepco')) return out(await kepco(u, env));
       if (path.endsWith('/ordin')) return out(await ordin(u, env));
       if (path.endsWith('/act')) return out(await act(u, env));
-      if (path.endsWith('/ping')) return out({ ok: true, ver: '2.8.1', vworld: !!env.VWORLD_KEY, data: !!env.DATA_GO_KR_KEY, kepco: !!env.KEPCO_KEY, law: !!env.LAW_OC, origin: env.ALLOWED_ORIGIN || '(제한 없음)' });
-      if (path === '/') return out({ ok: true, ver: '2.8.1', msg: '중계 서버가 동작 중입니다. 점검은 주소 끝에 /ping 을 붙여 여세요.' });
+      if (path.endsWith('/ping')) return out({ ok: true, ver: '2.8.3', vworld: !!env.VWORLD_KEY, data: !!env.DATA_GO_KR_KEY, kepco: !!env.KEPCO_KEY, law: !!env.LAW_OC, origin: env.ALLOWED_ORIGIN || '(제한 없음)' });
+      if (path === '/') return out({ ok: true, ver: '2.8.3', msg: '중계 서버가 동작 중입니다. 점검은 주소 끝에 /ping 을 붙여 여세요.' });
       return out({ error: '경로 없음: /parcels, /detail, /kepco, /ordin, /act, /ping' }, 404);
     } catch (e) {
       return out({ error: String(e.message || e) }, e.status || 502);
@@ -165,21 +167,30 @@ async function ordin(u, env) {
   };
   const L = [...await find(sgg + ' 계획 조례'), ...await find(sgg + ' 태양')];
   const mine = L.filter(o => o.name.replace(/\s/g, '').startsWith(sgg) || o.org.includes(sgg));
-  const main = mine.find(o => /(도시|군)계획\s*조례$/.test(o.name)) || null;
+  const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10).replace(/-/g, '');
+  const main = mine.filter(o => /(도시|군)계획\s*조례$/.test(o.name)).sort((a, b) => ((b.ef <= today) - (a.ef <= today)) || String(b.ef).localeCompare(String(a.ef)))[0] || null;
   const toLink = o => 'https://www.law.go.kr/자치법규/' + encodeURIComponent(o.name.replace(/\s/g, ''));
   const seen = new Set(main ? [main.name] : []);
-  const others = mine.filter(o => /태양|개발행위|계획/.test(o.name) && !seen.has(o.name) && seen.add(o.name)).slice(0, 6).map(o => ({ name: o.name, link: toLink(o) }));
+  const others = mine.filter(o => /태양|개발행위|(도시|군)계획\s*조례/.test(o.name) && !seen.has(o.name) && seen.add(o.name)).slice(0, 6).map(o => ({ name: o.name, link: toLink(o) }));
   if (!main) return { sgg, name: '', arts: [], total: 0, others };
   const r = await fetch(`${LAW}lawService.do?` + new URLSearchParams({ OC: env.LAW_OC, target: 'ordin', MST: main.seq, type: 'JSON' }));
   const t = await r.text(); let j; try { j = JSON.parse(t); } catch (e) { throw bad('조례 본문을 읽지 못했습니다: ' + t.slice(0, 100), 502); }
-  const A = arts(j);
-  return { sgg, name: main.name, ef: main.ef, link: toLink(main), total: A.length, arts: A.filter(a => /태양/.test(a.text)).slice(0, 12), others, at: new Date().toISOString() };
+  const A = arts(j), rawHit = (t.match(/태양/g) || []).length;
+  return { sgg, name: main.name, ef: main.ef, seq: main.seq, rawHit, versions: mine.filter(o => o.name === main.name).map(o => o.ef), link: toLink(main), total: A.length, arts: A.filter(a => /태양/.test(a.text)).slice(0, 12), others, at: new Date().toISOString() };
 }
 
 // V2.8 지역·지구별 행위제한: 시군구(areaCd 5자리) × 지역지구코드(ucode, 예 UQA110) → 태양광·발전 관련 행위만 추림
 const ACT = 'https://apis.data.go.kr/1613000/arLandUseInfoService/DTarLandUseInfo';
+async function decodeKr(r) {
+  const buf = await r.arrayBuffer(), head = new TextDecoder('utf-8').decode(buf.slice(0, 200));
+  if (/euc-kr|ks_c_5601|cp949/i.test(head + (r.headers.get('content-type') || ''))) { try { return new TextDecoder('euc-kr').decode(buf); } catch (e) {} }
+  return new TextDecoder('utf-8').decode(buf);
+}
 function xmlItems(t) {
-  const blocks = t.match(/<item>[\s\S]*?<\/item>/g) || t.match(/<field>[\s\S]*?<\/field>/g) || [];
+  let blocks = t.match(/<item>[\s\S]*?<\/item>/g) || t.match(/<field>[\s\S]*?<\/field>/g);
+  if (!blocks) { // 구조를 모를 때: 잎 태그만 2개 이상 가진 요소를 한 건으로 봄
+    blocks = []; const re = /<([A-Za-z_][\w]*)>((?:\s*<([A-Za-z_][\w]*)>[^<]*<\/\3>){2,}\s*)<\/\1>/g; let m; while ((m = re.exec(t))) blocks.push(m[0]);
+  }
   return blocks.map(b => { const o = {}; b.replace(/<([A-Za-z_][\w]*)>([^<]*)<\/\1>/g, (_, k, v) => { o[k] = v.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').trim(); return ''; }); return o; });
 }
 const fk = (o, re) => { for (const k of Object.keys(o)) if (re.test(k) && o[k]) return o[k]; return ''; };
@@ -189,21 +200,24 @@ async function act(u, env) {
   const codes = (u.searchParams.get('ucode') || '').split(',').map(s => s.trim()).filter(c => /^[A-Z0-9]{6}$/.test(c)).slice(0, 14);
   if (areaCd.length !== 5 || !codes.length) throw bad('areaCd(5자리)와 ucode(지역지구코드)가 필요합니다.');
   const kw = /태양|발전|전기공급|공작물|개발행위/;
-  const rows = [], keys = new Set(); let total = 0, errs = [];
-  await Promise.all(codes.map(async c => {
-    const q = new URLSearchParams({ serviceKey: env.DATA_GO_KR_KEY, areaCd, ucodeList: c, numOfRows: '1000', pageNo: '1' });
-    const r = await fetch(`${ACT}?${q}`); const t = await r.text();
-    if (!r.ok || /SERVICE_KEY|SERVICE ERROR|NOT_REGISTERED|ACCESS_DENIED|<returnAuthMsg>/.test(t) && !/<item>|<field>/.test(t)) {
+  const rows = [], keys = new Set(); let total = 0, errs = [], raw = '';
+  const NAMES = ['태양광', '발전시설'];
+  await Promise.all(codes.flatMap(c => NAMES.map(async nm => {
+    const q = new URLSearchParams({ serviceKey: env.DATA_GO_KR_KEY, areaCd, ucodeList: c, landUseNm: nm, numOfRows: '100', pageNo: '1', pageNum: '1' });
+    const r = await fetch(`${ACT}?${q}`); const t = await decodeKr(r); if (!raw) raw = t.slice(0, 700);
+    if (!r.ok || /<returnAuthMsg>|SERVICE_KEY_IS_NOT_REGISTERED|SERVICE ERROR/.test(t)) {
       errs.push(c + ': ' + ((t.match(/<returnAuthMsg>([^<]*)/) || t.match(/<resultMsg>([^<]*)/) || [, r.status])[1])); return; }
-    const L = xmlItems(t); total += L.length; L.slice(0, 1).forEach(o => Object.keys(o).forEach(k => keys.add(k)));
+    const L = xmlItems(t);
     for (const o of L) {
+      if (o.ERROR_CODE || o.ERROR_MSG) { errs.push(`${c}/${nm}: ${o.ERROR_CODE || ''} ${o.ERROR_MSG || ''}`.trim()); continue; }
+      total++; Object.keys(o).forEach(k => keys.add(k));
       const txt = Object.values(o).join(' ');
       if (!kw.test(txt)) continue;
-      rows.push({ code: c, zone: fk(o, /uname|ucodeNm|ucode_nm|prpos.*Nm|zone|지역지구/i) || c, act: fk(o, /landUseNm|luNm|land_use|actNm|행위|lndcgr|useNm/i) || txt.slice(0, 60),
-        ok: fk(o, /posbl|possible|able|perm|result|ynNm|가능|여부/i), cond: fk(o, /cond|조건|rmk|remark|note/i).slice(0, 300), law: fk(o, /law|lawNm|법령|조항|jo/i).slice(0, 120) });
+      rows.push({ code: c, zone: fk(o, /uname|ucodeNm|ucode_nm|prpos.*Nm|zone|area.*nm|지역지구/i) || c, act: fk(o, /landUseNm|luNm|land_use|actNm|행위|useNm/i) || txt.slice(0, 60),
+        ok: fk(o, /posbl|possible|able|perm|result|ynNm|가능|여부|lmt|rstrct/i), cond: fk(o, /cond|조건|rmk|remark|note|cn$/i).slice(0, 300), law: fk(o, /law|lawNm|법령|조항|jo/i).slice(0, 120) });
     }
-  }));
-  if (!rows.length && errs.length === codes.length) throw bad('토지이용규제정보서비스 오류 — ' + errs.join(' / ') + ' (공공데이터포털에서 「국토교통부_토지이용규제정보서비스」 활용신청 필요)', 502);
+  })));
+  if (!rows.length && errs.length >= codes.length * NAMES.length) throw bad('토지이용규제정보서비스 오류 — ' + errs.join(' / ') + ' (공공데이터포털에서 「국토교통부_토지이용규제정보서비스」 활용신청 필요)', 502);
   const seen = new Set();
-  return { areaCd, codes, total, rows: rows.filter(r => { const k = r.code + r.act + r.ok; if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 80), keys: [...keys], errs, at: new Date().toISOString() };
+  return { areaCd, codes, total, rows: rows.filter(r => { const k = r.code + r.act + r.ok; if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 80), keys: [...keys], errs: errs.slice(0, 8), raw: rows.length ? undefined : raw, at: new Date().toISOString() };
 }
