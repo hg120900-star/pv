@@ -1,4 +1,6 @@
-// 앱뷰어 토지정보 중계 서버 (Cloudflare Workers) — V1.4 / 2026-12-02
+// 앱뷰어 토지정보 중계 서버 (Cloudflare Workers) — V2.7 / 2026-12-02
+// V2.7: 법제처 자치법규(도시·군계획 조례) 조회 경로 /ordin 추가 (환경변수 LAW_OC = 법제처 Open API 신청 이메일의 @ 앞부분)
+// V2.6: 한전 전력데이터 개방포털 「분산전원연계정보」 조회 경로 /kepco 추가 (환경변수 KEPCO_KEY, 40자리 키)
 // V1.4: 브이월드는 해외 IP(Cloudflare 포함)를 차단하므로 앱이 휴대폰에서 직접 조회함. 이 서버는 건축물대장(공공데이터포털) 조회용.
 //       주소 끝 '/' 허용, 첫 주소(/)에서 안내 표시, /detail?only=bld 이면 브이월드 호출 생략.
 // 역할: ① API 인증키를 휴대폰 앱에 노출하지 않음 ② 브라우저 교차 출처(CORS) 허용 ③ 세 기관 응답을 한 번에 정리
@@ -33,9 +35,11 @@ export default {
     try {
       if (path.endsWith('/parcels')) return out(await parcels(u, env));
       if (path.endsWith('/detail')) return out(await detail(u, env));
-      if (path.endsWith('/ping')) return out({ ok: true, ver: '1.4', vworld: !!env.VWORLD_KEY, data: !!env.DATA_GO_KR_KEY, origin: env.ALLOWED_ORIGIN || '(제한 없음)' });
-      if (path === '/') return out({ ok: true, ver: '1.4', msg: '중계 서버가 동작 중입니다. 점검은 주소 끝에 /ping 을 붙여 여세요.' });
-      return out({ error: '경로 없음: /parcels, /detail, /ping' }, 404);
+      if (path.endsWith('/kepco')) return out(await kepco(u, env));
+      if (path.endsWith('/ordin')) return out(await ordin(u, env));
+      if (path.endsWith('/ping')) return out({ ok: true, ver: '2.7', vworld: !!env.VWORLD_KEY, data: !!env.DATA_GO_KR_KEY, kepco: !!env.KEPCO_KEY, law: !!env.LAW_OC, origin: env.ALLOWED_ORIGIN || '(제한 없음)' });
+      if (path === '/') return out({ ok: true, ver: '2.7', msg: '중계 서버가 동작 중입니다. 점검은 주소 끝에 /ping 을 붙여 여세요.' });
+      return out({ error: '경로 없음: /parcels, /detail, /kepco, /ordin, /ping' }, 404);
     } catch (e) {
       return out({ error: String(e.message || e) }, e.status || 502);
     }
@@ -118,4 +122,54 @@ async function detail(u, env) {
       kind: b.regstrKindCdNm || '' })),
     err,
   };
+}
+
+// 한전 분산전원연계정보(전력데이터 개방포털). 법정동 시도코드 2자리(metroCd) + 시군구코드 3자리(cityCd)로 조회.
+// 응답 항목 이름이 바뀌어도 쓸 수 있게 원본(raw)을 함께 돌려줌.
+async function kepco(u, env) {
+  if (!env.KEPCO_KEY) throw bad('KEPCO_KEY 미설정 — 한전 전력데이터 개방포털 인증키를 Secret으로 넣으세요.', 500);
+  const metroCd = (u.searchParams.get('metroCd') || '').replace(/\D/g, ''), cityCd = (u.searchParams.get('cityCd') || '').replace(/\D/g, '');
+  if (metroCd.length !== 2) throw bad('metroCd는 2자리 숫자입니다.');
+  const q = new URLSearchParams({ metroCd, apiKey: env.KEPCO_KEY, returnType: 'json' });
+  if (cityCd) q.set('cityCd', cityCd);
+  const r = await fetch(`https://bigdata.kepco.co.kr/openapi/v1/dispersedGeneration.do?${q}`, { headers: { Accept: 'application/json' } });
+  const t = await r.text();
+  if (!r.ok) throw bad(`한전 API 오류 ${r.status}${r.status === 403 ? ' (해외 서버 접속 차단 또는 키 오류 가능)' : ''}`, 502);
+  let j; try { j = JSON.parse(t); } catch (e) { throw bad('한전 API가 JSON이 아닌 응답을 보냈습니다: ' + t.slice(0, 120), 502); }
+  const list = firstArr(j) || [];
+  return { metroCd, cityCd, n: list.length, list: list.slice(0, 600), keys: list[0] ? Object.keys(list[0]) : [], at: new Date().toISOString() };
+}
+
+// V2.7 법제처 자치법규: 시·군 이름으로 도시·군계획 조례를 찾아 「태양」이 들어간 조문만 돌려줌
+const LAW = 'https://www.law.go.kr/DRF/';
+function allStr(o) { if (o == null) return ''; if (typeof o !== 'object') return String(o); return (Array.isArray(o) ? o : Object.values(o)).map(allStr).filter(Boolean).join('\n'); }
+function pick(o, re) { for (const k of Object.keys(o || {})) if (re.test(k) && o[k] != null && typeof o[k] !== 'object') return String(o[k]); return ''; }
+function arts(o, acc = []) {   // 조문·별표처럼 '내용' 키를 가진 객체를 모음(응답 구조가 달라도 동작)
+  if (!o || typeof o !== 'object') return acc;
+  if (Array.isArray(o)) { o.forEach(x => arts(x, acc)); return acc; }
+  const ks = Object.keys(o);
+  if (ks.some(k => /(조|조문|별표)내용$/.test(k))) { acc.push({ no: pick(o, /^(조문번호|조번호|별표번호)$/), title: pick(o, /(조제목|조문제목|별표제목)$/), text: allStr(o).slice(0, 6000) }); return acc; }
+  ks.forEach(k => arts(o[k], acc)); return acc;
+}
+async function ordin(u, env) {
+  if (!env.LAW_OC) throw bad('LAW_OC 미설정 — 법제처 Open API 신청 때 쓴 이메일의 @ 앞부분을 Secret으로 넣으세요.', 500);
+  const sgg = (u.searchParams.get('sgg') || '').trim().slice(0, 20);
+  if (!sgg) throw bad('sgg(시·군 이름)가 필요합니다.');
+  const find = async q => {
+    const r = await fetch(`${LAW}lawSearch.do?` + new URLSearchParams({ OC: env.LAW_OC, target: 'ordin', type: 'JSON', query: q, display: '50' }));
+    const t = await r.text(); if (!r.ok) throw bad(`법제처 API 오류 ${r.status}`, 502);
+    let j; try { j = JSON.parse(t); } catch (e) { throw bad('법제처 API가 JSON이 아닌 응답을 보냈습니다(OC 미승인·해외 차단 가능): ' + t.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 120), 502); }
+    return (firstArr(j) || []).map(o => ({ name: pick(o, /^자치법규명$/), seq: pick(o, /자치법규일련번호|^MST$/i), org: pick(o, /지자체기관명/), ef: pick(o, /시행일자/), link: pick(o, /상세링크/) }));
+  };
+  const L = [...await find(sgg + ' 계획 조례'), ...await find(sgg + ' 태양')];
+  const mine = L.filter(o => o.name.replace(/\s/g, '').startsWith(sgg) || o.org.includes(sgg));
+  const main = mine.find(o => /(도시|군)계획\s*조례$/.test(o.name)) || null;
+  const toLink = o => 'https://www.law.go.kr/자치법규/' + encodeURIComponent(o.name.replace(/\s/g, ''));
+  const seen = new Set(main ? [main.name] : []);
+  const others = mine.filter(o => /태양|개발행위|계획/.test(o.name) && !seen.has(o.name) && seen.add(o.name)).slice(0, 6).map(o => ({ name: o.name, link: toLink(o) }));
+  if (!main) return { sgg, name: '', arts: [], total: 0, others };
+  const r = await fetch(`${LAW}lawService.do?` + new URLSearchParams({ OC: env.LAW_OC, target: 'ordin', MST: main.seq, type: 'JSON' }));
+  const t = await r.text(); let j; try { j = JSON.parse(t); } catch (e) { throw bad('조례 본문을 읽지 못했습니다: ' + t.slice(0, 100), 502); }
+  const A = arts(j);
+  return { sgg, name: main.name, ef: main.ef, link: toLink(main), total: A.length, arts: A.filter(a => /태양/.test(a.text)).slice(0, 12), others, at: new Date().toISOString() };
 }
