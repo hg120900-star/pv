@@ -1,4 +1,4 @@
-// 앱뷰어 토지정보 중계 서버 (Cloudflare Workers) — V2.8 / 2026-12-02
+// 앱뷰어 토지정보 중계 서버 (Cloudflare Workers) — V2.8.1 / 2026-12-02
 // V2.8: 국토교통부 토지이용규제정보서비스(행위제한) 조회 경로 /act 추가 (DATA_GO_KR_KEY 공용, 공공데이터포털 활용신청 필요)
 // V2.7: 법제처 자치법규(도시·군계획 조례) 조회 경로 /ordin 추가 (환경변수 LAW_OC = 법제처 Open API 신청 이메일의 @ 앞부분)
 // V2.6: 한전 전력데이터 개방포털 「분산전원연계정보」 조회 경로 /kepco 추가 (환경변수 KEPCO_KEY, 40자리 키)
@@ -39,8 +39,8 @@ export default {
       if (path.endsWith('/kepco')) return out(await kepco(u, env));
       if (path.endsWith('/ordin')) return out(await ordin(u, env));
       if (path.endsWith('/act')) return out(await act(u, env));
-      if (path.endsWith('/ping')) return out({ ok: true, ver: '2.8', vworld: !!env.VWORLD_KEY, data: !!env.DATA_GO_KR_KEY, kepco: !!env.KEPCO_KEY, law: !!env.LAW_OC, origin: env.ALLOWED_ORIGIN || '(제한 없음)' });
-      if (path === '/') return out({ ok: true, ver: '2.8', msg: '중계 서버가 동작 중입니다. 점검은 주소 끝에 /ping 을 붙여 여세요.' });
+      if (path.endsWith('/ping')) return out({ ok: true, ver: '2.8.1', vworld: !!env.VWORLD_KEY, data: !!env.DATA_GO_KR_KEY, kepco: !!env.KEPCO_KEY, law: !!env.LAW_OC, origin: env.ALLOWED_ORIGIN || '(제한 없음)' });
+      if (path === '/') return out({ ok: true, ver: '2.8.1', msg: '중계 서버가 동작 중입니다. 점검은 주소 끝에 /ping 을 붙여 여세요.' });
       return out({ error: '경로 없음: /parcels, /detail, /kepco, /ordin, /act, /ping' }, 404);
     } catch (e) {
       return out({ error: String(e.message || e) }, e.status || 502);
@@ -186,7 +186,7 @@ const fk = (o, re) => { for (const k of Object.keys(o)) if (re.test(k) && o[k]) 
 async function act(u, env) {
   if (!env.DATA_GO_KR_KEY) throw bad('DATA_GO_KR_KEY 미설정', 500);
   const areaCd = (u.searchParams.get('areaCd') || '').replace(/\D/g, '').slice(0, 5);
-  const codes = (u.searchParams.get('ucode') || '').split(',').map(s => s.trim()).filter(c => /^[A-Z]{3}\d{3}$/.test(c)).slice(0, 12);
+  const codes = (u.searchParams.get('ucode') || '').split(',').map(s => s.trim()).filter(c => /^[A-Z0-9]{6}$/.test(c)).slice(0, 14);
   if (areaCd.length !== 5 || !codes.length) throw bad('areaCd(5자리)와 ucode(지역지구코드)가 필요합니다.');
   const kw = /태양|발전|전기공급|공작물|개발행위/;
   const rows = [], keys = new Set(); let total = 0, errs = [];

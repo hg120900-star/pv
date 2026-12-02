@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>태양광 현장 검토 V2.8</title>
+<title>태양광 현장 검토 V2.8.1</title>
 <style>
 :root{--hi:#ffe600;--sun:#ffd400;--win:#ff9f43;--sum:#6fd0ff;--obs:#ff5252}
 *{box-sizing:border-box}
@@ -610,7 +610,7 @@ async function exportImg(){const A=analysis(),W=1080,P=20,cv2=document.createEle
   [...A.M.map(x=>[x.m+'월',f2(x.H),f2(x.Ht),f2(x.psh),f2(x.pshS),f1(x.loss),fk(x.E),fk(x.ES),fk(x.E-x.ES)]),['연간',f2(A.Hy),f2(A.Hty),f2(A.psh),f2(A.pshS),f1(A.lossP),fk(A.E),fk(A.ES),fk(A.lossE)]]
    .forEach((r,j)=>{const yy=y+rowH*(j+1);g.fillStyle=j===12?'#e8eef8':j%2?'#fafafa':'#fff';g.fillRect(P,yy,cw,rowH);r.forEach((c,i)=>T(c,P+cwid*(i+.5),yy+24,17,i===5&&parseFloat(c)>=0.5?'#c62828':'#111',j===12?800:500,'center'))});
   y+=rowH*14+40;T('현장 사전검토용 추정치 · 월평균 일사 → 산란비(Erbs) → 시간 분배(Collares-Pereira·Rabl) → 경사면(등방성). 음영 시 직달 일사 제외.',P,y,15,'#888',400);
-  T('태양광 현장 검토 V2.8 · 음영 분석',W-P,y+28,15,'#aaa',400,'right');
+  T('태양광 현장 검토 V2.8.1 · 음영 분석',W-P,y+28,15,'#aaa',400,'right');
   const blob=await new Promise(r=>cv2.toBlob(r,'image/png')),name=`태양광분석_${day.replace(/-/g,'')}.png`,file=new File([blob],name,{type:'image/png'});
   try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'태양광 음영·발전량 분석'});return}}catch(e){if(e.name==='AbortError')return}
   const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();
@@ -981,9 +981,16 @@ function mapDraw(){if(!MV.on)return;const[w,h]=mapSize(),z=MV.z,c=wpx(MV.lat,MV.
 
 // ---------- V2.8 지역·지구별 행위제한(국토교통부 토지이용규제정보서비스, 중계 서버 /act) ----------
 const ACT_KW=/태양|발전|전기공급|공작물|개발행위/;
-async function actLoad(x,d){MV.act=MV.act||{};const codes=[...new Set(((d&&d.regs&&d.regs.regs)||[]).map(r=>r.code).filter(Boolean))];MV.act[x.pnu]={busy:1};mapSum();
-  try{if(!codes.length)throw new Error('브이월드 응답에 지역·지구 코드가 없어 조회할 수 없습니다');
-    const r=await fetch(`${st.landApi}/act?areaCd=${x.pnu.slice(0,5)}&ucode=${codes.slice(0,12).join(',')}`),j=await r.json();if(j.error)throw new Error(j.error);MV.act[x.pnu]=j}
+// V2.8.1 필지의 공식 토지이용계획(지역·지구 코드) — 브이월드 NED getLandUseAttr, 휴대폰에서 직접(fetch → 안 되면 JSONP)
+async function luAttr(pnu){const q={pnu,format:'json',numOfRows:'100',pageNo:'1',key:st.vwKey,domain:location.origin},u=`${VWB}/ned/data/getLandUseAttr?`+new URLSearchParams(q);let j;
+  try{const r=await fetch(u);j=await r.json()}catch(e){j=await jsonp(u,9000)}
+  const L=(j&&j.landUses&&j.landUses.field)||[],A=Array.isArray(L)?L:[L];if(!A.length&&j&&j.landUses&&j.landUses.resultMsg)throw new Error('브이월드 토지이용계획: '+j.landUses.resultMsg);
+  return A.map(o=>({code:o.prposAreaDstrcCode,name:o.prposAreaDstrcCodeNm,cf:o.cnflcAtNm})).filter(o=>o.code)}
+async function actLoad(x,d){MV.act=MV.act||{};MV.act[x.pnu]={busy:1};mapSum();let lu=[],luErr='';
+  try{lu=await luAttr(x.pnu)}catch(e){luErr=e.message||String(e)}
+  const codes=[...new Set([...lu.map(o=>o.code),...((d&&d.regs&&d.regs.regs)||[]).map(r=>r.code)].filter(c=>/^[A-Z0-9]{6}$/.test(c||'')))];
+  try{if(!codes.length)throw new Error('지역·지구 코드를 받지 못했습니다'+(luErr?' — '+luErr:''));
+    const r=await fetch(`${st.landApi}/act?areaCd=${x.pnu.slice(0,5)}&ucode=${codes.slice(0,14).join(',')}`),j=await r.json();if(j.error)throw new Error(j.error);j.lu=lu;MV.act[x.pnu]=j}
   catch(e){MV.act[x.pnu]={err:(e.message||String(e)).replace('Failed to fetch','중계 서버에 연결하지 못했습니다')}}if(MV.on&&MV.tab==='info')mapSum()}
 function actVal(o){const v=o.ok||'';return/불가|금지|제한/.test(v)?'kb0':/가능|허용/.test(v)&&!/조건|일부|허가/.test(v)?'kb2':'kb1'}
 function actHtml(x,d){const A=MV.act&&MV.act[x.pnu],rg=d&&d.regs;let h=`<details open><summary>지역·지구별 행위제한 (태양광·발전시설)</summary>`;
@@ -993,6 +1000,7 @@ function actHtml(x,d){const A=MV.act&&MV.act[x.pnu],rg=d&&d.regs;let h=`<details
   if(A.busy)return h+'<p class="info">⏳ 국토교통부 토지이용규제정보 조회 중…</p></details>';
   if(A.err)return h+`<p class="warn">조회 실패: ${esc(A.err)}</p><p><button id="actRe">다시 조회</button></p></details>`;
   const L=A.rows||[];
+  if((A.lu||[]).length)h+=`<p class="src">공식 토지이용계획(브이월드): ${A.lu.map(o=>esc(o.name)+(o.cf&&o.cf!=='포함'?`(${esc(o.cf)})`:'')).join(' · ')}</p>`;
   h+=L.length?`<table class="ft wr"><tr><th>지역·지구</th><th>행위</th><th>가능 여부·조건</th></tr>${L.map(o=>`<tr><td style="text-align:left"><small>${esc(o.zone)}</small></td><td style="text-align:left">${esc(o.act)}</td><td style="text-align:left"><b class="${actVal(o)}">${esc(o.ok||'-')}</b>${o.cond?`<br><small>${esc(o.cond)}</small>`:''}${o.law?`<br><small class="src">${esc(o.law)}</small>`:''}</td></tr>`).join('')}</table>`
     :`<p>태양광·발전시설 관련 행위제한 항목이 없습니다${A.total?` (전체 ${A.total}건 중)`:''}.</p>`;
   if(!L.length&&A.keys&&A.keys.length)h+=`<p class="src">받은 항목 이름: ${esc(A.keys.join(', '))}</p>`;
@@ -1239,7 +1247,7 @@ async function camOn(){try{if(typeof DeviceOrientationEvent!=='undefined'&&Devic
   try{camS=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});$('v').srcObject=camS;if(GRP!=='shade')camOff()}catch(e){toast('카메라를 열 수 없습니다: '+e.message+'\nhttps 주소인지, 카메라 권한을 허용했는지 확인하세요.',8000)}
   camBusy=false;setTimeout(()=>{if(GRP==='shade'&&st.a===null)toast('방향센서 값이 없습니다. 크롬으로 열었는지 확인하세요.',5000)},2500)}
 function camOff(){if(camS){camS.getTracks().forEach(t=>t.stop());camS=null;$('v').srcObject=null}}
-function showWelcome(){$('help').innerHTML=`<h1 style="font-size:22px">태양광 현장 검토 V2.8</h1>
+function showWelcome(){$('help').innerHTML=`<h1 style="font-size:22px">태양광 현장 검토 V2.8.1</h1>
   <button class="go" id="okgo" style="margin:12px 0 14px">시작하기 (위치 권한 허용)</button>
   <p>아래 메뉴에서 작업 그룹을 고릅니다.</p>
   <table><tr><td>🗺 지도 검토</td><td>내 위치 필지의 지번·지목·면적·공시지가·규제 정보, 여러 필지 선택·면적 합산</td></tr>
