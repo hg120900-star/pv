@@ -1,4 +1,5 @@
-// 앱뷰어 토지정보 중계 서버 (Cloudflare Workers) — V2.9.1 / 2026-12-03
+// 앱뷰어 토지정보 중계 서버 (Cloudflare Workers) — V3.1 / 2026-12-03
+// V3.1: /trade 추가(국토교통부 토지 매매 실거래가, DATA_GO_KR_KEY 공용 — 공공데이터포털 「국토교통부_토지 매매 실거래가 자료」 활용신청 필요), 행위제한 「검색결과 없음」 진단(다른 행위 이름 후보)
 // V2.9.1: 행위제한은 「토지이용행위 조회(DTsearchLunCd)」로 공식 행위 이름을 먼저 찾아 조회, 응답 항목(UNAME·UCODE_REF_LAW_NM·NODE_DESC) 반영 / /bldMany 추가(여러 필지 건축물대장 주용도 일괄)
 // V2.9: 행위제한 요청을 동시에 보내지 않고 차례로(간격 0.35초), 초당 제한 오류 시 1초 뒤 1회 재시도, 「태양광」으로 못 찾을 때만 「발전시설」
 // V2.8.3: 행위제한 필수 변수 landUseNm(행위 이름: 태양광·발전시설) 추가, ERROR_CODE 응답을 오류로 처리
@@ -44,9 +45,10 @@ export default {
       if (path.endsWith('/ordin')) return out(await ordin(u, env));
       if (path.endsWith('/act')) return out(await act(u, env));
       if (path.endsWith('/bldMany')) return out(await bldMany(u, env));
-      if (path.endsWith('/ping')) return out({ ok: true, ver: '2.9.1', vworld: !!env.VWORLD_KEY, data: !!env.DATA_GO_KR_KEY, kepco: !!env.KEPCO_KEY, law: !!env.LAW_OC, origin: env.ALLOWED_ORIGIN || '(제한 없음)' });
-      if (path === '/') return out({ ok: true, ver: '2.9.1', msg: '중계 서버가 동작 중입니다. 점검은 주소 끝에 /ping 을 붙여 여세요.' });
-      return out({ error: '경로 없음: /parcels, /detail, /kepco, /ordin, /act, /bldMany, /ping' }, 404);
+      if (path.endsWith('/trade')) return out(await trade(u, env));
+      if (path.endsWith('/ping')) return out({ ok: true, ver: '3.1', vworld: !!env.VWORLD_KEY, data: !!env.DATA_GO_KR_KEY, kepco: !!env.KEPCO_KEY, law: !!env.LAW_OC, origin: env.ALLOWED_ORIGIN || '(제한 없음)' });
+      if (path === '/') return out({ ok: true, ver: '3.1', msg: '중계 서버가 동작 중입니다. 점검은 주소 끝에 /ping 을 붙여 여세요.' });
+      return out({ error: '경로 없음: /parcels, /detail, /kepco, /ordin, /act, /bldMany, /trade, /ping' }, 404);
     } catch (e) {
       return out({ error: String(e.message || e) }, e.status || 502);
     }
@@ -243,8 +245,18 @@ async function act(u, env) {
     }
   }
   if (!rows.length && errs.length >= codes.length * NAMES.length) throw bad('토지이용규제정보서비스 오류 — ' + errs.join(' / ') + ' (공공데이터포털에서 「국토교통부_토지이용규제정보서비스」 활용신청 필요)', 502);
+  let alt = [];
+  if (!rows.length && noHit.length) { // V3.1 진단: 「검색결과 없음」뿐이면 다른 행위 이름 후보를 찾아 돌려줌
+    for (const w of ['발전', '전기', '공작물']) {
+      try { const r = await fetch(`${LUN}?${new URLSearchParams({ serviceKey: env.DATA_GO_KR_KEY, landUseNm: w, numOfRows: '50', pageNo: '1', pageNum: '1' })}`); const t = await decodeKr(r);
+        for (const o of xmlItems(t)) for (const [k, v] of Object.entries(o)) if (/NM|Nm|nm/.test(k) && v && v.length < 40 && !alt.includes(v) && !NAMES.includes(v)) alt.push(v);
+      } catch (e) {}
+      await sleep(350);
+    }
+    alt = alt.slice(0, 15);
+  }
   const seen = new Set();
-  return { areaCd, codes, total, rows: rows.filter(r => { const k = r.code + r.act + r.ok; if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 80), keys: [...keys], errs: errs.slice(0, 8), names: NAMES, lunNames, noHit: noHit.slice(0, 20), lunRaw: lunNames.length ? undefined : lunRaw, raw: rows.length ? undefined : raw, at: new Date().toISOString() };
+  return { alt, areaCd, codes, total, rows: rows.filter(r => { const k = r.code + r.act + r.ok; if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 80), keys: [...keys], errs: errs.slice(0, 8), names: NAMES, lunNames, noHit: noHit.slice(0, 20), lunRaw: lunNames.length ? undefined : lunRaw, raw: rows.length ? undefined : raw, at: new Date().toISOString() };
 }
 
 // V2.9.1 여러 필지 건축물대장 주용도 일괄 조회(주변 주택 판별용) — pnus=19자리,… 최대 40필지, 4건씩 나눠 간격 두고 조회
@@ -262,4 +274,31 @@ async function bldMany(u, env) {
   };
   for (let i = 0; i < P.length; i += 4) { await Promise.all(P.slice(i, i + 4).map(one)); await new Promise(r => setTimeout(r, 250)); }
   return { n: P.length, res, errs: errs.slice(0, 5), at: new Date().toISOString() };
+}
+
+// V3.1 토지 매매 실거래가(국토교통부) — lawd=시군구 5자리, months=최근 개월 수(최대 24). 지번 일부는 원자료에서 가려져 옴. 저장하지 않음.
+const RTMS = 'https://apis.data.go.kr/1613000/RTMSDataSvcLandTrade/getRTMSDataSvcLandTrade';
+async function trade(u, env) {
+  if (!env.DATA_GO_KR_KEY) throw bad('DATA_GO_KR_KEY 미설정', 500);
+  const lawd = (u.searchParams.get('lawd') || '').replace(/\D/g, '').slice(0, 5), months = Math.min(24, Math.max(1, +(u.searchParams.get('months') || 24)));
+  if (lawd.length !== 5) throw bad('lawd(시군구 5자리)가 필요합니다.');
+  const now = new Date(Date.now() + 9 * 3600e3), yms = [];
+  for (let i = 0; i < months; i++) { const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - i, 1)); yms.push(d.getUTCFullYear() + String(d.getUTCMonth() + 1).padStart(2, '0')); }
+  const items = [], errs = [], keys = new Set(); let raw = '';
+  const num = v => +String(v || '').replace(/[^\d.]/g, '') || 0;
+  const one = async ym => {
+    const q = new URLSearchParams({ serviceKey: env.DATA_GO_KR_KEY, LAWD_CD: lawd, DEAL_YMD: ym, numOfRows: '1000', pageNo: '1' });
+    try { const r = await fetch(`${RTMS}?${q}`); const t = await decodeKr(r); if (!raw) raw = t.slice(0, 400);
+      if (!r.ok || /returnAuthMsg|SERVICE_KEY_IS_NOT_REGISTERED|SERVICE_ACCESS_DENIED|LIMITED_NUMBER/.test(t)) { errs.push(ym + ': ' + ((t.match(/<returnAuthMsg>([^<]*)/) || t.match(/<resultMsg>([^<]*)/) || [, r.status])[1])); return; }
+      for (const o of xmlItems(t)) { Object.keys(o).forEach(k => keys.add(k));
+        const y = o.dealYear || o['년'] || '', m = o.dealMonth || o['월'] || '', d = o.dealDay || o['일'] || '';
+        items.push({ ymd: y ? `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}` : '', umd: o.umdNm || o['법정동'] || '', jibun: o.jibun || o['지번'] || '', jimok: o.jimok || o['지목'] || '',
+          use: o.landUse || o['용도지역'] || '', area: num(o.dealArea || o['거래면적']), amt: num(o.dealAmount || o['거래금액']),
+          share: /지분/.test(o.shareDealingType || o['지분거래구분'] || ''), cancel: /O/.test(o.cdealType || o['해제여부'] || '') });
+      }
+    } catch (e) { errs.push(ym + ': ' + e.message); }
+  };
+  for (let i = 0; i < yms.length; i += 4) { await Promise.all(yms.slice(i, i + 4).map(one)); await new Promise(r => setTimeout(r, 200)); }
+  if (!items.length && errs.length >= yms.length) throw bad('토지 매매 실거래가 오류 — ' + errs.slice(0, 3).join(' / ') + ' (공공데이터포털 「국토교통부_토지 매매 실거래가 자료」 활용신청 확인)', 502);
+  return { lawd, months, n: items.length, items: items.slice(0, 3000), keys: [...keys].slice(0, 30), errs: errs.slice(0, 5), raw: items.length ? undefined : raw };
 }
