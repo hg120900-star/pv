@@ -1,4 +1,5 @@
-// 앱뷰어 토지정보 중계 서버 (Cloudflare Workers) — V2.8.3 / 2026-12-03
+// 앱뷰어 토지정보 중계 서버 (Cloudflare Workers) — V2.9 / 2026-12-03
+// V2.9: 행위제한 요청을 동시에 보내지 않고 차례로(간격 0.35초), 초당 제한 오류 시 1초 뒤 1회 재시도, 「태양광」으로 못 찾을 때만 「발전시설」
 // V2.8.3: 행위제한 필수 변수 landUseNm(행위 이름: 태양광·발전시설) 추가, ERROR_CODE 응답을 오류로 처리
 // V2.8.2: 행위제한 응답 EUC-KR 해독·구조 무관 해석·진단(raw), 조례는 최신 시행본 선택·본문 진단
 // V2.8: 국토교통부 토지이용규제정보서비스(행위제한) 조회 경로 /act 추가 (DATA_GO_KR_KEY 공용, 공공데이터포털 활용신청 필요)
@@ -41,8 +42,8 @@ export default {
       if (path.endsWith('/kepco')) return out(await kepco(u, env));
       if (path.endsWith('/ordin')) return out(await ordin(u, env));
       if (path.endsWith('/act')) return out(await act(u, env));
-      if (path.endsWith('/ping')) return out({ ok: true, ver: '2.8.3', vworld: !!env.VWORLD_KEY, data: !!env.DATA_GO_KR_KEY, kepco: !!env.KEPCO_KEY, law: !!env.LAW_OC, origin: env.ALLOWED_ORIGIN || '(제한 없음)' });
-      if (path === '/') return out({ ok: true, ver: '2.8.3', msg: '중계 서버가 동작 중입니다. 점검은 주소 끝에 /ping 을 붙여 여세요.' });
+      if (path.endsWith('/ping')) return out({ ok: true, ver: '2.9', vworld: !!env.VWORLD_KEY, data: !!env.DATA_GO_KR_KEY, kepco: !!env.KEPCO_KEY, law: !!env.LAW_OC, origin: env.ALLOWED_ORIGIN || '(제한 없음)' });
+      if (path === '/') return out({ ok: true, ver: '2.9', msg: '중계 서버가 동작 중입니다. 점검은 주소 끝에 /ping 을 붙여 여세요.' });
       return out({ error: '경로 없음: /parcels, /detail, /kepco, /ordin, /act, /ping' }, 404);
     } catch (e) {
       return out({ error: String(e.message || e) }, e.status || 502);
@@ -197,26 +198,38 @@ const fk = (o, re) => { for (const k of Object.keys(o)) if (re.test(k) && o[k]) 
 async function act(u, env) {
   if (!env.DATA_GO_KR_KEY) throw bad('DATA_GO_KR_KEY 미설정', 500);
   const areaCd = (u.searchParams.get('areaCd') || '').replace(/\D/g, '').slice(0, 5);
-  const codes = (u.searchParams.get('ucode') || '').split(',').map(s => s.trim()).filter(c => /^[A-Z0-9]{6}$/.test(c)).slice(0, 14);
+  const codes = (u.searchParams.get('ucode') || '').split(',').map(s => s.trim()).filter(c => /^[A-Z0-9]{6}$/.test(c)).slice(0, 10);
   if (areaCd.length !== 5 || !codes.length) throw bad('areaCd(5자리)와 ucode(지역지구코드)가 필요합니다.');
   const kw = /태양|발전|전기공급|공작물|개발행위/;
   const rows = [], keys = new Set(); let total = 0, errs = [], raw = '';
   const NAMES = ['태양광', '발전시설'];
-  await Promise.all(codes.flatMap(c => NAMES.map(async nm => {
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const call = async (c, nm) => {
     const q = new URLSearchParams({ serviceKey: env.DATA_GO_KR_KEY, areaCd, ucodeList: c, landUseNm: nm, numOfRows: '100', pageNo: '1', pageNum: '1' });
-    const r = await fetch(`${ACT}?${q}`); const t = await decodeKr(r); if (!raw) raw = t.slice(0, 700);
-    if (!r.ok || /<returnAuthMsg>|SERVICE_KEY_IS_NOT_REGISTERED|SERVICE ERROR/.test(t)) {
-      errs.push(c + ': ' + ((t.match(/<returnAuthMsg>([^<]*)/) || t.match(/<resultMsg>([^<]*)/) || [, r.status])[1])); return; }
-    const L = xmlItems(t);
-    for (const o of L) {
-      if (o.ERROR_CODE || o.ERROR_MSG) { errs.push(`${c}/${nm}: ${o.ERROR_CODE || ''} ${o.ERROR_MSG || ''}`.trim()); continue; }
-      total++; Object.keys(o).forEach(k => keys.add(k));
-      const txt = Object.values(o).join(' ');
-      if (!kw.test(txt)) continue;
-      rows.push({ code: c, zone: fk(o, /uname|ucodeNm|ucode_nm|prpos.*Nm|zone|area.*nm|지역지구/i) || c, act: fk(o, /landUseNm|luNm|land_use|actNm|행위|useNm/i) || txt.slice(0, 60),
-        ok: fk(o, /posbl|possible|able|perm|result|ynNm|가능|여부|lmt|rstrct/i), cond: fk(o, /cond|조건|rmk|remark|note|cn$/i).slice(0, 300), law: fk(o, /law|lawNm|법령|조항|jo/i).slice(0, 120) });
+    for (let k = 0; k < 2; k++) {
+      const r = await fetch(`${ACT}?${q}`); const t = await decodeKr(r);
+      if (/요청제한|LIMITED_NUMBER|EXCEEDS/.test(t) && k === 0) { await sleep(1100); continue; }
+      return { r, t };
     }
-  })));
+  };
+  for (const c of codes) {
+    let found = false;
+    for (const nm of NAMES) {
+      if (found) break;
+      const { r, t } = await call(c, nm); if (!raw) raw = t.slice(0, 700); await sleep(350);
+      if (!r.ok || /<returnAuthMsg>|SERVICE_KEY_IS_NOT_REGISTERED|SERVICE ERROR/.test(t)) {
+        errs.push(c + ': ' + ((t.match(/<returnAuthMsg>([^<]*)/) || t.match(/<resultMsg>([^<]*)/) || [, r.status])[1])); continue; }
+      for (const o of xmlItems(t)) {
+        if (o.ERROR_CODE || o.ERROR_MSG) { errs.push(`${c}/${nm}: ${o.ERROR_CODE || ''} ${o.ERROR_MSG || ''}`.trim()); continue; }
+        total++; Object.keys(o).forEach(k => keys.add(k));
+        const txt = Object.values(o).join(' ');
+        if (!kw.test(txt)) continue;
+        found = true;
+        rows.push({ code: c, zone: fk(o, /uname|ucodeNm|ucode_nm|prpos.*Nm|zone|area.*nm|지역지구/i) || c, act: fk(o, /landUseNm|luNm|land_use|actNm|행위|useNm/i) || txt.slice(0, 60),
+          ok: fk(o, /posbl|possible|able|perm|result|ynNm|가능|여부|lmt|rstrct/i), cond: fk(o, /cond|조건|rmk|remark|note|cn$/i).slice(0, 300), law: fk(o, /law|lawNm|법령|조항|jo/i).slice(0, 120) });
+      }
+    }
+  }
   if (!rows.length && errs.length >= codes.length * NAMES.length) throw bad('토지이용규제정보서비스 오류 — ' + errs.join(' / ') + ' (공공데이터포털에서 「국토교통부_토지이용규제정보서비스」 활용신청 필요)', 502);
   const seen = new Set();
   return { areaCd, codes, total, rows: rows.filter(r => { const k = r.code + r.act + r.ok; if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 80), keys: [...keys], errs: errs.slice(0, 8), raw: rows.length ? undefined : raw, at: new Date().toISOString() };
