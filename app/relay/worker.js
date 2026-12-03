@@ -1,4 +1,5 @@
-// 앱뷰어 토지정보 중계 서버 (Cloudflare Workers) — V2.9 / 2026-12-03
+// 앱뷰어 토지정보 중계 서버 (Cloudflare Workers) — V2.9.1 / 2026-12-03
+// V2.9.1: 행위제한은 「토지이용행위 조회(DTsearchLunCd)」로 공식 행위 이름을 먼저 찾아 조회, 응답 항목(UNAME·UCODE_REF_LAW_NM·NODE_DESC) 반영 / /bldMany 추가(여러 필지 건축물대장 주용도 일괄)
 // V2.9: 행위제한 요청을 동시에 보내지 않고 차례로(간격 0.35초), 초당 제한 오류 시 1초 뒤 1회 재시도, 「태양광」으로 못 찾을 때만 「발전시설」
 // V2.8.3: 행위제한 필수 변수 landUseNm(행위 이름: 태양광·발전시설) 추가, ERROR_CODE 응답을 오류로 처리
 // V2.8.2: 행위제한 응답 EUC-KR 해독·구조 무관 해석·진단(raw), 조례는 최신 시행본 선택·본문 진단
@@ -42,9 +43,10 @@ export default {
       if (path.endsWith('/kepco')) return out(await kepco(u, env));
       if (path.endsWith('/ordin')) return out(await ordin(u, env));
       if (path.endsWith('/act')) return out(await act(u, env));
-      if (path.endsWith('/ping')) return out({ ok: true, ver: '2.9', vworld: !!env.VWORLD_KEY, data: !!env.DATA_GO_KR_KEY, kepco: !!env.KEPCO_KEY, law: !!env.LAW_OC, origin: env.ALLOWED_ORIGIN || '(제한 없음)' });
-      if (path === '/') return out({ ok: true, ver: '2.9', msg: '중계 서버가 동작 중입니다. 점검은 주소 끝에 /ping 을 붙여 여세요.' });
-      return out({ error: '경로 없음: /parcels, /detail, /kepco, /ordin, /act, /ping' }, 404);
+      if (path.endsWith('/bldMany')) return out(await bldMany(u, env));
+      if (path.endsWith('/ping')) return out({ ok: true, ver: '2.9.1', vworld: !!env.VWORLD_KEY, data: !!env.DATA_GO_KR_KEY, kepco: !!env.KEPCO_KEY, law: !!env.LAW_OC, origin: env.ALLOWED_ORIGIN || '(제한 없음)' });
+      if (path === '/') return out({ ok: true, ver: '2.9.1', msg: '중계 서버가 동작 중입니다. 점검은 주소 끝에 /ping 을 붙여 여세요.' });
+      return out({ error: '경로 없음: /parcels, /detail, /kepco, /ordin, /act, /bldMany, /ping' }, 404);
     } catch (e) {
       return out({ error: String(e.message || e) }, e.status || 502);
     }
@@ -201,8 +203,17 @@ async function act(u, env) {
   const codes = (u.searchParams.get('ucode') || '').split(',').map(s => s.trim()).filter(c => /^[A-Z0-9]{6}$/.test(c)).slice(0, 10);
   if (areaCd.length !== 5 || !codes.length) throw bad('areaCd(5자리)와 ucode(지역지구코드)가 필요합니다.');
   const kw = /태양|발전|전기공급|공작물|개발행위/;
-  const rows = [], keys = new Set(); let total = 0, errs = [], raw = '';
-  const NAMES = ['태양광', '발전시설'];
+  const rows = [], keys = new Set(), noHit = []; let total = 0, errs = [], raw = '';
+  const LUN = ACT.replace('DTarLandUseInfo', 'DTsearchLunCd');
+  let NAMES = [], lunRaw = '';
+  try {
+    const r = await fetch(`${LUN}?${new URLSearchParams({ serviceKey: env.DATA_GO_KR_KEY, landUseNm: '태양광', numOfRows: '50', pageNo: '1', pageNum: '1' })}`);
+    const t = await decodeKr(r); lunRaw = t.slice(0, 500);
+    for (const o of xmlItems(t)) for (const [k, v] of Object.entries(o)) if (/NM|Nm|nm/.test(k) && /태양/.test(v) && !NAMES.includes(v)) NAMES.push(v);
+  } catch (e) { lunRaw = 'ERR ' + e.message; }
+  NAMES = NAMES.slice(0, 3); const lunNames = NAMES.slice();
+  if (!NAMES.length) NAMES = ['태양광발전시설', '태양광'];
+  await new Promise(r => setTimeout(r, 350));
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const call = async (c, nm) => {
     const q = new URLSearchParams({ serviceKey: env.DATA_GO_KR_KEY, areaCd, ucodeList: c, landUseNm: nm, numOfRows: '100', pageNo: '1', pageNum: '1' });
@@ -222,15 +233,33 @@ async function act(u, env) {
       for (const o of xmlItems(t)) {
         if (o.ERROR_CODE || o.ERROR_MSG) { errs.push(`${c}/${nm}: ${o.ERROR_CODE || ''} ${o.ERROR_MSG || ''}`.trim()); continue; }
         total++; Object.keys(o).forEach(k => keys.add(k));
-        const txt = Object.values(o).join(' ');
-        if (!kw.test(txt)) continue;
+        const desc = (o.NODE_DESC || fk(o, /desc|cond|조건|rmk|cn$/i) || '').trim();
+        if (/검색결과\s*없음/.test(desc)) { noHit.push(c + '/' + nm); continue; }
         found = true;
-        rows.push({ code: c, zone: fk(o, /uname|ucodeNm|ucode_nm|prpos.*Nm|zone|area.*nm|지역지구/i) || c, act: fk(o, /landUseNm|luNm|land_use|actNm|행위|useNm/i) || txt.slice(0, 60),
-          ok: fk(o, /posbl|possible|able|perm|result|ynNm|가능|여부|lmt|rstrct/i), cond: fk(o, /cond|조건|rmk|remark|note|cn$/i).slice(0, 300), law: fk(o, /law|lawNm|법령|조항|jo/i).slice(0, 120) });
+        const ok = fk(o, /posbl|possible|able|perm|result|ynNm|가능|여부|lmt|rstrct/i) || (/불가|금지|할 수 없/.test(desc) ? '불가' : /조례|허가|조건|이하|이상|경우/.test(desc) ? '조건부(원문 확인)' : /가능|허용|할 수 있/.test(desc) ? '가능' : '원문 확인');
+        rows.push({ code: c, zone: o.UNAME || fk(o, /uname|ucodeNm|zone|지역지구/i) || c, act: o.LAND_USE_NM || fk(o, /landUseNm|luNm|actNm|행위/i) || nm,
+          ok, cond: desc.slice(0, 400), law: (o.UCODE_REF_LAW_NM || fk(o, /law|법령|조항/i) || '').slice(0, 120) });
       }
     }
   }
   if (!rows.length && errs.length >= codes.length * NAMES.length) throw bad('토지이용규제정보서비스 오류 — ' + errs.join(' / ') + ' (공공데이터포털에서 「국토교통부_토지이용규제정보서비스」 활용신청 필요)', 502);
   const seen = new Set();
-  return { areaCd, codes, total, rows: rows.filter(r => { const k = r.code + r.act + r.ok; if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 80), keys: [...keys], errs: errs.slice(0, 8), raw: rows.length ? undefined : raw, at: new Date().toISOString() };
+  return { areaCd, codes, total, rows: rows.filter(r => { const k = r.code + r.act + r.ok; if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 80), keys: [...keys], errs: errs.slice(0, 8), names: NAMES, lunNames, noHit: noHit.slice(0, 20), lunRaw: lunNames.length ? undefined : lunRaw, raw: rows.length ? undefined : raw, at: new Date().toISOString() };
+}
+
+// V2.9.1 여러 필지 건축물대장 주용도 일괄 조회(주변 주택 판별용) — pnus=19자리,… 최대 40필지, 4건씩 나눠 간격 두고 조회
+async function bldMany(u, env) {
+  if (!env.DATA_GO_KR_KEY) throw bad('DATA_GO_KR_KEY 미설정', 500);
+  const P = [...new Set((u.searchParams.get('pnus') || '').split(',').map(s => s.trim()).filter(p => /^\d{19}$/.test(p)))].slice(0, 40);
+  if (!P.length) throw bad('pnus(19자리 필지 고유번호 목록)가 필요합니다.');
+  const res = {}, errs = [];
+  const one = async pnu => {
+    const q = new URLSearchParams({ serviceKey: env.DATA_GO_KR_KEY, sigunguCd: pnu.slice(0, 5), bjdongCd: pnu.slice(5, 10), platGbCd: pnu[10] === '2' ? '1' : '0',
+      bun: pnu.slice(11, 15), ji: pnu.slice(15, 19), _type: 'json', numOfRows: '50', pageNo: '1' });
+    try { const j = await getJson(`${BLD}?${q}`); let it = j.response && j.response.body && j.response.body.items; it = it && it.item ? (Array.isArray(it.item) ? it.item : [it.item]) : [];
+      res[pnu] = it.map(b => b.mainPurpsCdNm || '').filter(Boolean);
+    } catch (e) { errs.push(pnu + ': ' + e.message); }
+  };
+  for (let i = 0; i < P.length; i += 4) { await Promise.all(P.slice(i, i + 4).map(one)); await new Promise(r => setTimeout(r, 250)); }
+  return { n: P.length, res, errs: errs.slice(0, 5), at: new Date().toISOString() };
 }
