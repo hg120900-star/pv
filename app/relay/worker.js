@@ -1,4 +1,5 @@
-// 앱뷰어 토지정보 중계 서버 (Cloudflare Workers) — V3.1 / 2026-12-03
+// 앱뷰어 토지정보 중계 서버 (Cloudflare Workers) — V3.3 / 2026-12-04
+// V3.3: 행위제한 「검색결과 없음」이면 토지이음에 등록된 「발전」 관련 행위 이름(예: 발전시설, 발전소로 사용되는 건축물)으로 다시 조회
 // V3.1: /trade 추가(국토교통부 토지 매매 실거래가, DATA_GO_KR_KEY 공용 — 공공데이터포털 「국토교통부_토지 매매 실거래가 자료」 활용신청 필요), 행위제한 「검색결과 없음」 진단(다른 행위 이름 후보)
 // V2.9.1: 행위제한은 「토지이용행위 조회(DTsearchLunCd)」로 공식 행위 이름을 먼저 찾아 조회, 응답 항목(UNAME·UCODE_REF_LAW_NM·NODE_DESC) 반영 / /bldMany 추가(여러 필지 건축물대장 주용도 일괄)
 // V2.9: 행위제한 요청을 동시에 보내지 않고 차례로(간격 0.35초), 초당 제한 오류 시 1초 뒤 1회 재시도, 「태양광」으로 못 찾을 때만 「발전시설」
@@ -46,8 +47,8 @@ export default {
       if (path.endsWith('/act')) return out(await act(u, env));
       if (path.endsWith('/bldMany')) return out(await bldMany(u, env));
       if (path.endsWith('/trade')) return out(await trade(u, env));
-      if (path.endsWith('/ping')) return out({ ok: true, ver: '3.1', vworld: !!env.VWORLD_KEY, data: !!env.DATA_GO_KR_KEY, kepco: !!env.KEPCO_KEY, law: !!env.LAW_OC, origin: env.ALLOWED_ORIGIN || '(제한 없음)' });
-      if (path === '/') return out({ ok: true, ver: '3.1', msg: '중계 서버가 동작 중입니다. 점검은 주소 끝에 /ping 을 붙여 여세요.' });
+      if (path.endsWith('/ping')) return out({ ok: true, ver: '3.3', vworld: !!env.VWORLD_KEY, data: !!env.DATA_GO_KR_KEY, kepco: !!env.KEPCO_KEY, law: !!env.LAW_OC, origin: env.ALLOWED_ORIGIN || '(제한 없음)' });
+      if (path === '/') return out({ ok: true, ver: '3.3', msg: '중계 서버가 동작 중입니다. 점검은 주소 끝에 /ping 을 붙여 여세요.' });
       return out({ error: '경로 없음: /parcels, /detail, /kepco, /ordin, /act, /bldMany, /trade, /ping' }, 404);
     } catch (e) {
       return out({ error: String(e.message || e) }, e.status || 502);
@@ -225,6 +226,7 @@ async function act(u, env) {
       return { r, t };
     }
   };
+  const runNames = async (NAMES) => {
   for (const c of codes) {
     let found = false;
     for (const nm of NAMES) {
@@ -244,6 +246,8 @@ async function act(u, env) {
       }
     }
   }
+  };
+  await runNames(NAMES);
   if (!rows.length && errs.length >= codes.length * NAMES.length) throw bad('토지이용규제정보서비스 오류 — ' + errs.join(' / ') + ' (공공데이터포털에서 「국토교통부_토지이용규제정보서비스」 활용신청 필요)', 502);
   let alt = [];
   if (!rows.length && noHit.length) { // V3.1 진단: 「검색결과 없음」뿐이면 다른 행위 이름 후보를 찾아 돌려줌
@@ -254,6 +258,9 @@ async function act(u, env) {
       await sleep(350);
     }
     alt = alt.slice(0, 15);
+    // V3.3: 진단에서 찾은 「발전」 행위 이름으로 다시 조회
+    const alt2 = alt.filter(n => /발전/.test(n)).slice(0, 3);
+    if (alt2.length) { noHit.length = 0; await runNames(alt2); if (rows.length) NAMES.push(...alt2.filter(n => !NAMES.includes(n))); }
   }
   const seen = new Set();
   return { alt, areaCd, codes, total, rows: rows.filter(r => { const k = r.code + r.act + r.ok; if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 80), keys: [...keys], errs: errs.slice(0, 8), names: NAMES, lunNames, noHit: noHit.slice(0, 20), lunRaw: lunNames.length ? undefined : lunRaw, raw: rows.length ? undefined : raw, at: new Date().toISOString() };
