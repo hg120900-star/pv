@@ -1,4 +1,5 @@
-// 앱뷰어 토지정보 중계 서버 (Cloudflare Workers) — V3.3 / 2026-12-04
+// 앱뷰어 토지정보 중계 서버 (Cloudflare Workers) — V3.7 / 2026-12-04
+// V3.7: 건축물대장 「자료 없음」을 실패가 아닌 0동으로 처리·실패 사유 전달·1회 재시도 / /eco(국립생태원 생태자연도 WFS, DATA_GO_KR_KEY 공용) / /ecvam(국토환경성평가지도 WMS 등급 조회, ECVAM_KEY)
 // V3.3: 행위제한 「검색결과 없음」이면 토지이음에 등록된 「발전」 관련 행위 이름(예: 발전시설, 발전소로 사용되는 건축물)으로 다시 조회
 // V3.1: /trade 추가(국토교통부 토지 매매 실거래가, DATA_GO_KR_KEY 공용 — 공공데이터포털 「국토교통부_토지 매매 실거래가 자료」 활용신청 필요), 행위제한 「검색결과 없음」 진단(다른 행위 이름 후보)
 // V2.9.1: 행위제한은 「토지이용행위 조회(DTsearchLunCd)」로 공식 행위 이름을 먼저 찾아 조회, 응답 항목(UNAME·UCODE_REF_LAW_NM·NODE_DESC) 반영 / /bldMany 추가(여러 필지 건축물대장 주용도 일괄)
@@ -14,6 +15,7 @@
 // 환경변수(Workers › Settings › Variables, 키는 "Secret"으로 등록):
 //   VWORLD_KEY     브이월드 인증키        VWORLD_DOMAIN  브이월드에 등록한 서비스 URL (예: https://사용자명.github.io)
 //   DATA_GO_KR_KEY 공공데이터포털 일반 인증키(Decoding 값)   ALLOWED_ORIGIN 앱 주소의 출처 (예: https://사용자명.github.io)
+//   ECVAM_KEY      국토환경성평가지도 오픈API 인증키(선택)  ECVAM_DOMAIN  그 사이트에 등록한 사용 URL (없으면 ALLOWED_ORIGIN 첫 값)
 // 경로: GET /parcels?lat=&lon=&r=  → 주변 필지(지번·주소·공시지가·경계)
 //       GET /detail?pnu=           → 지목·면적·공시지가 이력·용도지역·건축물대장 표제부
 // 소유자 등 개인정보는 요청하지 않으며, 응답은 저장하지 않음(Cache-Control: no-store).
@@ -47,9 +49,11 @@ export default {
       if (path.endsWith('/act')) return out(await act(u, env));
       if (path.endsWith('/bldMany')) return out(await bldMany(u, env));
       if (path.endsWith('/trade')) return out(await trade(u, env));
-      if (path.endsWith('/ping')) return out({ ok: true, ver: '3.3', vworld: !!env.VWORLD_KEY, data: !!env.DATA_GO_KR_KEY, kepco: !!env.KEPCO_KEY, law: !!env.LAW_OC, origin: env.ALLOWED_ORIGIN || '(제한 없음)' });
-      if (path === '/') return out({ ok: true, ver: '3.3', msg: '중계 서버가 동작 중입니다. 점검은 주소 끝에 /ping 을 붙여 여세요.' });
-      return out({ error: '경로 없음: /parcels, /detail, /kepco, /ordin, /act, /bldMany, /trade, /ping' }, 404);
+      if (path.endsWith('/eco')) return out(await eco(u, env));
+      if (path.endsWith('/ecvam')) return out(await ecvam(u, env));
+      if (path.endsWith('/ping')) return out({ ok: true, ver: '3.7', vworld: !!env.VWORLD_KEY, data: !!env.DATA_GO_KR_KEY, kepco: !!env.KEPCO_KEY, law: !!env.LAW_OC, ecvam: !!env.ECVAM_KEY, origin: env.ALLOWED_ORIGIN || '(제한 없음)' });
+      if (path === '/') return out({ ok: true, ver: '3.7', msg: '중계 서버가 동작 중입니다. 점검은 주소 끝에 /ping 을 붙여 여세요.' });
+      return out({ error: '경로 없음: /parcels, /detail, /kepco, /ordin, /act, /bldMany, /trade, /eco, /ecvam, /ping' }, 404);
     } catch (e) {
       return out({ error: String(e.message || e) }, e.status || 502);
     }
@@ -109,10 +113,7 @@ async function detail(u, env) {
     ladfrl: vk ? getJson(`${VW}/ned/data/ladfrlList?${vq()}`) : null,
     price: vk ? getJson(`${VW}/ned/data/getIndvdLandPriceAttr?${vq()}`) : null,
     use: vk ? getJson(`${VW}/ned/data/getLandUseAttr?${vq({ cnflcAt: '1' })}`) : null,
-    bld: env.DATA_GO_KR_KEY ? getJson(`${BLD}?${new URLSearchParams({
-      serviceKey: env.DATA_GO_KR_KEY, sigunguCd: pnu.slice(0, 5), bjdongCd: pnu.slice(5, 10),
-      platGbCd: pnu[10] === '2' ? '1' : '0', bun: pnu.slice(11, 15), ji: pnu.slice(15, 19),
-      _type: 'json', numOfRows: '100', pageNo: '1' })}`) : null,
+    bld: env.DATA_GO_KR_KEY ? bldGet(pnu, env, 100) : null,
   };
   const keys = Object.keys(tasks), got = await Promise.allSettled(keys.map(k => tasks[k]));
   const R = {}, err = {};
@@ -121,8 +122,7 @@ async function detail(u, env) {
   const prices = (firstArr(R.price) || []).map(x => ({ year: x.stdrYear, month: x.stdrMt, won: num(x.pblntfPclnd) }))
     .filter(x => x.won !== null).sort((a, b) => String(b.year).localeCompare(String(a.year))).slice(0, 5);
   const uses = [...new Set((firstArr(R.use) || []).map(x => x.prposAreaDstrcCodeNm).filter(Boolean))];
-  let items = R.bld && R.bld.response && R.bld.response.body && R.bld.response.body.items;
-  items = items && items.item ? (Array.isArray(items.item) ? items.item : [items.item]) : [];
+  const items = R.bld || [];
   return {
     pnu,
     jimok: land.lndcgrCodeNm || null, area: num(land.lndpclAr),
@@ -275,7 +275,7 @@ async function bldMany(u, env) {
   const one = async pnu => {
     const q = new URLSearchParams({ serviceKey: env.DATA_GO_KR_KEY, sigunguCd: pnu.slice(0, 5), bjdongCd: pnu.slice(5, 10), platGbCd: pnu[10] === '2' ? '1' : '0',
       bun: pnu.slice(11, 15), ji: pnu.slice(15, 19), _type: 'json', numOfRows: '50', pageNo: '1' });
-    try { const j = await getJson(`${BLD}?${q}`); let it = j.response && j.response.body && j.response.body.items; it = it && it.item ? (Array.isArray(it.item) ? it.item : [it.item]) : [];
+    try { const it = await bldGet(pnu, env, 50);
       res[pnu] = it.map(b => b.mainPurpsCdNm || '').filter(Boolean);
     } catch (e) { errs.push(pnu + ': ' + e.message); }
   };
@@ -308,4 +308,122 @@ async function trade(u, env) {
   for (let i = 0; i < yms.length; i += 4) { await Promise.all(yms.slice(i, i + 4).map(one)); await new Promise(r => setTimeout(r, 200)); }
   if (!items.length && errs.length >= yms.length) throw bad('토지 매매 실거래가 오류 — ' + errs.slice(0, 3).join(' / ') + ' (공공데이터포털 「국토교통부_토지 매매 실거래가 자료」 활용신청 확인)', 502);
   return { lawd, months, n: items.length, items: items.slice(0, 3000), keys: [...keys].slice(0, 30), errs: errs.slice(0, 5), raw: items.length ? undefined : raw };
+}
+
+// V3.7 건축물대장 표제부: JSON·XML 어느 쪽 응답이든 해석, 「자료 없음(NODATA·03)」은 0동, 인증·승인 오류는 사유를 그대로 전달, 일시 오류는 1회 재시도
+async function bldGet(pnu, env, rows) {
+  const q = new URLSearchParams({ serviceKey: env.DATA_GO_KR_KEY, sigunguCd: pnu.slice(0, 5), bjdongCd: pnu.slice(5, 10), platGbCd: pnu[10] === '2' ? '1' : '0',
+    bun: pnu.slice(11, 15), ji: pnu.slice(15, 19), _type: 'json', numOfRows: String(rows), pageNo: '1' });
+  let last = '';
+  for (let k = 0; k < 2; k++) {
+    try {
+      const r = await fetch(`${BLD}?${q}`, { headers: { Accept: 'application/json' } }); const t = await decodeKr(r);
+      let j = null; try { j = JSON.parse(t); } catch (e) {}
+      if (j) {
+        const h = (j.response && j.response.header) || {}, code = String(h.resultCode || '00');
+        if (code === '03' || /NODATA/i.test(h.resultMsg || '')) return [];
+        if (code !== '00' && code !== '0') throw bad('건축물대장: ' + (h.resultMsg || code), 502);
+        let it = j.response && j.response.body && j.response.body.items; it = it && it.item ? (Array.isArray(it.item) ? it.item : [it.item]) : [];
+        return it;
+      }
+      const code = (t.match(/<(?:resultCode|returnReasonCode)>([^<]*)/) || [])[1] || '', msg = (t.match(/<(?:resultMsg|returnAuthMsg|errMsg)>([^<]*)/) || [])[1] || '';
+      if (code === '03' || /NODATA/i.test(msg)) return [];
+      if (/<item>/.test(t)) return xmlItems(t);
+      if (/<items\s*\/>|<items>\s*<\/items>|<totalCount>0</.test(t)) return [];
+      if (/SERVICE_KEY_IS_NOT_REGISTERED|SERVICE_ACCESS_DENIED|NOT_REGISTERED|ACCESS_DENIED/i.test(t)) throw bad('건축물대장: 공공데이터포털 「국토교통부_건축HUB_건축물대장정보 서비스」 활용신청·승인 확인 필요 (' + (msg || code) + ')', 502);
+      if (!r.ok) throw bad(`건축물대장 응답 오류 ${r.status}`, 502);
+      throw bad('건축물대장: 해석할 수 없는 응답 — ' + t.slice(0, 80).replace(/\s+/g, ' '), 502);
+    } catch (e) { last = e; if (/활용신청/.test(e.message || '')) break; await new Promise(z => setTimeout(z, 400)); }
+  }
+  throw last;
+}
+
+// V3.7 좌표 변환: EPSG:5186 (Korea 2000 중부원점, GRS80, TM) ↔ 경위도
+const TM = { a: 6378137, f: 1 / 298.257222101, lat0: 38, lon0: 127, k0: 1, x0: 200000, y0: 600000 };
+function tmMeridian(phi) { const e2 = TM.f * (2 - TM.f), e4 = e2 * e2, e6 = e4 * e2;
+  return TM.a * ((1 - e2 / 4 - 3 * e4 / 64 - 5 * e6 / 256) * phi - (3 * e2 / 8 + 3 * e4 / 32 + 45 * e6 / 1024) * Math.sin(2 * phi) + (15 * e4 / 256 + 45 * e6 / 1024) * Math.sin(4 * phi) - (35 * e6 / 3072) * Math.sin(6 * phi)); }
+function toTM(lon, lat) { const d = Math.PI / 180, e2 = TM.f * (2 - TM.f), ep2 = e2 / (1 - e2), phi = lat * d, lam = (lon - TM.lon0) * d;
+  const N = TM.a / Math.sqrt(1 - e2 * Math.sin(phi) ** 2), T = Math.tan(phi) ** 2, C = ep2 * Math.cos(phi) ** 2, A = lam * Math.cos(phi), M = tmMeridian(phi), M0 = tmMeridian(TM.lat0 * d);
+  const x = TM.x0 + TM.k0 * N * (A + (1 - T + C) * A ** 3 / 6 + (5 - 18 * T + T * T + 72 * C - 58 * ep2) * A ** 5 / 120);
+  const y = TM.y0 + TM.k0 * (M - M0 + N * Math.tan(phi) * (A * A / 2 + (5 - T + 9 * C + 4 * C * C) * A ** 4 / 24 + (61 - 58 * T + T * T + 600 * C - 330 * ep2) * A ** 6 / 720));
+  return [x, y]; }
+function fromTM(x, y) { const d = Math.PI / 180, e2 = TM.f * (2 - TM.f), ep2 = e2 / (1 - e2), e1 = (1 - Math.sqrt(1 - e2)) / (1 + Math.sqrt(1 - e2));
+  const M = tmMeridian(TM.lat0 * d) + (y - TM.y0) / TM.k0, mu = M / (TM.a * (1 - e2 / 4 - 3 * e2 * e2 / 64 - 5 * e2 ** 3 / 256));
+  const p1 = mu + (3 * e1 / 2 - 27 * e1 ** 3 / 32) * Math.sin(2 * mu) + (21 * e1 * e1 / 16 - 55 * e1 ** 4 / 32) * Math.sin(4 * mu) + (151 * e1 ** 3 / 96) * Math.sin(6 * mu) + (1097 * e1 ** 4 / 512) * Math.sin(8 * mu);
+  const N1 = TM.a / Math.sqrt(1 - e2 * Math.sin(p1) ** 2), T1 = Math.tan(p1) ** 2, C1 = ep2 * Math.cos(p1) ** 2, R1 = TM.a * (1 - e2) / (1 - e2 * Math.sin(p1) ** 2) ** 1.5, D = (x - TM.x0) / (N1 * TM.k0);
+  const lat = p1 - (N1 * Math.tan(p1) / R1) * (D * D / 2 - (5 + 3 * T1 + 10 * C1 - 4 * C1 * C1 - 9 * ep2) * D ** 4 / 24 + (61 + 90 * T1 + 298 * C1 + 45 * T1 * T1 - 252 * ep2 - 3 * C1 * C1) * D ** 6 / 720);
+  const lon = TM.lon0 * d + (D - (1 + 2 * T1 + C1) * D ** 3 / 6 + (5 - 2 * C1 + 28 * T1 - 3 * C1 * C1 + 8 * ep2 + 24 * T1 * T1) * D ** 5 / 120) / Math.cos(p1);
+  return [lon / d, lat / d]; }
+
+// V3.7 생태자연도(국립생태원, 공공데이터포털 DATA_GO_KR_KEY): bbox=경도1,위도1,경도2,위도2 → 등급별 다각형(경위도)
+const ECO = 'https://apis.data.go.kr/B553084/ecoapi/EcologyzmpService';
+function parseFeatures(t) {
+  const out = [];
+  let j = null; try { j = JSON.parse(t); } catch (e) {}
+  if (j) {
+    const F = j.features || (j.response && j.response.body && (j.response.body.features || (j.response.body.items && j.response.body.items.item))) || [];
+    for (const f of (Array.isArray(F) ? F : [F])) { const p = f.properties || f, g = f.geometry || null;
+      const gr = p.eczm_grad ?? p.eczmGr ?? p.ECZM_GRAD ?? null; let rings = [];
+      if (g && g.coordinates) rings = g.type === 'MultiPolygon' ? g.coordinates.map(pg => pg[0]) : g.type === 'Polygon' ? [g.coordinates[0]] : [];
+      out.push({ gr: gr == null ? null : String(gr), rings }); }
+    return { out, kind: 'json' };
+  }
+  const blocks = t.match(/<(?:gml:|wfs:)?(?:featureMember|member)>[\s\S]*?<\/(?:gml:|wfs:)?(?:featureMember|member)>/g) || [];
+  for (const b of blocks) {
+    const gr = (b.match(/<[^>]*eczm_grad[^>]*>\s*([^<\s]*)\s*</i) || [])[1] || null, rings = [];
+    for (const m of b.matchAll(/<(?:gml:)?posList[^>]*>([^<]+)</g)) { const v = m[1].trim().split(/\s+/).map(Number), r = []; for (let i = 0; i + 1 < v.length; i += 2) r.push([v[i], v[i + 1]]); rings.push(r); }
+    for (const m of b.matchAll(/<(?:gml:)?coordinates[^>]*>([^<]+)</g)) rings.push(m[1].trim().split(/\s+/).map(c => c.split(',').map(Number)));
+    out.push({ gr, rings });
+  }
+  return { out, kind: 'xml' };
+}
+async function eco(u, env) {
+  if (!env.DATA_GO_KR_KEY) throw bad('DATA_GO_KR_KEY 미설정', 500);
+  const b = (u.searchParams.get('bbox') || '').split(',').map(Number);
+  if (b.length !== 4 || b.some(v => !isFinite(v))) throw bad('bbox=경도1,위도1,경도2,위도2 가 필요합니다.');
+  const [x1, y1] = toTM(b[0], b[1]), [x2, y2] = toTM(b[2], b[3]), X0 = Math.min(x1, x2), X1 = Math.max(x1, x2), Y0 = Math.min(y1, y2), Y1 = Math.max(y1, y2);
+  const tries = [[X0, Y0, X1, Y1], [Y0, X0, Y1, X1]], diag = [];
+  for (const bb of tries) {
+    const q = new URLSearchParams({ ServiceKey: env.DATA_GO_KR_KEY, typeName: 'tbl_opn_eczm', bbox: bb.map(v => v.toFixed(2)).join(','), maxFeatures: '500', srsName: 'EPSG:5186' });
+    let t = '';
+    try { const r = await fetch(`${ECO}/wfs/getEcologyzmpWFS?${q}`); t = await decodeKr(r); diag.push(r.status + ' ' + t.slice(0, 160).replace(/\s+/g, ' '));
+      if (/SERVICE_KEY_IS_NOT_REGISTERED|SERVICE_ACCESS_DENIED|ACCESS_DENIED/i.test(t)) throw bad('생태자연도: 공공데이터포털 「국립생태원_생태자연도 서비스」 활용신청·승인 확인 필요', 502);
+    } catch (e) { if (/활용신청/.test(e.message)) throw e; diag.push(String(e.message || e)); continue; }
+    const P = parseFeatures(t), feats = [];
+    for (const f of P.out) { const rings = [];
+      for (const r of f.rings) { if (r.length < 3) continue;
+        const inA = r.filter(([a, c]) => a >= X0 - 2000 && a <= X1 + 2000 && c >= Y0 - 2000 && c <= Y1 + 2000).length, inB = r.filter(([c, a]) => a >= X0 - 2000 && a <= X1 + 2000 && c >= Y0 - 2000 && c <= Y1 + 2000).length;
+        rings.push(r.map(([a, c]) => inB > inA ? fromTM(c, a) : fromTM(a, c)).map(([lo, la]) => [+lo.toFixed(7), +la.toFixed(7)])); }
+      if (rings.length) feats.push({ gr: f.gr, rings }); }
+    if (feats.length) return { feats, n: feats.length, kind: P.kind, at: new Date().toISOString() };
+  }
+  return { feats: [], n: 0, diag: diag.slice(0, 4), at: new Date().toISOString() };
+}
+
+// V3.7 국토환경성평가지도(ECVAM_KEY): 경위도 점 목록의 평가등급(1~5)을 WMS GetFeatureInfo로 조회 — pts=경도:위도;경도:위도… (최대 12점)
+const ECV = 'https://webgis.neins.go.kr/apiConfirm.do';
+function merc(lon, lat) { return [lon * 20037508.34 / 180, Math.log(Math.tan((90 + lat) * Math.PI / 360)) * 6378137]; }
+function gradeOf(t) {
+  let j = null; try { j = JSON.parse(t); } catch (e) {}
+  if (j) { const F = j.features || []; for (const f of F) { const p = f.properties || {}; for (const [k, v] of Object.entries(p)) if (/grad|grd|grade|등급|ecvam|class|val/i.test(k) && /^[1-5]$/.test(String(v).trim())) return +v; } }
+  const m = t.match(/(?:grad|grd|grade|등급|ecvam|class|val)[^0-9<]{0,30}?([1-5])\b/i); return m ? +m[1] : null;
+}
+async function ecvam(u, env) {
+  if (!env.ECVAM_KEY) throw bad('ECVAM_KEY 미설정 — 국토환경성평가지도 인증키를 Secret으로 넣으세요.', 500);
+  const dom = env.ECVAM_DOMAIN || (env.ALLOWED_ORIGIN || '').split(',')[0].trim() || 'https://localhost';
+  const pts = (u.searchParams.get('pts') || '').split(';').map(s => s.split(':').map(Number)).filter(p => p.length === 2 && p.every(isFinite)).slice(0, 12);
+  if (!pts.length) throw bad('pts=경도:위도;… 가 필요합니다.');
+  const layer = u.searchParams.get('layer') || 'nem_ecvam', res = [], diag = [];
+  for (const [lon, lat] of pts) {
+    const [x, y] = merc(lon, lat), h = 5, bb = [x - h, y - h, x + h, y + h].map(v => v.toFixed(2)).join(',');
+    let g = null;
+    for (const fmt of ['application/json', 'text/plain', 'text/html']) {
+      const q = new URLSearchParams({ APIKEY: env.ECVAM_KEY, DOMAIN: dom, SERVICE: 'WMS', VERSION: '1.1.1', REQUEST: 'GetFeatureInfo', LAYERS: layer, QUERY_LAYERS: layer, STYLES: '', SRS: 'EPSG:3857', BBOX: bb, WIDTH: '101', HEIGHT: '101', X: '50', Y: '50', INFO_FORMAT: fmt, FEATURE_COUNT: '1' });
+      try { const r = await fetch(`${ECV}?${q}`, { headers: { Referer: dom + '/' } }); const t = await decodeKr(r); if (diag.length < 3) diag.push(fmt + ' ' + r.status + ' ' + t.slice(0, 140).replace(/\s+/g, ' '));
+        if (/인증|APIKEY|불일치/i.test(t) && !/<html/i.test(t.slice(0, 50))) throw bad('국토환경성평가지도: ' + t.slice(0, 80), 502);
+        g = gradeOf(t); if (g) break; } catch (e) { if (/국토환경성평가지도:/.test(e.message)) throw e; }
+    }
+    res.push({ lon, lat, g });
+  }
+  return { pts: res, layer, diag: res.some(o => o.g) ? undefined : diag, at: new Date().toISOString() };
 }
