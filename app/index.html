@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>태양광 현장 검토 V3.9</title>
+<title>태양광 현장 검토 V4.0</title>
 <style>
 :root{--hi:#ffe600;--sun:#ffd400;--win:#ff9f43;--sum:#6fd0ff;--obs:#ff5252}
 *{box-sizing:border-box}
@@ -559,6 +559,29 @@ body.pc[data-lpv] #lpTools #mvQr{position:absolute!important;left:12px;right:12p
 body.pc[data-lpv] #lpTools #mvLy{top:calc(100% + 2px)!important}
 body.pc #mvB .as{counter-reset:anc}
 body.pc #mvB .as>details>summary::before{counter-increment:anc;content:counter(anc);display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;border-radius:10px;background:#2563eb;color:#fff;font-size:11.5px;font-weight:800;margin-right:8px;flex:none}
+
+/* ===== V4.0 ===== */
+body.pc #lpRail .rgrp{display:flex;flex-direction:column;gap:1px;background:#f1f5f9;border-radius:12px;margin:0 6px 8px;padding:4px 0}
+body.pc #lpRail .rgrp button{margin:0 4px!important}
+body.pc #lpRail .rgrp button.on{color:#ea580c!important;background:#ffedd5!important}
+body.pc #lpRail .rgrp button:hover{background:#e2e8f0!important}
+/* 한 줄 + 말줄임 + 눌러 펼치기 */
+body.pc #mvB table.ft{width:100%}
+body.pc #mvB table.ft td,body.pc #mvB table.ft th{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.pc #mvB table.ft td br,body.pc #mvB table.ft th br{display:none}
+body.pc #mvB table.ft td small,body.pc #mvB table.ft td .mut{margin-left:4px}
+body.pc #mvB table.ft tr.ex td,body.pc #mvB table.ft tr.ex th{white-space:normal;overflow:visible}body.pc #mvB table.ft tr.ex td br{display:inline}
+body.pc #mvB table.ft tr.tr1{cursor:pointer}body.pc #mvB table.ft tr.tr1:hover td{background:#f8fbff}
+body.pc #mvB .ckt td{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}body.pc #mvB .ckt tr.ex td{white-space:normal}
+body.pc #mvB .ckt td br{display:none}body.pc #mvB table.ft.wrapok td,body.pc #mvB table.ft.wrapok th{padding-left:3px!important;padding-right:3px!important;font-size:11.5px!important}body.pc #mvB table.ft.meas td,body.pc #mvB table.ft.meas th{overflow:visible!important;text-overflow:clip!important}
+body.pc #mvB table.ft td small.o2,body.pc #mvB table.ft td .o2{display:inline!important;margin-left:4px}body.pc #mvB table.ft:not(tr.ex) td{white-space:nowrap!important}body.pc #mvB table.ft tr.ex td,body.pc #mvB table.ft.wrapok td,body.pc #mvB table.ft.wrapok th{white-space:normal!important}
+.dpt tr.dim td{color:#94a3b8!important}
+#v3d{position:fixed;inset:0;z-index:300;background:#f8fafc;display:flex;flex-direction:column}#v3d[hidden]{display:none}
+#v3d .v3h{display:flex;align-items:center;gap:14px;padding:10px 16px;background:#2563eb;color:#fff;flex-wrap:wrap;font-size:13px}
+#v3d .v3h b{font-size:16px}#v3d .v3h label{display:flex;align-items:center;gap:6px}#v3d .v3h i{font-style:normal;min-width:38px}
+#v3d .v3h button{margin-left:auto;background:#fff;color:#1e293b;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer}
+#v3d .v3h,#v3d .v3n{flex:none}#v3d .v3w{flex:1;position:relative;min-height:0}#v3d canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}#v3d .v3f{position:absolute;left:16px;top:60px;background:#fffd;border-radius:8px;padding:4px 10px;font-size:12px;color:#334155}
+#v3d .v3n{margin:0;padding:6px 16px;font-size:12px;color:#64748b;background:#fff;border-top:1px solid #e2e8f0}
 </style>
 </head>
 <body>
@@ -589,7 +612,7 @@ body.pc #mvB .as>details>summary::before{counter-increment:anc;content:counter(a
 
 <button id="barTog" hidden>메뉴 접기 ▼</button>
 <div id="panel" class="glass"></div>
-<nav id="gbar"><button data-g="map" id="gMap"><b>🗺</b>지도 검토</button><button data-g="shade" id="gShade"><b>📷</b>음영 분석</button><button id="gSet"><b>⚙</b>설정·도움말<small class="gver">V3.9</small></button></nav>
+<nav id="gbar"><button data-g="map" id="gMap"><b>🗺</b>지도 검토</button><button data-g="shade" id="gShade"><b>📷</b>음영 분석</button><button id="gSet"><b>⚙</b>설정·도움말<small class="gver">V4.0</small></button></nav>
 <div id="toast" class="glass"></div>
 
 <div id="start"><div class="in" id="help"></div></div>
@@ -930,7 +953,7 @@ async function exportImg(){const A=analysis(),W=1080,P=20,cv2=document.createEle
   [...A.M.map(x=>[x.m+'월',f2(x.H),f2(x.Ht),f2(x.psh),f2(x.pshS),f1(x.loss),fk(x.E),fk(x.ES),fk(x.E-x.ES)]),['연간',f2(A.Hy),f2(A.Hty),f2(A.psh),f2(A.pshS),f1(A.lossP),fk(A.E),fk(A.ES),fk(A.lossE)]]
    .forEach((r,j)=>{const yy=y+rowH*(j+1);g.fillStyle=j===12?'#e8eef8':j%2?'#fafafa':'#fff';g.fillRect(P,yy,cw,rowH);r.forEach((c,i)=>T(c,P+cwid*(i+.5),yy+24,17,i===5&&parseFloat(c)>=0.5?'#c62828':'#111',j===12?800:500,'center'))});
   y+=rowH*14+40;T('현장 사전검토용 추정치 · 월평균 일사 → 산란비(Erbs) → 시간 분배(Collares-Pereira·Rabl) → 경사면(등방성). 음영 시 직달 일사 제외.',P,y,15,'#888',400);
-  T('태양광 현장 검토 V3.9 · 음영 분석',W-P,y+28,15,'#aaa',400,'right');
+  T('태양광 현장 검토 V4.0 · 음영 분석',W-P,y+28,15,'#aaa',400,'right');
   const blob=await new Promise(r=>cv2.toBlob(r,'image/png')),name=`태양광분석_${day.replace(/-/g,'')}.png`,file=new File([blob],name,{type:'image/png'});
   try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'태양광 음영·발전량 분석'});return}}catch(e){if(e.name==='AbortError')return}
   const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();
@@ -1254,7 +1277,7 @@ function bindLand(p){const q=s=>p.querySelector(s);
 const MV={on:false,z:18,lat:0,lon:0,bg:'Base',tiles:new Map(),par:new Map(),sel:[],last:null,regs:{},ptr:new Map(),pin:null,drag:null,busy:false,msg:'',lt:0,lk:''};
 function wpx(la,lo,z){const n=256*2**z,s=Math.sin(la*R);return[(lo+180)/360*n,(0.5-Math.log((1+s)/(1-s))/(4*Math.PI))*n]}
 function unw(x,y,z){const n=256*2**z;return[Math.atan(Math.sinh(Math.PI*(1-2*y/n)))/R,x/n*360-180]}
-window.__mv={MV,LAND,mapSize:()=>mapSize(),wpx,cen};
+window.__mv={MV,LAND,mapSize:()=>mapSize(),wpx,cen,site:()=>site(),mapDraw:()=>mapDraw(),layOf:()=>layOf()};
 function mapOpen(){let el=$('mapv');
   if(!el){el=document.createElement('div');el.id='mapv';el.className='s-min';el.innerHTML=`<div id="mvW"><div id="mvT"></div><canvas id="mvC"></canvas></div>
    <div id="mvTop"><button id="mvX" hidden>✕</button><button id="mvMe">${ico('loc',18)}<span>내 위치</span></button><button id="mvQ">${ico('search',18)}<span>검색</span></button><button id="mvLyB">${ico('layer',18)}<span id="mvLyT">지도</span></button><button id="mvClrAll" hidden>↺ <span>선택 초기화</span> <b id="mvClrN"></b></button><button id="mvRpt">📄 <span>보고서</span></button></div><div id="mvList"></div><div id="mvGap"></div>
@@ -1427,14 +1450,15 @@ function estHtml(x){const y=st.mapLy||{};let h=`<details open><summary>추정 �
   h+=`<table class="ft wr"><tr><th>구분</th><th>필지에서</th><th>이름</th><th>신뢰도</th></tr>${row('main','간선도로 (추정 간선)','낮음')}${row('sub','이면도로 (추정 분기)','낮음')}${row('osm','등록된 전력선(오픈스트리트맵)','중간')}${row('pole','등록된 전주(오픈스트리트맵)','중간')}</table>
   <p class="src">거리는 지금 지도 화면 주변에 불러온 자료 기준 필지 경계에서의 최단 직선거리입니다. 도로에 배전선이 없거나, 도로가 아닌 곳으로 선이 지나는 경우가 많아 <b>실제와 다를 수 있습니다</b>. 실제 접속 선로·거리는 현장 전주 확인(전주 번호표)과 한전 사업소 상담으로 확인하세요.</p></details>`;
   return h}
-const APPV='V3.9';
+const APPV='V4.0';
 // ================= V3.0~V3.1 PC 전용: 밝은 디자인 · 필지 목록 · 체크리스트 · 설치 가능 면적 · 검토 보고서 =================
 const isPC=()=>document.body.classList.contains('pc');
 const EDGE=()=>+st.edge>=0&&st.edge!==''&&st.edge!=null?+st.edge:3, ANNEX=()=>+st.annex>=0&&st.annex!=null?+st.annex:20;
 const ln2=v=>Math.round(v||0).toLocaleString();
 // ---- V3.1 사용자 지정 단가 (⚙ 설정 › 사용자 지정 단가) ----
-const COST0={brkPy:20000,devMW:20000000,eia:20000000,dis:20000000,epcKW:1000000,forU:8340,forR:0.001,recLo:85284,recHi:254546,recR:0.1,bondR:0.005,svA:560000,svB:680000,svC:900000,svD:1340000,svE:300000,kepKW:24000,kepM:53000,kepFree:200,kepDist:1000,tradeMonths:24,genTilt:1.14,genPR:0.85,genH:0,ownerMany:5,smp:110,rec:65,recW:1,yrs:20,deg1:0.015,deg:0.004,insKW:6000,acctY:3600000,elecHi:300000,elecLo:30000,monit:50000,cctv:100000,net:3000,invU:5500000,omKW:0,rentKW:0};
+const COST0={modW:640,modL:2382,modB:1134,modRows:2,modTilt:30,modClr:0.5,modCols:20,sunFrom:9,sunTo:15,brkPy:20000,devMW:20000000,eia:20000000,dis:20000000,epcKW:1000000,forU:8340,forR:0.001,recLo:85284,recHi:254546,recR:0.1,bondR:0.005,svA:560000,svB:680000,svC:900000,svD:1340000,svE:300000,kepKW:24000,kepM:53000,kepFree:200,kepDist:1000,tradeMonths:24,genTilt:1.14,genPR:0.85,genH:0,ownerMany:5,smp:110,rec:65,recW:1,yrs:20,deg1:0.015,deg:0.004,insKW:6000,acctY:3600000,elecHi:300000,elecLo:30000,monit:50000,cctv:100000,net:3000,invU:5500000,omKW:0,rentKW:0};
 const COSTDEF=[
+ ['배치: 모듈 출력','modW','W','640 W급'],['배치: 모듈 긴 변','modL','mm','2382'],['배치: 모듈 짧은 변','modB','mm','1134'],['배치: 세로 단 수','modRows','단','2'],['배치: 경사각','modTilt','°','30'],['배치: 지면~모듈 하단','modClr','m','0.5'],['배치: 테이블 최대 열','modCols','열','20'],['배치: 그림자 없음 시작','sunFrom','시','동지 기준 9'],['배치: 그림자 없음 끝','sunTo','시','동지 기준 15'],
  ['② 마을민원·중개수수료','brkPy','원/평','평 × 단가'],
  ['③ 개발행위비(토목설계 포함)','devMW','원/MW','용량(MW) × 단가'],
  ['④ 소규모환경영향평가','eia','원','대상일 때만 고정 금액'],
@@ -2030,15 +2054,15 @@ chkAuto=(f=>function(x){f(x);if(!x||LAND.demo)return;const s=siteOr(x);MV.auto7=
 rptOpen=(f=>async function(){const s=site();if(s&&!LAND.demo){const T=p=>Promise.race([p,new Promise(r=>setTimeout(r,9000))]);await Promise.all([T(ecoOf(s)),T(ecvOf(s)),T(herOf(s)),...MV.sel.map(k=>MV.par.get(k)).filter(Boolean).map(q=>T(slopeOf(pobj(q)).catch(()=>{})))])}return f()})(rptOpen);
 // ===== V3.9 =====
 // (1) 왼쪽 세로 메뉴(네이버지도식): 메뉴 줄 + 패널 한 개(필지 목록 또는 검토 탭)
-const RAILM=[['q','검색'],['me','내 위치'],['ly','지도'],0,['list','필지'],['info','토지'],['sol','조례'],['grid','선로'],['sum','분석'],['chk','체크'],['rpt','보고서']];
+const RAILM=[['q','검색'],['me','내 위치'],['ly','지도'],['v3','3D'],0,['list','필지'],['info','토지'],['sol','조례'],['grid','선로'],['sum','분석'],['chk','체크'],['rpt','보고서']];
 function railBuild(){if(!isPC()||$('lpRail'))return;const mv=$('mapv');if(!mv)return;const R=document.createElement('nav');R.id='lpRail';
   const sv=id=>{const e=$(id),g=e&&e.querySelector('svg');return g?g.outerHTML.replace(/width="\d+"/,'width="20"').replace(/height="\d+"/,'height="20"'):''};
-  const IC={q:sv('mvQ'),me:sv('mvMe'),ly:sv('mvLyB'),list:bic('layers',20),info:bic('map',20),sol:bic('law',20),grid:bic('bolt',20),sum:bic('chart',20),chk:bic('check',20),rpt:bic('doc',20)};
+  const IC={q:sv('mvQ'),me:sv('mvMe'),ly:sv('mvLyB'),list:bic('layers',20),info:bic('map',20),sol:bic('law',20),grid:bic('bolt',20),sum:bic('chart',20),chk:bic('check',20),rpt:bic('doc',20),v3:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M12 22V12M21 7l-9 5-9-5"/></svg>'};
   R.innerHTML=`<div class="rlg" title="태양광 현장 검토">${bic('sun',24)}</div>`+RAILM.map(m=>m?`<button data-rl="${m[0]}" title="${m[1]}">${IC[m[0]]}<span>${m[1]}</span><b class="rbn"></b></button>`:'<i class="rsp"></i>').join('');
-  mv.appendChild(R);const col=document.createElement('button');col.id='lpCol';col.title='패널 접기/펼치기';mv.appendChild(col);col.onclick=()=>{MV.lpc=!MV.lpc;lpSync()};
+  const tg=document.createElement('div');tg.className='rgrp';['q','me','ly','v3'].forEach(k=>{const b=R.querySelector(`[data-rl=${k}]`);if(b)tg.appendChild(b)});R.insertBefore(tg,R.querySelector('.rsp'));const sp=R.querySelector('.rsp');if(sp)sp.remove();mv.appendChild(R);const col=document.createElement('button');col.id='lpCol';col.title='패널 접기/펼치기';mv.appendChild(col);col.onclick=()=>{MV.lpc=!MV.lpc;lpSync()};
   const H=$('mvH');if(H&&!$('lpHd'))H.insertAdjacentHTML('afterbegin','<div id="lpHd"></div>');
   R.querySelectorAll('[data-rl]').forEach(b=>b.onclick=()=>railGo(b.dataset.rl));MV.lpv=MV.lpv||'list';lpSync()}
-function railGo(k){const sr=$('mvSr'),ly=$('mvLy');if(k==='rpt'){rptOpen();return}
+function railGo(k){const sr=$('mvSr'),ly=$('mvLy');if(k==='rpt'){rptOpen();return}if(k==='v3'){open3d();return}
   if(k==='me'){MV.lpc=false;MV.lpv='list';lpSync();$('mvMe').click();return}
   if(k==='q'){MV.lpc=false;MV.lpv='list';ly.hidden=true;sr.hidden=false;MV.lpUi&&MV.lpUi();lpSync();setTimeout(()=>{const qi=$('mvQi');if(qi){qi.focus();qhShow()}},40);return}
   if(k==='ly'){MV.lpc=false;MV.lpv='list';lpSync();$('mvLyB').click();setTimeout(lpSync,0);return}
@@ -2078,13 +2102,15 @@ drawAcc=function(g,S){const s=site();if(!s)return;const A=MV.acc&&MV.acc[s.pnu];
   if(A.touch.length){g.save();g.lineWidth=6;g.lineCap='round';g.strokeStyle='rgba(245,158,11,.9)';g.beginPath();for(const[a,b]of A.touch){const p=S(a),q=S(b);g.moveTo(p[0],p[1]);g.lineTo(q[0],q[1])}g.stroke();g.restore()}
   const r=A.road;if(!r)return;const LL=routeLL(A),Q=LL.map(S);if(Q.length<2)return;let L=0;for(let i=1;i<Q.length;i++)L+=Math.hypot(Q[i][0]-Q[i-1][0],Q[i][1]-Q[i-1][1]);if(L<6&&r.d<1)return;
   const AC='#ff1f8f',hl=22,e=Q[Q.length-1],p0=Q[Q.length-2],an=Math.atan2(e[1]-p0[1],e[0]-p0[0]),seg=Math.hypot(e[0]-p0[0],e[1]-p0[1]),cut=Math.min(hl*0.8,seg*0.9),ex=e[0]-cut*Math.cos(an),ey=e[1]-cut*Math.sin(an);
-  g.save();g.lineCap='round';g.lineJoin='round';const path=()=>{g.beginPath();g.moveTo(Q[0][0],Q[0][1]);for(let i=1;i<Q.length-1;i++)g.lineTo(Q[i][0],Q[i][1]);g.lineTo(ex,ey)};
-  g.setLineDash([14,9]);g.strokeStyle='#fff';g.lineWidth=10;path();g.stroke();g.strokeStyle=AC;g.lineWidth=6;path();g.stroke();g.setLineDash([]);
+  g.save();g.lineCap='round';g.lineJoin='round';const off=r.d>=1&&Q.length>2,path=()=>{g.beginPath();g.moveTo(Q[0][0],Q[0][1]);for(let i=1;i<Q.length-(off?1:1);i++)g.lineTo(Q[i][0],Q[i][1]);if(!off)g.lineTo(ex,ey)};
+  g.setLineDash([14,9]);g.strokeStyle='#fff';g.lineWidth=10;path();g.stroke();g.strokeStyle=AC;g.lineWidth=6;path();g.stroke();
+  if(off){const a0=Q[Q.length-2];g.setLineDash([6,6]);g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=6;g.beginPath();g.moveTo(a0[0],a0[1]);g.lineTo(ex,ey);g.stroke();g.strokeStyle='#64748b';g.lineWidth=3;g.beginPath();g.moveTo(a0[0],a0[1]);g.lineTo(ex,ey);g.stroke();
+    if(MV.z>=15){const t2=`도로 없음 ${fm(r.d)}`;g.font='800 12px sans-serif';const tw=g.measureText(t2).width+14,mx=(a0[0]+e[0])/2,my=(a0[1]+e[1])/2+16;g.fillStyle='#fff';g.strokeStyle='#64748b';g.lineWidth=1.5;g.beginPath();g.roundRect?g.roundRect(mx-tw/2,my-10,tw,20,10):g.rect(mx-tw/2,my-10,tw,20);g.fill();g.stroke();g.fillStyle='#334155';g.textAlign='center';g.textBaseline='middle';g.fillText(t2,mx,my+0.5);g.textBaseline='alphabetic'}}g.setLineDash([]);
   g.beginPath();g.moveTo(e[0],e[1]);g.lineTo(e[0]-hl*Math.cos(an-0.5),e[1]-hl*Math.sin(an-0.5));g.lineTo(e[0]-hl*Math.cos(an+0.5),e[1]-hl*Math.sin(an+0.5));g.closePath();g.fillStyle=AC;g.fill();g.lineWidth=2.5;g.strokeStyle='#fff';g.stroke();
   g.beginPath();g.arc(Q[0][0],Q[0][1],8,0,7);g.fillStyle=AC;g.fill();g.lineWidth=3;g.strokeStyle='#fff';g.stroke();
   const box=(t,x,y,fill,col)=>{g.font='800 13px sans-serif';const tw=g.measureText(t).width+16;g.fillStyle=fill;g.strokeStyle=AC;g.lineWidth=2;g.beginPath();g.roundRect?g.roundRect(x-tw/2,y-11,tw,22,11):g.rect(x-tw/2,y-11,tw,22);g.fill();g.stroke();g.fillStyle=col;g.textAlign='center';g.textBaseline='middle';g.fillText(t,x,y+0.5);g.textBaseline='alphabetic'};
   if(MV.z>=14){const R0=A.rt,tot=(R0&&!R0.none?R0.len:0)+(r.d<1?0:r.d);let h=L/2,mx=Q[0][0],my=Q[0][1];for(let i=1;i<Q.length;i++){const sl=Math.hypot(Q[i][0]-Q[i-1][0],Q[i][1]-Q[i-1][1]);if(h<=sl){const t=sl?h/sl:0;mx=Q[i-1][0]+(Q[i][0]-Q[i-1][0])*t;my=Q[i-1][1]+(Q[i][1]-Q[i-1][1])*t;break}h-=sl}
-    box(`진입로 ${fm(tot)}`,mx,my-16,'#fff','#be185d');if(R0&&!R0.none&&R0.pts.length>1)box(`${R0.from.cls} 출발`,Q[0][0],Q[0][1]-20,AC,'#fff')}
+    box(`진입로 ${fm(tot)}`,mx,my-16,'#fff','#be185d');if(R0&&!R0.none&&R0.pts.length>1)box('도로 출발',Q[0][0],Q[0][1]-20,AC,'#fff')}
   g.restore()};
 // accessOf: 탐색 범위를 넓히고(약 1.3 km) 경로 계산 결과를 붙임
 accessOf=(f=>async function(s){const had=MV.acc&&MV.acc[s.pnu];const A=await f(s);if(had||!A||A.busy||A.rtDone)return A;A.rtDone=1;try{if(A.road&&A._roads){const c=cen(s.rings[0]);A.rt=accRoute(A._roads,A._best,LM(c))}}catch(e){A.rt={none:1}}delete A._roads;delete A._best;if(MV.on){mapDraw();mapSum()}return A})(accessOf);
@@ -2148,6 +2174,128 @@ function guideBox(s){const G=envGuide(s);const pc=v=>Math.round(v*100)+'%';
   <table class="ft kv"><tr><th>제척 면적</th><td><b>${fk(G.ex)} m²</b> (${fk(py(G.ex))}평 · ${pc(G.r)})</td></tr><tr><th>가용 면적</th><td><b>${fk(G.use)} m²</b> (${fk(py(G.use))}평)</td></tr><tr><th>가용 용량</th><td><b>${f1(G.kw)} kW</b> <small>(개략 ${f1(kwOf())} kW × 가용 비율)</small></td></tr></table>
   <p class="src">격자 표본으로 계산한 추정값입니다(항목이 겹치는 부분은 한 번만 뺌). 실제 제척 범위는 협의기관(유역·지방환경청)과 정합니다. 사업자를 나눠 신청해도 같은 사업으로 보면 면적이 합산되니 합산 여부를 확인하세요.</p></details>`}
 envBox=(f=>function(s){return f(s)+guideBox(s)})(envBox);
+
+// ===== V4.0 =====
+// 태양 위치(태양시 기준, 간이식): 고도·방위(남=0, 동=-, 서=+), 단위 도
+function sunAt(lat,doy,hr){const d=23.44*Math.sin(2*Math.PI*(284+doy)/365)*R,w=(hr-12)*15*R,p=lat*R,sa=Math.sin(p)*Math.sin(d)+Math.cos(p)*Math.cos(d)*Math.cos(w),alt=Math.asin(Math.max(-1,Math.min(1,sa)));
+  const ca=(Math.sin(alt)*Math.sin(p)-Math.sin(d))/(Math.cos(alt)*Math.cos(p)||1e-9);let az=Math.acos(Math.max(-1,Math.min(1,ca)))/R;if(w<0)az=-az;return{alt:alt/R,az}}
+// (V3.9-6) 모듈 자동 배치: 부지(외곽 이격 안쪽)에 남향 테이블을 줄지어 채움, 앞뒤 간격 = 동지 지정 시간 그림자 없음
+function layDef(){const C=CO();return{W:C.modW||640,L:(C.modL||2382)/1000,B:(C.modB||1134)/1000,n:Math.max(1,Math.round(C.modRows||2)),tilt:C.modTilt??30,cl:C.modClr??0.5,h1:C.sunFrom||9,h2:C.sunTo||15,maxC:Math.max(4,Math.round(C.modCols||20))}}
+function layOf(){const S2=MV.sel.map(k=>MV.par.get(k)).filter(Boolean),s=site();if(!s||!S2.length)return null;const D=layDef(),e=EDGE(),key=s.pnu+'|'+e+'|'+JSON.stringify(D);MV.lay=MV.lay||{};if(MV.lay[key])return MV.lay[key];
+  const c=cen(S2[0].rings[0]),P=LM(c),polys=S2.map(q=>q.rings.map(r=>r.map(P)));let segs=[];try{segs=insetCalc(S2).segLL.map(([a,b])=>[P(a),P(b)])}catch(er){}
+  const ins=pt=>polys.some(pl=>pip(pt,pl[0])&&!pl.slice(1).some(h=>pip(pt,h)))&&(e<=0||segs.every(([a,b])=>dSeg(pt,a,b)>=e));
+  const slant=D.n*D.L+(D.n-1)*0.02,dp=slant*Math.cos(D.tilt*R),H=slant*Math.sin(D.tilt*R),lat=c[1];
+  let gap=0;for(const h of[D.h1,D.h2,12]){const S=sunAt(lat,355,h);if(S.alt<=1){gap=Infinity;break}gap=Math.max(gap,H*Math.cos(S.az*R)/Math.tan(S.alt*R))}if(!isFinite(gap))gap=H*6;
+  const pitch=dp+gap,cw=D.B+0.02,all=polys.flat(2),xs=all.map(p=>p[0]),ys=all.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const tables=[];let rows=0,mods=0;
+  for(let y=y0+0.01;y+dp<=y1;y+=0){let run=[],got=false;const ok=x=>{const xa=x,xb=x+cw,ya=y,yb=y+dp,ym=(ya+yb)/2;return ins([xa,ya])&&ins([xb,ya])&&ins([xa,yb])&&ins([xb,yb])&&ins([xa,ym])&&ins([xb,ym])};
+    const flush=()=>{for(let i=0;i<run.length;i+=D.maxC){const k=run.slice(i,i+D.maxC);if(k.length>=2){tables.push({x0:k[0],x1:k[k.length-1]+cw,y0:y,y1:y+dp,cols:k.length});mods+=k.length*D.n;got=true}}run=[]};
+    for(let x=x0;x+cw<=x1;x+=cw){if(ok(x)){if(run.length&&run.length%D.maxC===0){flush();x+=0.5}run.push(x)}else if(run.length)flush()}flush();
+    if(got){rows++;y+=pitch}else y+=0.5}
+  const kw=mods*D.W/1000,foot=tables.reduce((t,o)=>t+(o.x1-o.x0)*(o.y1-o.y0),0),useA=Object.values((()=>{try{return insetCalc(S2).area}catch(er){return{}}})()).reduce((a,b)=>a+b,0);
+  return MV.lay[key]={c,tables,rows,mods,kw,pitch,gap,dp,H,D,foot,useA,slant}}
+function layLL(L,x,y){return[L.c[0]+x/(111320*Math.cos(L.c[1]*R)),L.c[1]+y/111320]}
+function drawLay(g,S){if(!MV.layOn||MV.z<15)return;let L=null;try{L=layOf()}catch(e){}if(!L||!L.tables.length)return;g.save();g.fillStyle='rgba(29,78,216,.78)';g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=MV.z>=18?1.2:0.6;
+  for(const t of L.tables){const p=[layLL(L,t.x0,t.y0),layLL(L,t.x1,t.y0),layLL(L,t.x1,t.y1),layLL(L,t.x0,t.y1)].map(S);g.beginPath();g.moveTo(p[0][0],p[0][1]);for(let i=1;i<4;i++)g.lineTo(p[i][0],p[i][1]);g.closePath();g.fill();g.stroke()}g.restore()}
+drawAcc=(f=>function(g,S){try{drawLay(g,S)}catch(e){}f(g,S)})(drawAcc);
+function layBox(s){let L=null;try{L=layOf()}catch(e){}if(!L)return'';const D=L.D,emp=Math.max(0,L.useA-L.tables.length*0);
+  return `<details open><summary>모듈 배치 <small class="sm">${L.mods?f1(L.kw)+' kW':'배치 불가'}</small><span class="ub"><button class="${MV.layOn?'on':''}" data-lay="1">지도</button><button data-3d="1">3D</button></span></summary>
+  <table class="ft kv"><tr><th>모듈</th><td>${D.W} W · ${fk(D.L*1000)}×${fk(D.B*1000)} mm · 세로 ${D.n}단 · 경사각 ${D.tilt}°</td></tr>
+  <tr><th>배치 결과</th><td><b>${fk(L.mods)}장 · ${f1(L.kw)} kW</b> · 테이블 ${L.tables.length}개 · ${L.rows}줄</td></tr>
+  <tr><th>테이블</th><td>앞뒤 폭 ${f2(L.dp)} m(수평) · 높이 약 ${f2(L.H+D.cl)} m(지면 ${D.cl} m 포함) · 최대 ${D.maxC}열</td></tr>
+  <tr><th>앞뒤 간격</th><td>${f2(L.gap)} m (줄 간격 ${f2(L.pitch)} m) — 동지 ${D.h1}~${D.h2}시 그림자 없음</td></tr>
+  <tr><th>면적</th><td>설치 가능 ${fk(py(L.useA))}평 중 모듈 바닥 ${fk(py(L.foot))}평 (${L.useA?Math.round(L.foot/L.useA*100):0}%) · 개략 용량 ${f1(kwOf())} kW와 비교</td></tr></table>
+  <p class="src">배치 못 한 면적 사유: 외곽 이격 ${EDGE()} m, 줄 사이 그림자 간격, 폭이 좁아 테이블(2열 이상)이 안 들어가는 곳. 기존 건물·진입로·제척 구역은 빼지 않은 개략 배치입니다(추정). 모듈·단 수·경사각·기준 시간은 ⚙ 설정 › 사용자 지정 단가에서 바꿉니다.</p></details>`}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-lay]');if(b){e.stopPropagation();e.preventDefault();MV.layOn=!MV.layOn;mapDraw();mapSum();return}
+  const t=e.target.closest&&e.target.closest('[data-3d]');if(t){e.stopPropagation();e.preventDefault();open3d()}},true);
+
+// (C-6) 지형 지평선 발전량 보정: 주변 3 km 지형이 해를 가리는 시간 → 월별 손실률(추정)
+function demEl(Z,T,tx,ty){return(lo,la)=>{const fx=tx(lo),fy=ty(la),X=Math.floor(fx),Y=Math.floor(fy),d=T[X+','+Y];if(!d)return null;const px=Math.min(255,Math.max(0,(fx-X)*256)),py=Math.min(255,Math.max(0,(fy-Y)*256)),i=(Math.floor(py)*256+Math.floor(px))*4;return d[i]*256+d[i+1]+d[i+2]/256-32768}}
+async function demArea(Z,b){const n=2**Z,tx=lo=>(lo+180)/360*n,ty=la=>(1-Math.log(Math.tan(la*R)+1/Math.cos(la*R))/Math.PI)/2*n,need=[];
+  for(let X=Math.floor(tx(b[0]));X<=Math.floor(tx(b[2]));X++)for(let Y=Math.floor(ty(b[3]));Y<=Math.floor(ty(b[1]));Y++)need.push([X,Y]);if(need.length>16)throw new Error('범위가 너무 넓음');
+  const T={};await Promise.all(need.map(async([X,Y])=>{try{T[X+','+Y]=await demTile(Z,X,Y)}catch(e){}}));if(!Object.keys(T).length)throw new Error('고도 자료 없음');return demEl(Z,T,tx,ty)}
+async function horOf(s){MV.hor=MV.hor||{};if(MV.hor[s.pnu])return MV.hor[s.pnu];MV.hor[s.pnu]={busy:1};
+  try{const c=cen(s.rings[0]),k=111320,cc=Math.cos(c[1]*R),Rm=3000,b=[c[0]-Rm/(k*cc),c[1]-Rm/k,c[0]+Rm/(k*cc),c[1]+Rm/k],el=await demArea(12,b),e0=el(c[0],c[1]);if(e0==null)throw new Error('부지 고도 없음');const h0=e0+1.5;
+    const hz=[];for(let a=0;a<360;a+=5){let m=0;for(let d=60;d<=Rm;d+=60){const lo=c[0]+Math.sin(a*R)*d/(k*cc),la=c[1]+Math.cos(a*R)*d/k,v=el(lo,la);if(v==null)continue;m=Math.max(m,Math.atan2(v-h0,d)/R)}hz.push(m)}
+    const hAt=azN=>{const i=((azN%360)+360)%360/5,a=Math.floor(i)%72,b2=(a+1)%72,t=i-Math.floor(i);return hz[a]*(1-t)+hz[b2]*t};
+    const mon=[];for(let m=0;m<12;m++){const doy=[15,46,74,105,135,166,196,227,258,288,319,349][m];let tot=0,bl=0;for(let h=4;h<=20;h+=0.25){const S=sunAt(c[1],doy,h);if(S.alt<=0)continue;const w=Math.sin(S.alt*R);tot+=w;if(S.alt<hAt(180+S.az))bl+=w}mon.push(tot?0.6*bl/tot:0)}
+    const W=KIER||[],yr=mon.reduce((a,v,i)=>a+v*(W[i]||1)*MDAYS[i],0)/mon.reduce((a,v,i)=>a+(W[i]||1)*MDAYS[i],0);stamp('hor');
+    return MV.hor[s.pnu]={hz,mon,yr,mx:Math.max(...hz)}}catch(e){return MV.hor[s.pnu]={err:e.message||String(e)}}}
+function horBox(s){const H=MV.hor&&MV.hor[s.pnu];if(!H){horOf(s).then(()=>MV.on&&mapSum());return`<details open><summary>지형 그림자 보정</summary><p class="src">주변 지형 계산 중…</p></details>`}
+  if(H.busy)return`<details open><summary>지형 그림자 보정</summary><p class="src">주변 지형 계산 중…</p></details>`;if(H.err)return`<details open><summary>지형 그림자 보정</summary><p class="src">계산 불가 — ${esc(H.err)}</p></details>`;
+  const G=MV.gen&&MV.gen[(c=>c[1].toFixed(2)+','+c[0].toFixed(2))(cen(s.rings[0]))],gh=genH(G),L=(()=>{try{return layOf()}catch(e){return null}})(),kw=L&&L.kw?L.kw:kwOf();
+  return `<details open><summary>지형 그림자 보정 <small class="sm">연 손실 약 ${f1(H.yr*100)}%</small></summary><table class="ft"><tr><th>월</th>${H.mon.map((v,i)=>`<th>${i+1}</th>`).join('')}</tr><tr><td>손실</td>${H.mon.map(v=>`<td>${v<0.0005?'0':f1(v*100)}</td>`).join('')}</tr></table>
+  <table class="ft kv"><tr><th>지평선</th><td>가장 높은 지형 ${f1(H.mx)}° · 남쪽(135~225°) 평균 ${f1(H.hz.slice(27,46).reduce((a,b)=>a+b,0)/19)}°</td></tr><tr><th>보정 발전량</th><td>${gh?`연 ${fk(gh*365*kw*(1-H.yr)/1000)} MWh <small>(${f1(kw)} kW${L&&L.kw?' 배치 기준':''}, 보정 전 ${fk(gh*365*kw/1000)})</small>`:'-'}</td></tr></table>
+  <p class="src">주변 3 km 지형(약 38 m 격자)으로 5° 간격 지평선을 구해, 매월 15일 해가 지형 뒤에 있는 시간의 직달 일사를 뺐습니다(산란광 40%는 남김, 손실 % 단위). 인접 숲·건물 그림자는 빠져 있어 현장 음영 분석으로 확인하세요(추정).</p></details>`}
+genBox=(f=>function(s){return layBox(s)+f(s)+horBox(s)})(genBox);
+
+// (C-4) 협의 부서별 검토표
+function deptRows(){const s=site();if(!s)return[];const S2=MV.sel.map(k=>MV.par.get(k)).filter(Boolean),rg=siteRegs(),has=re=>rg.some(r=>re.test(r.name)),A=s.area,fo=S2.filter(isForest),fa=S2.filter(q=>/^(전|답|과)/.test(((LAND.det[q.pnu]||{}).jimok)||q.code||'')),E=eiaOf(rg,A,fo.length===S2.length&&fo.length>0);
+  const AC=MV.acc&&MV.acc[s.pnu],dr=drainOf(s),Hh=MV.her&&MV.her[s.pnu],hd=Hh&&Hh.list&&Hh.list[0]?Hh.list[0].d:null,R1=[];
+  const r=(dep,item,on,law,note)=>R1.push({dep,item,on,law,note});
+  r('도시계획(개발행위)','개발행위허가',true,'국토계획법 제56조','태양광 부지 전체 — 허가 기준·조례 이격 확인');
+  r('농지',fa.length?`농지전용(또는 일시사용) ${fa.length}필지`:'농지 없음',fa.length>0,'농지법 제34·36조',fa.length?'농지보전부담금, 농업진흥구역 여부':'-');
+  r('산림',fo.length?`산지전용(일시사용) ${fo.length}필지`:'산지 없음',fo.length>0,'산지관리법 제14·15조의2',fo.length?'평균경사 15°, 대체산림자원조성비, 복구비':'-');
+  r('환경','소규모 환경영향평가',!!(E.eia&&E.eia.on),'환경영향평가법 제43조·시행령 별표4',E.eia?`기준 ${fk(E.eia.lim)} m² · 부지 ${fk(A)} m²${E.eia.on?' → 대상':' → 대상 아님'} · 사업자 분할 시 합산 여부 확인`:'용도지역 확인');
+  r('재난','소규모 재해영향평가',!!(E.dis&&E.dis.on),'자연재해대책법 제4조',E.dis?`기준 ${fk(E.dis.lim)} m²${E.dis.on?' → 대상':' → 대상 아님'}`:'확인');
+  r('도로','도로 연결·점용허가',!!(AC&&!AC.busy&&(!AC.touch.length||(AC.rps||[]).length)),'도로법 제52·61조','진입로가 국도·지방도에 직접 닿으면 연결허가, 지적 도로 점용 시 점용허가');
+  r('하천·구거','구거 점용(배수 방류)',!!(dr&&dr.d<50),'공유수면법 제8조·소하천정비법',dr?`가까운 ${jinfo(dr.q.code).name} ${dr.q.no} ${fm(dr.d)}`:'불러온 범위 안 구거 없음');
+  r('국가유산','현상변경 허가 검토',hd!=null&&hd<=500||has(/역사문화|문화재|국가유산/),'문화유산법 제35조',hd==null?'주변 조회 중·불가':`보호구역까지 ${fm(hd)}`);
+  r('군사','군사기지 협의',has(/비행안전|군사|통제보호|제한보호/),'군사기지법 제13조','해당 구역일 때만');
+  r('전기','발전사업허가',true,'전기사업법 제7조',kwOf()>3000?'산업통상자원부(전기위원회)':'시·도(1,000 kW 이하 시·군 위임 여부 확인)');
+  return R1}
+function deptBox(){const D=deptRows();if(!D.length)return'';return `<details open><summary>협의 부서별 검토표 <small class="sm">해당 ${D.filter(o=>o.on).length}곳</small></summary><table class="ft dpt"><colgroup><col style="width:20%"><col style="width:27%"><col style="width:9%"><col></colgroup><tr><th>부서</th><th>검토 사항</th><th>해당</th><th>근거 · 내용</th></tr>${D.map(o=>`<tr class="${o.on?'':'dim'}"><td><b>${o.dep}</b></td><td>${esc(o.item)}</td><td><span class="sy ${o.on?'warn':'ok'}">${o.on?'○':'-'}</span></td><td><small>${esc(o.law)}</small> · ${esc(o.note)}</td></tr>`).join('')}</table><p class="src">개발행위허가 때 함께 협의(의제)되는 부서 기준 개략 표입니다. 근거 조문은 이음 해석이며 관할 허가 부서에서 확정합니다(추정).</p></details>`}
+permBox=(f=>function(){return f()+deptBox()})(permBox);
+
+// (V3.9-7 ①②) 3D 보기: 지형(고도 자료) + 필지 경계 + 배치 테이블 + 해 위치·그림자 — 캔버스 직접 그림(외부 라이브러리 없음)
+async function open3d(){const s=site();if(!s){toast('필지를 먼저 선택하세요');return}let L=null;try{L=layOf()}catch(e){}
+  let ov=$('v3d');if(!ov){ov=document.createElement('div');ov.id='v3d';document.body.appendChild(ov)}
+  ov.innerHTML=`<div class="v3h"><b>3D 보기</b><span class="v3s">${esc(s.no)}</span><label>월 <input id="v3m" type="range" min="1" max="12" value="12"><i id="v3mv">12월</i></label><label>시각 <input id="v3t" type="range" min="6" max="18" step="0.5" value="12"><i id="v3tv">12:00</i></label><label>높이 과장 <input id="v3z" type="range" min="1" max="3" step="0.5" value="1"><i id="v3zv">×1</i></label><button id="v3x">닫기 ✕</button></div><div class="v3w"><canvas id="v3c"></canvas></div><div class="v3f" id="v3f">지형 불러오는 중…</div><p class="v3n">끌어서 돌리기 · 휠로 확대 · 그림자는 태양시 기준(추정) · 인접 숲·건물은 없음</p>`;ov.hidden=false;
+  $('v3x').onclick=()=>{ov.hidden=true};const cv=$('v3c'),g=cv.getContext('2d');
+  const c=cen(s.rings[0]),P=LM(c),S2=MV.sel.map(k=>MV.par.get(k)).filter(Boolean),all=S2.flatMap(q=>q.rings.flat()).map(P),xs=all.map(p=>p[0]),ys=all.map(p=>p[1]),pad=Math.max(40,0.3*Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys)));
+  const bx=[Math.min(...xs)-pad,Math.min(...ys)-pad,Math.max(...xs)+pad,Math.max(...ys)+pad],N=36,k=111320,cc=Math.cos(c[1]*R);let el=null,base=0;
+  try{el=await demArea(15,[c[0]+bx[0]/(k*cc),c[1]+bx[1]/k,c[0]+bx[2]/(k*cc),c[1]+bx[3]/k])}catch(e){}
+  const Z=[];for(let j=0;j<=N;j++){Z[j]=[];for(let i=0;i<=N;i++){const x=bx[0]+(bx[2]-bx[0])*i/N,y=bx[1]+(bx[3]-bx[1])*j/N,v=el?el(c[0]+x/(k*cc),c[1]+y/k):null;Z[j][i]=v==null?0:v}}
+  const flat=Z.flat();base=Math.min(...flat);const zAt=(x,y)=>{const fi=Math.max(0,Math.min(N-1e-6,(x-bx[0])/(bx[2]-bx[0])*N)),fj=Math.max(0,Math.min(N-1e-6,(y-bx[1])/(bx[3]-bx[1])*N)),i=Math.floor(fi),j=Math.floor(fj),u=fi-i,v=fj-j;return(Z[j][i]*(1-u)*(1-v)+Z[j][i+1]*u*(1-v)+Z[j+1][i]*(1-u)*v+Z[j+1][i+1]*u*v)-base};
+  $('v3f').textContent=el?`지형 범위 ${fk(bx[2]-bx[0])}×${fk(bx[3]-bx[1])} m · 고저차 ${f1(Math.max(...flat)-base)} m`:'고도 자료 없음 — 평지로 표시';
+  const V={yaw:-0.6,pit:0.75,dist:Math.max(bx[2]-bx[0],bx[3]-bx[1])*0.85,ex:1};
+  const draw=()=>{const W=cv.clientWidth,Hh=cv.clientHeight,dpr=devicePixelRatio||1;cv.width=W*dpr;cv.height=Hh*dpr;g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#dbeafe';g.fillRect(0,0,W,Hh);
+    const mo=+$('v3m').value,hr=+$('v3t').value,doy=[15,46,74,105,135,166,196,227,258,288,319,355][mo-1],SU=sunAt(c[1],doy,hr);
+    const sunE=-Math.sin(SU.az*R)*Math.cos(SU.alt*R),sunN=-Math.cos(SU.az*R)*Math.cos(SU.alt*R),sunU=Math.sin(SU.alt*R);
+    const cx=(bx[0]+bx[2])/2,cy=(bx[1]+bx[3])/2,ex=V.ex,cy0=Math.cos(V.yaw),sy0=Math.sin(V.yaw),cp=Math.cos(V.pit),sp=Math.sin(V.pit),f=Math.min(W,Hh)*1.1;
+    const pr=(x,y,z)=>{const X=x-cx,Y=y-cy,Zz=z*ex;const x1=X*cy0-Y*sy0,y1=X*sy0+Y*cy0;const y2=y1*cp-Zz*sp,z2=y1*sp+Zz*cp;const d=V.dist+y2;return[W/2+x1*f/d,Hh/2-z2*f/d,d]};
+    const polys=[];
+    for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x0=bx[0]+(bx[2]-bx[0])*i/N,x1=bx[0]+(bx[2]-bx[0])*(i+1)/N,y0=bx[1]+(bx[3]-bx[1])*j/N,y1=bx[1]+(bx[3]-bx[1])*(j+1)/N,z00=Z[j][i]-base,z10=Z[j][i+1]-base,z01=Z[j+1][i]-base,z11=Z[j+1][i+1]-base;
+      const nx=-((z10-z00)+(z11-z01))/2*ex/(x1-x0),ny=-((z01-z00)+(z11-z10))/2*ex/(y1-y0),nl=Math.hypot(nx,ny,1),lit=Math.max(0.25,(nx*sunE+ny*sunN+sunU)/nl*(SU.alt>0?1:0.3));
+      const pts=[pr(x0,y0,z00),pr(x1,y0,z10),pr(x1,y1,z11),pr(x0,y1,z01)];polys.push({pts,d:pts.reduce((a,p)=>a+p[2],0)/4,col:`rgb(${Math.round(120*lit+40)},${Math.round(160*lit+50)},${Math.round(90*lit+30)})`})}
+    if(L)for(const t of L.tables){const zb=zAt((t.x0+t.x1)/2,t.y0)+L.D.cl,zt=zb+L.H,c4=[[t.x0,t.y0,zb],[t.x1,t.y0,zb],[t.x1,t.y1,zt],[t.x0,t.y1,zt]];
+      if(SU.alt>0.5){const sh=c4.map(([x,y,z])=>{const gz=zAt(x,y),tt=(z-gz)/sunU;return[x-sunE*tt,y-sunN*tt,zAt(x-sunE*tt,y-sunN*tt)+0.05]});const pts=sh.map(p=>pr(...p));polys.push({pts,d:pts.reduce((a,p)=>a+p[2],0)/4+0.5,col:'rgba(15,23,42,.6)',sh:1})}
+      const pts=c4.map(p=>pr(...p));polys.push({pts,d:pts.reduce((a,p)=>a+p[2],0)/4-0.3,col:'#1d4ed8',st:'#e0e7ff'})}
+    polys.sort((a,b)=>b.d-a.d);for(const o of polys){g.beginPath();g.moveTo(o.pts[0][0],o.pts[0][1]);for(let i=1;i<o.pts.length;i++)g.lineTo(o.pts[i][0],o.pts[i][1]);g.closePath();g.fillStyle=o.col;g.fill();if(o.st){g.strokeStyle=o.st;g.lineWidth=0.7;g.stroke()}else if(!o.sh){g.strokeStyle=o.col;g.lineWidth=0.6;g.stroke()}}
+    g.lineWidth=2.5;g.strokeStyle='#facc15';for(const q of S2)for(const r of q.rings){const m=r.map(P);g.beginPath();m.forEach((p,i)=>{const z=zAt(p[0],p[1])+0.3,s2=pr(p[0],p[1],z);i?g.lineTo(s2[0],s2[1]):g.moveTo(s2[0],s2[1])});g.stroke()}
+    // 치수(첫 테이블) · 해 방향
+    if(L&&L.tables[0]){const t=L.tables.reduce((a,b)=>b.x1-b.x0>a.x1-a.x0?b:a),zb=zAt(t.x0,t.y0)+L.D.cl,a=pr(t.x0,t.y0-1.5,zb),b2=pr(t.x1,t.y0-1.5,zb);g.strokeStyle='#be185d';g.lineWidth=1.5;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b2[0],b2[1]);g.stroke();const tx=`테이블 ${f1(t.x1-t.x0)} m · 높이 ${f2(L.H+L.D.cl)} m · 줄 간격 ${f2(L.pitch)} m`;g.font='700 12px sans-serif';const tw=g.measureText(tx).width+12,mx=(a[0]+b2[0])/2,my=(a[1]+b2[1])/2+16;g.fillStyle='#fff';g.fillRect(mx-tw/2,my-10,tw,20);g.fillStyle='#be185d';g.textAlign='center';g.textBaseline='middle';g.fillText(tx,mx,my);g.textBaseline='alphabetic'}
+    const sc=pr(cx+sunE*V.dist*0.35,cy+sunN*V.dist*0.35,Math.max(5,sunU*V.dist*0.35));g.fillStyle=SU.alt>0?'#f59e0b':'#94a3b8';g.beginPath();g.arc(sc[0],sc[1],10,0,7);g.fill();g.fillStyle='#0f172a';g.font='700 12px sans-serif';g.textAlign='left';g.fillText(`해 고도 ${f1(SU.alt)}° · 방위 ${SU.az>=0?'남서':'남동'} ${f1(Math.abs(SU.az))}°`,sc[0]+14,sc[1]+4);
+    {const q0=pr(cx,cy,0),q1=pr(cx,cy+10,0),dl=Math.hypot(q1[0]-q0[0],q1[1]-q0[1])||1,ux=(q1[0]-q0[0])/dl,uy=(q1[1]-q0[1])/dl,ox=56,oy=Hh-56;g.fillStyle='#fff';g.beginPath();g.arc(ox,oy,30,0,7);g.fill();g.strokeStyle='#dc2626';g.lineWidth=3;g.beginPath();g.moveTo(ox-ux*20,oy-uy*20);g.lineTo(ox+ux*20,oy+uy*20);g.stroke();g.fillStyle='#dc2626';g.font='800 12px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('북',ox+ux*26+0,oy+uy*26);g.textBaseline='alphabetic'}
+    $('v3mv').textContent=mo+'월';$('v3tv').textContent=`${Math.floor(hr)}:${hr%1?'30':'00'}`;$('v3zv').textContent='×'+V.ex};
+  ['v3m','v3t'].forEach(id=>$(id).oninput=draw);$('v3z').oninput=e=>{V.ex=+e.target.value;draw()};
+  let dr=null;cv.onpointerdown=e=>{dr=[e.clientX,e.clientY,V.yaw,V.pit];cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(!dr)return;V.yaw=dr[2]+(e.clientX-dr[0])*0.008;V.pit=Math.max(0.15,Math.min(1.45,dr[3]+(e.clientY-dr[1])*0.006));draw()};cv.onpointerup=()=>{dr=null};
+  cv.onwheel=e=>{e.preventDefault();V.dist=Math.max(30,Math.min(5000,V.dist*(e.deltaY>0?1.12:0.89)));draw()};
+  MV.v3draw=draw;draw()}
+addEventListener('resize',()=>{const o=$('v3d');if(o&&!o.hidden&&MV.v3draw)MV.v3draw()});
+
+// (V4.0-6) 한 줄 표기: 잘린 줄 표시, 누르면 그 줄만 펼침
+function fitTables(){document.querySelectorAll('#mvB table.ft').forEach(t=>{if(t.dataset.fit)return;const pe=t.parentElement,pcs=getComputedStyle(pe),W=pe.clientWidth-parseFloat(pcs.paddingLeft)-parseFloat(pcs.paddingRight)-1;if(!W)return;t.dataset.fit=1;t.querySelectorAll('colgroup').forEach(c=>c.remove());
+  t.style.tableLayout='auto';t.classList.add('meas');const rows=[...t.rows],n=Math.max(0,...rows.map(r=>r.cells.length)),w=Array(n).fill(0),rg=document.createRange();rows.forEach(r=>{if(r.cells.length!==n)return;[...r.cells].forEach((c,i)=>{rg.selectNodeContents(c);const cs=getComputedStyle(c);w[i]=Math.max(w[i],Math.ceil(rg.getBoundingClientRect().width+parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)+2))})});
+  t.classList.remove('meas');const sum=w.reduce((a,b)=>a+b,0);if(!n)return;if(sum<=W){const cg=document.createElement('colgroup');w.forEach(v=>{const c=document.createElement('col');c.style.width=(v+(W-sum)*v/sum)+'px';cg.appendChild(c)});t.insertBefore(cg,t.firstChild);t.style.tableLayout='fixed';return}
+  if(w.every(v=>v<=W*0.26)||w.reduce((a,v)=>a+(v<=W*0.26?v:0),0)>W*0.75){t.classList.add('wrapok');return}const sh=w.map(v=>v<=W*0.26),fx=w.reduce((a,v,i)=>a+(sh[i]?v:0),0),rest=Math.max(W*0.3,W-fx),ls=w.reduce((a,v,i)=>a+(sh[i]?0:v),0)||1;
+  const bs0=w.map((v,i)=>sh[i]?v:Math.min(v,W*0.25)),bl=bs0.reduce((a,v,i)=>a+(sh[i]?0:v),0),bk=bl>rest?rest/bl:1,bs=bs0.map((v,i)=>sh[i]?v:v*bk),rem=Math.max(0,rest-bs.reduce((a,v,i)=>a+(sh[i]?0:v),0)),ex=w.reduce((a,v,i)=>a+(sh[i]?0:v-bs[i]),0)||1;
+  const cg=document.createElement('colgroup');w.forEach((v,i)=>{const c=document.createElement('col');c.style.width=(sh[i]?v:bs[i]+rem*(v-bs[i])/ex)+'px';cg.appendChild(c)});t.insertBefore(cg,t.firstChild);t.style.tableLayout='fixed'})}
+function trMark(){if(!isPC())return;fitTables();document.querySelectorAll('#mvB table.ft tr,#mvB .ckt tr').forEach(tr=>{const cut=[...tr.cells].some(c=>c.scrollWidth>c.clientWidth+1);[...tr.cells].forEach(c=>{if(c.scrollWidth>c.clientWidth+1&&!c.title)c.title=c.textContent.trim()});tr.classList.toggle('tr1',cut||tr.classList.contains('ex'))})}
+mapSum=(f=>function(){const r=f.apply(this,arguments);try{trMark()}catch(e){}return r})(mapSum);
+document.addEventListener('click',e=>{if(!isPC())return;const tr=e.target.closest&&e.target.closest('#mvB table.ft tr,#mvB .ckt tr');if(!tr||e.target.closest('a,button,input,select,label'))return;
+  if(tr.dataset.go)return;if(tr.classList.contains('ex')){tr.classList.remove('ex');e.stopPropagation();setTimeout(trMark,0);return}
+  if([...tr.cells].some(c=>c.scrollWidth>c.clientWidth+1)){tr.classList.add('ex');e.stopPropagation();e.preventDefault()}},true);
 
 // ---------- V2.6 전력 시설(오픈스트리트맵, 참고용) ----------
 const OVP=window.__OVP||'https://overpass-api.de/api/interpreter';
@@ -2287,7 +2435,7 @@ function showHelp(){openSet('h')}
 const ICO={map:'<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>',cam:'<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
   search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/>',loc:'<circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',layer:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',photo:'<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/>'};
 const ico=(k,sz=20)=>`<svg class="ic" width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]}</svg>`;
-$('gMap').innerHTML=ico('map',22)+'지도 검토';$('gShade').innerHTML=ico('cam',22)+'음영 분석';$('gSet').innerHTML=ico('gear',22)+'설정·도움말<small class="gver">V3.9</small>';$('bCam').innerHTML=ico('photo',18);
+$('gMap').innerHTML=ico('map',22)+'지도 검토';$('gShade').innerHTML=ico('cam',22)+'음영 분석';$('gSet').innerHTML=ico('gear',22)+'설정·도움말<small class="gver">V4.0</small>';$('bCam').innerHTML=ico('photo',18);
 // D12 홈 화면 앱 설치
 let instP=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instP=e});
 function installHtml(){return isApp?'<p class="src">홈 화면 앱으로 실행 중입니다(전체 화면).</p>':`<p>${instP?'<button id="bInst" style="min-height:40px;font-weight:700">⬇ 홈 화면에 앱 설치 (전체 화면으로 사용)</button>':'크롬 오른쪽 위 <b>⋮ → 홈 화면에 추가</b>(또는 앱 설치)를 누르면 주소창 없이 전체 화면으로 쓸 수 있습니다.'}</p>`}
@@ -2297,7 +2445,7 @@ function applyTheme(){document.body.classList.toggle('light',st.theme==='light')
 // ---------- V2.0 그룹 메뉴: 🗺 지도 검토 / 📷 음영 분석 (그룹은 앞으로 추가 가능) ----------
 var GRP=null;
 // V2.9 PC 최적화: 넓은 화면 + 마우스이면 body.pc
-const PCQ=matchMedia('(min-width: 1000px) and (pointer: fine)');function pcSet(){document.body.classList.toggle('pc',PCQ.matches);const m=$('mapv');if(m)m.style.setProperty('--pw',(st.pw||480)+'px');document.documentElement.style.setProperty('--pw',(st.pw||480)+'px')}
+if(st.pw===480)st.pw=380;const PCQ=matchMedia('(min-width: 1000px) and (pointer: fine)');function pcSet(){document.body.classList.toggle('pc',PCQ.matches);const m=$('mapv');if(m)m.style.setProperty('--pw',(st.pw||380)+'px');document.documentElement.style.setProperty('--pw',(st.pw||380)+'px')}
 try{PCQ.addEventListener('change',()=>{pcSet();dispatchEvent(new Event('resize'))})}catch(e){}pcSet();
 function pcShade(){let m=$('pcSh');if(!m){m=document.createElement('div');m.id='pcSh';m.innerHTML=`<div class="pcb"><h2>음영 분석은 휴대폰에서 사용하세요</h2><p>음영 분석은 휴대폰 카메라·방향 센서로 산과 건물을 비춰 재는 기능이라 PC에서는 동작하지 않습니다. 휴대폰 카메라로 아래 QR 코드를 비추면 같은 앱이 열립니다.</p><img alt="앱 주소 QR 코드" src="data:image/svg+xml;utf8,${encodeURIComponent(QRSVG)}"><p class="src">https://hg120900-star.github.io/pv/app/</p><p><button id="pcShMap">🗺 지도 검토로 돌아가기</button> <button id="pcShGo">그래도 PC에서 열기</button></p></div>`;document.body.appendChild(m);
     m.querySelector('#pcShMap').onclick=()=>{m.hidden=true;setGroup('map')};m.querySelector('#pcShGo').onclick=()=>{m.hidden=true;MV.pcShadeOk=true;GRP=null;setGroup('shade')}}m.hidden=false}
@@ -2319,7 +2467,7 @@ async function camOn(){try{if(typeof DeviceOrientationEvent!=='undefined'&&Devic
   try{camS=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});$('v').srcObject=camS;if(GRP!=='shade')camOff()}catch(e){toast('카메라를 열 수 없습니다: '+e.message+'\nhttps 주소인지, 카메라 권한을 허용했는지 확인하세요.',8000)}
   camBusy=false;setTimeout(()=>{if(GRP==='shade'&&st.a===null)toast('방향센서 값이 없습니다. 크롬으로 열었는지 확인하세요.',5000)},2500)}
 function camOff(){if(camS){camS.getTracks().forEach(t=>t.stop());camS=null;$('v').srcObject=null}}
-function showWelcome(){$('help').innerHTML=`<h1 style="font-size:22px">태양광 현장 검토 V3.9</h1>
+function showWelcome(){$('help').innerHTML=`<h1 style="font-size:22px">태양광 현장 검토 V4.0</h1>
   <button class="go" id="okgo" style="margin:12px 0 14px">시작하기 (위치 권한 허용)</button>
   <p>아래 메뉴에서 작업 그룹을 고릅니다.</p>
   <table><tr><td>🗺 지도 검토</td><td>내 위치 필지의 지번·지목·면적·공시지가·규제 정보, 여러 필지 선택·면적 합산</td></tr>
