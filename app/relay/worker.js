@@ -51,8 +51,8 @@ export default {
       if (path.endsWith('/trade')) return out(await trade(u, env));
       if (path.endsWith('/eco')) return out(await eco(u, env));
       if (path.endsWith('/ecvam')) return out(await ecvam(u, env));
-      if (path.endsWith('/ping')) return out({ ok: true, ver: '3.7', vworld: !!env.VWORLD_KEY, data: !!env.DATA_GO_KR_KEY, kepco: !!env.KEPCO_KEY, law: !!env.LAW_OC, ecvam: !!env.ECVAM_KEY, origin: env.ALLOWED_ORIGIN || '(제한 없음)' });
-      if (path === '/') return out({ ok: true, ver: '3.7', msg: '중계 서버가 동작 중입니다. 점검은 주소 끝에 /ping 을 붙여 여세요.' });
+      if (path.endsWith('/ping')) return out({ ok: true, ver: '3.8', vworld: !!env.VWORLD_KEY, data: !!env.DATA_GO_KR_KEY, kepco: !!env.KEPCO_KEY, law: !!env.LAW_OC, ecvam: !!env.ECVAM_KEY, origin: env.ALLOWED_ORIGIN || '(제한 없음)' });
+      if (path === '/') return out({ ok: true, ver: '3.8', msg: '중계 서버가 동작 중입니다. 점검은 주소 끝에 /ping 을 붙여 여세요.' });
       return out({ error: '경로 없음: /parcels, /detail, /kepco, /ordin, /act, /bldMany, /trade, /eco, /ecvam, /ping' }, 404);
     } catch (e) {
       return out({ error: String(e.message || e) }, e.status || 502);
@@ -128,7 +128,7 @@ async function detail(u, env) {
     jimok: land.lndcgrCodeNm || null, area: num(land.lndpclAr),
     prices, uses,
     bld: items.map(b => ({ name: b.bldNm || '', dong: b.dongNm || '', purpose: b.mainPurpsCdNm || '', struct: b.strctCdNm || '',
-      roof: b.roofCdNm || '', arch: num(b.archArea), tot: num(b.totArea), floors: num(b.grndFlrCnt), apr: b.useAprDay || '',
+      roof: b.roofCdNm || '', arch: num(b.archArea), tot: num(b.totArea), floors: num(b.grndFlrCnt), ugrnd: num(b.ugrndFlrCnt), heit: num(b.heit), apr: b.useAprDay || '',
       kind: b.regstrKindCdNm || '' })),
     err,
   };
