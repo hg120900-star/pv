@@ -1,4 +1,5 @@
-// 앱뷰어 토지정보 중계 서버 (Cloudflare Workers) — V3.9 / 2026-12-07
+// 앱뷰어 토지정보 중계 서버 (Cloudflare Workers) — V4.0 / 2026-12-07
+// V4.0: /ovp — 오픈스트리트맵(Overpass) 대리 조회: 서버 3곳을 차례로 시도(각 25초), 오류 화면(XML·HTML)은 한 줄 이유로, 같은 질의는 Cloudflare 캐시에 하루 저장
 // V3.9: /trade 달별 결과를 Cloudflare 캐시에 저장(지난 달 30일·이번 달 1일) → 공공데이터포털 호출 한도 절약, 한도 초과(LIMITED_NUMBER)면 즉시 멈추고 429로 안내 / /ping에 ecvamDomain 표시 / /ecvam: 국토환경성 오픈API는 브라우저 스크립트 방식이라 서버 대리 조회 불가 — 앱(V4.8)이 직접 조회
 // V3.7: 건축물대장 「자료 없음」을 실패가 아닌 0동으로 처리·실패 사유 전달·1회 재시도 / /eco(국립생태원 생태자연도 WFS, DATA_GO_KR_KEY 공용) / /ecvam(국토환경성평가지도 WMS 등급 조회, ECVAM_KEY)
 // V3.3: 행위제한 「검색결과 없음」이면 토지이음에 등록된 「발전」 관련 행위 이름(예: 발전시설, 발전소로 사용되는 건축물)으로 다시 조회
@@ -52,9 +53,10 @@ export default {
       if (path.endsWith('/trade')) return out(await trade(u, env));
       if (path.endsWith('/eco')) return out(await eco(u, env));
       if (path.endsWith('/ecvam')) return out(await ecvam(u, env));
-      if (path.endsWith('/ping')) return out({ ok: true, ver: '3.9', vworld: !!env.VWORLD_KEY, data: !!env.DATA_GO_KR_KEY, kepco: !!env.KEPCO_KEY, law: !!env.LAW_OC, ecvam: !!env.ECVAM_KEY, ecvamDomain: env.ECVAM_DOMAIN || '', origin: env.ALLOWED_ORIGIN || '(제한 없음)' });
-      if (path === '/') return out({ ok: true, ver: '3.9', msg: '중계 서버가 동작 중입니다. 점검은 주소 끝에 /ping 을 붙여 여세요.' });
-      return out({ error: '경로 없음: /parcels, /detail, /kepco, /ordin, /act, /bldMany, /trade, /eco, /ecvam, /ping' }, 404);
+      if (path.endsWith('/ovp')) return out(await ovpRelay(req, u));
+      if (path.endsWith('/ping')) return out({ ok: true, ver: '4.0', vworld: !!env.VWORLD_KEY, data: !!env.DATA_GO_KR_KEY, kepco: !!env.KEPCO_KEY, law: !!env.LAW_OC, ecvam: !!env.ECVAM_KEY, ecvamDomain: env.ECVAM_DOMAIN || '', origin: env.ALLOWED_ORIGIN || '(제한 없음)' });
+      if (path === '/') return out({ ok: true, ver: '4.0', msg: '중계 서버가 동작 중입니다. 점검은 주소 끝에 /ping 을 붙여 여세요.' });
+      return out({ error: '경로 없음: /parcels, /detail, /kepco, /ordin, /act, /bldMany, /trade, /eco, /ecvam, /ovp, /ping' }, 404);
     } catch (e) {
       return out({ error: String(e.message || e) }, e.status || 502);
     }
@@ -438,4 +440,29 @@ async function ecvam(u, env) {
     res.push({ lon, lat, g });
   }
   return { pts: res, layer, diag: res.some(o => o.g) ? undefined : diag, at: new Date().toISOString() };
+}
+
+// V4.0 오픈스트리트맵(Overpass) 대리 조회 — 브라우저에서 공개 서버가 자주 무응답이라 서버에서 대신 묻고 하루 저장
+const OVPS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
+async function ovpRelay(req, u) {
+  let q = u.searchParams.get('data') || '';
+  if (!q && req.method === 'POST') { const t = await req.text(); q = new URLSearchParams(t).get('data') || ''; }
+  if (!q || q.length > 4000 || !/\[out:json\]/.test(q)) throw bad('질의(data)가 없거나 형식이 맞지 않습니다.');
+  const dg = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(q)))].map(b => b.toString(16).padStart(2, '0')).join('');
+  const cache = (typeof caches !== 'undefined' && caches.default) || null, ck = new Request('https://pv-cache.local/ovp/' + dg);
+  if (cache) { const hit = await cache.match(ck); if (hit) { const j = await hit.json(); j.cached = true; return j; } }
+  const errs = [];
+  for (const sv of OVPS) {
+    const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 25000);
+    try {
+      const r = await fetch(sv, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'pv-site-review/4.0 (Cloudflare Worker)' }, body: 'data=' + encodeURIComponent(q), signal: ac.signal });
+      const t = await r.text();
+      if (!r.ok || /^\s*</.test(t)) { errs.push(sv.split('/')[2] + ': ' + (/rate_limited|Too Many/.test(t) || r.status === 429 ? '요청 과다' : /timeout|runtime error|Dispatcher/.test(t) ? '처리 시간 초과' : '오류 ' + r.status)); continue; }
+      const j = JSON.parse(t); j.server = sv.split('/')[2];
+      if (cache) { try { await cache.put(ck, new Response(JSON.stringify(j), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'max-age=86400' } })); } catch (e) {} }
+      return j;
+    } catch (e) { errs.push(sv.split('/')[2] + ': ' + (e.name === 'AbortError' ? '응답 없음(25초)' : e.message)); }
+    finally { clearTimeout(tm); }
+  }
+  throw bad('오픈스트리트맵 서버 3곳 모두 실패 — ' + errs.join(' / '), 502);
 }
