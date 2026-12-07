@@ -1,4 +1,5 @@
-// 앱뷰어 토지정보 중계 서버 (Cloudflare Workers) — V3.7 / 2026-12-04
+// 앱뷰어 토지정보 중계 서버 (Cloudflare Workers) — V3.9 / 2026-12-07
+// V3.9: /trade 달별 결과를 Cloudflare 캐시에 저장(지난 달 30일·이번 달 1일) → 공공데이터포털 호출 한도 절약, 한도 초과(LIMITED_NUMBER)면 즉시 멈추고 429로 안내 / /ping에 ecvamDomain 표시 / /ecvam: 국토환경성 오픈API는 브라우저 스크립트 방식이라 서버 대리 조회 불가 — 앱(V4.8)이 직접 조회
 // V3.7: 건축물대장 「자료 없음」을 실패가 아닌 0동으로 처리·실패 사유 전달·1회 재시도 / /eco(국립생태원 생태자연도 WFS, DATA_GO_KR_KEY 공용) / /ecvam(국토환경성평가지도 WMS 등급 조회, ECVAM_KEY)
 // V3.3: 행위제한 「검색결과 없음」이면 토지이음에 등록된 「발전」 관련 행위 이름(예: 발전시설, 발전소로 사용되는 건축물)으로 다시 조회
 // V3.1: /trade 추가(국토교통부 토지 매매 실거래가, DATA_GO_KR_KEY 공용 — 공공데이터포털 「국토교통부_토지 매매 실거래가 자료」 활용신청 필요), 행위제한 「검색결과 없음」 진단(다른 행위 이름 후보)
@@ -51,8 +52,8 @@ export default {
       if (path.endsWith('/trade')) return out(await trade(u, env));
       if (path.endsWith('/eco')) return out(await eco(u, env));
       if (path.endsWith('/ecvam')) return out(await ecvam(u, env));
-      if (path.endsWith('/ping')) return out({ ok: true, ver: '3.8', vworld: !!env.VWORLD_KEY, data: !!env.DATA_GO_KR_KEY, kepco: !!env.KEPCO_KEY, law: !!env.LAW_OC, ecvam: !!env.ECVAM_KEY, origin: env.ALLOWED_ORIGIN || '(제한 없음)' });
-      if (path === '/') return out({ ok: true, ver: '3.8', msg: '중계 서버가 동작 중입니다. 점검은 주소 끝에 /ping 을 붙여 여세요.' });
+      if (path.endsWith('/ping')) return out({ ok: true, ver: '3.9', vworld: !!env.VWORLD_KEY, data: !!env.DATA_GO_KR_KEY, kepco: !!env.KEPCO_KEY, law: !!env.LAW_OC, ecvam: !!env.ECVAM_KEY, ecvamDomain: env.ECVAM_DOMAIN || '', origin: env.ALLOWED_ORIGIN || '(제한 없음)' });
+      if (path === '/') return out({ ok: true, ver: '3.9', msg: '중계 서버가 동작 중입니다. 점검은 주소 끝에 /ping 을 붙여 여세요.' });
       return out({ error: '경로 없음: /parcels, /detail, /kepco, /ordin, /act, /bldMany, /trade, /eco, /ecvam, /ping' }, 404);
     } catch (e) {
       return out({ error: String(e.message || e) }, e.status || 502);
@@ -293,10 +294,19 @@ async function trade(u, env) {
   for (let i = 0; i < months; i++) { const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - i, 1)); yms.push(d.getUTCFullYear() + String(d.getUTCMonth() + 1).padStart(2, '0')); }
   const items = [], errs = [], keys = new Set(); let raw = '';
   const num = v => +String(v || '').replace(/[^\d.]/g, '') || 0;
+  let quota = false, cached = 0;
+  const cache = (typeof caches !== 'undefined' && caches.default) || null, thisYm = yms[0];
   const one = async ym => {
+    if (quota) return;
     const q = new URLSearchParams({ serviceKey: env.DATA_GO_KR_KEY, LAWD_CD: lawd, DEAL_YMD: ym, numOfRows: '1000', pageNo: '1' });
-    try { const r = await fetch(`${RTMS}?${q}`); const t = await decodeKr(r); if (!raw) raw = t.slice(0, 400);
-      if (!r.ok || /returnAuthMsg|SERVICE_KEY_IS_NOT_REGISTERED|SERVICE_ACCESS_DENIED|LIMITED_NUMBER/.test(t)) { errs.push(ym + ': ' + ((t.match(/<returnAuthMsg>([^<]*)/) || t.match(/<resultMsg>([^<]*)/) || [, r.status])[1])); return; }
+    const ck = new Request(`https://pv-cache.local/trade/${lawd}/${ym}`);
+    try { let t = null, r = null;
+      if (cache) { const hit = await cache.match(ck); if (hit) { t = await hit.text(); cached++; } }
+      if (t === null) { r = await fetch(`${RTMS}?${q}`); t = await decodeKr(r); }
+      if (!raw) raw = t.slice(0, 400);
+      if (/LIMITED_NUMBER|요청제한|EXCEEDS/.test(t)) { quota = true; errs.push(ym + ': 서비스 요청 제한 초과'); return; }
+      if ((r && !r.ok) || /returnAuthMsg|SERVICE_KEY_IS_NOT_REGISTERED|SERVICE_ACCESS_DENIED/.test(t)) { errs.push(ym + ': ' + ((t.match(/<returnAuthMsg>([^<]*)/) || t.match(/<resultMsg>([^<]*)/) || [, r ? r.status : '?'])[1])); return; }
+      if (r && cache) { try { await cache.put(ck, new Response(t, { headers: { 'Content-Type': 'text/xml; charset=utf-8', 'Cache-Control': 'max-age=' + (ym === thisYm ? 86400 : 2592000) } })); } catch (e) {} }
       for (const o of xmlItems(t)) { Object.keys(o).forEach(k => keys.add(k));
         const y = o.dealYear || o['년'] || '', m = o.dealMonth || o['월'] || '', d = o.dealDay || o['일'] || '';
         items.push({ ymd: y ? `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}` : '', umd: o.umdNm || o['법정동'] || '', jibun: o.jibun || o['지번'] || '', jimok: o.jimok || o['지목'] || '',
@@ -306,8 +316,9 @@ async function trade(u, env) {
     } catch (e) { errs.push(ym + ': ' + e.message); }
   };
   for (let i = 0; i < yms.length; i += 4) { await Promise.all(yms.slice(i, i + 4).map(one)); await new Promise(r => setTimeout(r, 200)); }
+  if (quota && !items.length) throw bad('실거래 조회 한도 초과(공공데이터포털 하루 호출 한도) — 오늘은 더 조회되지 않습니다. 자정 이후 다시 하세요. 이미 받은 달은 중계 서버에 저장되어 다음부터 한도를 덜 씁니다.', 429);
   if (!items.length && errs.length >= yms.length) throw bad('토지 매매 실거래가 오류 — ' + errs.slice(0, 3).join(' / ') + ' (공공데이터포털 「국토교통부_토지 매매 실거래가 자료」 활용신청 확인)', 502);
-  return { lawd, months, n: items.length, items: items.slice(0, 3000), keys: [...keys].slice(0, 30), errs: errs.slice(0, 5), raw: items.length ? undefined : raw };
+  return { lawd, months, quota, cached, n: items.length, items: items.slice(0, 3000), keys: [...keys].slice(0, 30), errs: errs.slice(0, 5), raw: items.length ? undefined : raw };
 }
 
 // V3.7 건축물대장 표제부: JSON·XML 어느 쪽 응답이든 해석, 「자료 없음(NODATA·03)」은 0동, 인증·승인 오류는 사유를 그대로 전달, 일시 오류는 1회 재시도
@@ -409,6 +420,7 @@ function gradeOf(t) {
   const m = t.match(/(?:grad|grd|grade|등급|ecvam|class|val)[^0-9<]{0,30}?([1-5])\b/i); return m ? +m[1] : null;
 }
 async function ecvam(u, env) {
+  if (u.searchParams.get('legacy') !== '1') throw bad('국토환경성평가지도 오픈API는 등록 도메인의 브라우저 화면에서 스크립트로만 쓸 수 있어 중계 서버로는 조회되지 않습니다 — 앱 V4.8 이상은 앱에서 직접 조회합니다.', 410);
   if (!env.ECVAM_KEY) throw bad('ECVAM_KEY 미설정 — 국토환경성평가지도 인증키를 Secret으로 넣으세요.', 500);
   const dom = env.ECVAM_DOMAIN || (env.ALLOWED_ORIGIN || '').split(',')[0].trim() || 'https://localhost';
   const pts = (u.searchParams.get('pts') || '').split(';').map(s => s.split(':').map(Number)).filter(p => p.length === 2 && p.every(isFinite)).slice(0, 12);
