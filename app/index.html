@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>태양광 현장 검토 V6.7</title>
+<title>태양광 현장 검토 V6.8</title>
 <style>
 :root{--hi:#ffe600;--sun:#ffd400;--win:#ff9f43;--sum:#6fd0ff;--obs:#ff5252}
 *{box-sizing:border-box}
@@ -1397,6 +1397,41 @@ body.pvB3 #dwaR{z-index:100300!important}body.pvB3 #dwaR .rh,body.pvB3 #dwaR .r3
 #v3d .v3k67 button.on,#v3d .v3h .v3k67 button.on:not(.home8){background:#0f766e!important;border-color:#0f766e!important;color:#fff!important}
 #v3d .v3h>.home8{margin-left:0!important;order:0}
 
+
+/* ===== V6.8 ===== */
+/* (V6.8-5) 디자인 통일: 머리줄 단추 높이·모서리·글자, 켜짐 = 주황, 묶음 칸막이 */
+.l9h button,#dwa .dwaH button,#v3d .v3h button,#dwaR .rh button{min-height:30px!important;border-radius:8px!important;font-size:12.5px!important;font-weight:700!important;line-height:1!important}
+.g68{display:inline-flex;align-items:center;gap:4px;border:1px solid rgba(255,255,255,.22);border-radius:10px;padding:2px 5px 2px 4px;background:rgba(255,255,255,.04);position:relative}
+.g68::before{content:none}
+@media (min-width:1680px){.g68::before{content:attr(data-g);font-size:10px;font-weight:700;color:rgba(255,255,255,.62);margin:0 3px 0 2px}}
+.g68 [data-le8a="3d"],.g68 [data-d9r="3d"]{display:none!important}
+.l9h .g68 button,#dwa .dwaH .g68 button{padding:0 8px!important}.l9h .rt9 em,#dwa .dwaH .rt9 em{font-size:11px}
+.mn9{display:inline-flex;align-items:center;gap:8px}
+.l9h .mn9 .g68 button:not(.home8),#dwa .dwaH .mn9 .g68 button:not(.home8){background:#fff!important;color:#16324F!important;border:1px solid #fff!important}
+.l9h .mn9 .g68.gx [data-le8a=dwg],#dwa .dwaH .mn9 .g68.gx [data-d9r=dwg]{background:#f59e0b!important;border-color:#f59e0b!important;color:#16324F!important}
+.g68 .on,.g68 button.on{box-shadow:0 0 0 2px #f59e0b inset}
+/* (V6.8-7) 오른쪽 클릭 「더 보기」 */
+#cm9 .mt68{color:#475569!important;font-weight:700}#cm9 .mt68 small{color:#94a3b8;font-weight:400}#cm9 .mr68{border-top:1px dashed #e2e8f0;margin-top:2px;padding-top:2px}#cm9 .mr68>button{display:flex;width:100%}
+/* (V6.8-8·9) 숫자 칸 도우미 */
+#fx68{position:fixed;z-index:100600;display:flex;gap:3px;background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:2px;box-shadow:0 2px 8px rgba(15,23,42,.18)}#fx68[hidden]{display:none}
+#fx68 button{min-width:26px;height:24px;border:1px solid #e2e8f0;background:#f8fafc;border-radius:6px;font-weight:800;cursor:pointer;color:#16324F;font-size:13px;padding:0 6px}
+#fx68 .ok68{font-size:12px;color:#64748b}#fx68.dirty .ok68{background:#f59e0b;border-color:#f59e0b;color:#16324F}
+/* 상태 줄 */
+#sb68{position:fixed;right:150px;bottom:8px;z-index:100400;display:flex;align-items:center;gap:10px;background:rgba(15,35,56,.88);color:#e2e8f0;border-radius:999px;padding:4px 6px 4px 14px;font-size:12px;box-shadow:0 2px 10px rgba(0,0,0,.25);white-space:nowrap;pointer-events:auto}
+#sb68[hidden]{display:none}#sb68 b{color:#fff}#sb68 span{opacity:.92}#sb68 .ld68{color:#fde68a}
+#sb68 button{border:0;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font-weight:700;padding:3px 9px;cursor:pointer;font-size:11.5px}#sb68 .w68{background:#dc2626}
+body.pv10 #sb68{display:none}
+/* 조작 안내 */
+#hp68{position:fixed;inset:0;z-index:100700;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center}#hp68[hidden]{display:none}
+#hp68 .hp68b{background:#fff;border-radius:14px;padding:14px 18px;min-width:420px;max-width:92vw;box-shadow:0 10px 30px rgba(0,0,0,.3)}#hp68 .hh68{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:15px}
+#hp68 .hh68 button{border:0;background:#eef2f6;border-radius:6px;padding:2px 8px;cursor:pointer}#hp68 table{border-collapse:collapse;font-size:13px;width:100%}#hp68 th{text-align:left;white-space:nowrap;padding:4px 12px 4px 0;color:#16324F}#hp68 td{padding:4px 0;color:#334155;border-bottom:1px solid #f1f5f9}#hp68 .hn68{font-size:12px;color:#64748b;margin:8px 0 0}
+/* 새 판 알림 · 작업 파일 */
+#up68{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:100800;background:#16324F;color:#fff;border-radius:10px;padding:8px 12px;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.3)}#up68 button{margin-left:8px;border:0;border-radius:6px;padding:3px 10px;cursor:pointer;font-weight:700}#up68 [data-up68=r]{background:#f59e0b}
+.wf68s{margin-top:8px;padding:8px;border:1px solid #e2e8f0;border-radius:8px}.wf68s button{margin:2px 2px}
+#dwaR .rsum .gn68{color:#fde68a}
+body:has(#sb68:not([hidden])) #toast{bottom:52px!important}
+.g68.gx .vw9{border-left:0!important;margin-left:0!important;padding-left:0!important}
+
 </style>
 </head>
 <body>
@@ -1427,7 +1462,7 @@ body.pvB3 #dwaR{z-index:100300!important}body.pvB3 #dwaR .rh,body.pvB3 #dwaR .r3
 
 <button id="barTog" hidden>메뉴 접기 ▼</button>
 <div id="panel" class="glass"></div>
-<nav id="gbar"><button data-g="map" id="gMap"><b>🗺</b>지도</button><button data-g="shade" id="gShade"><b>📷</b>음영 분석</button><button id="gSet"><b>⚙</b>설정·도움말<small class="gver">V6.7</small></button></nav>
+<nav id="gbar"><button data-g="map" id="gMap"><b>🗺</b>지도</button><button data-g="shade" id="gShade"><b>📷</b>음영 분석</button><button id="gSet"><b>⚙</b>설정·도움말<small class="gver">V6.8</small></button></nav>
 <div id="toast" class="glass"></div>
 
 <div id="start"><div class="in" id="help"></div></div>
@@ -2265,7 +2300,7 @@ function estHtml(x){const y=st.mapLy||{};let h=`<details open><summary>추정 �
   h+=`<table class="ft wr"><tr><th>구분</th><th>필지에서</th><th>이름</th><th>신뢰도</th></tr>${row('main','간선도로 (추정 간선)','낮음')}${row('sub','이면도로 (추정 분기)','낮음')}${row('osm','등록된 전력선(오픈스트리트맵)','중간')}${row('pole','등록된 전주(오픈스트리트맵)','중간')}</table>
   <p class="src">거리는 지금 지도 화면 주변에 불러온 자료 기준 필지 경계에서의 최단 직선거리입니다. 도로에 배전선이 없거나, 도로가 아닌 곳으로 선이 지나는 경우가 많아 <b>실제와 다를 수 있습니다</b>. 실제 접속 선로·거리는 현장 전주 확인(전주 번호표)과 한전 사업소 상담으로 확인하세요.</p></details>`;
   return h}
-const APPV='V6.7';
+const APPV='V6.8';
 // ================= V3.0~V3.1 PC 전용: 밝은 디자인 · 필지 목록 · 체크리스트 · 설치 가능 면적 · 검토 보고서 =================
 const isPC=()=>document.body.classList.contains('pc');
 const EDGE=()=>+st.edge>=0&&st.edge!==''&&st.edge!=null?+st.edge:3, ANNEX=()=>+st.annex>=0&&st.annex!=null?+st.annex:20;
@@ -4880,7 +4915,7 @@ function dwaResult(){const Q=dwaCalc();if(!Q.N){toast('배치된 모듈이 없�
     ov.addEventListener('change',e=>{const t=e.target;if(t.dataset.sk){const S=dwaSt();S[t.dataset.sk]=t.type==='checkbox'?t.checked:(t.type==='number'?(t.value===''?null:+t.value):t.value);if(t.dataset.sk==='roofK'){const K=ROOFK[t.value];if(K){['purS','purL','purZ','purF','brkA'].forEach(k=>{if(K[k])S[k]=K[k]})}}save();DWA.sheets=null;dwaResDraw()}});
     drag8(ov,(dx,dy)=>{if(!DWA.c3)return;DWA.c3.ox=(DWA.c3.ox||0)+dx;DWA.c3.oy=(DWA.c3.oy||0)+dy;dwa3d()},(dx,dy)=>{if(!DWA.c3)return;DWA.c3.yaw+=dx*0.008;DWA.c3.el=Math.max(0.15,Math.min(1.5,DWA.c3.el+dy*0.006));dwa3d()},null,e=>e.target.id==='d3c');
     ov.addEventListener('wheel',e=>{if(e.target.id!=='d3c'||!DWA.c3)return;e.preventDefault();DWA.c3.s*=e.deltaY<0?1.15:1/1.15;dwa3d()},{passive:false});addEventListener('resize',()=>{if(!ov.hidden&&DWA.rt==='3d')dwa3d()})}
-  ov.hidden=false;DWA.rt=DWA.rt||'3d';DWA.sheets=null;DWA.c3=null;dwaResDraw()}
+  ov.hidden=false;DWA.rt=DWA.rt||'3d';if(!(DWA.sheets&&DWA.sheets.sig68&&DWA.sheets.sig68===sigB68()))DWA.sheets=null;DWA.c3=null;dwaResDraw()}
 function dwaResDraw(){const ov=$('dwaR'),Q=DWA.res||dwaCalc(),S=dwaSt(),E=Q.E;if(!DWA.sheets)DWA.sheets=dwaSheets()||[];const L=DWA.sheets,t=DWA.rt;
   const head=`<div class="rh"><b>📐 결과</b><span class="rsum">${fk(Q.N)}매 · ${Q.kw.toFixed(2)} kW · ${Q.R.filter(r=>r.n).length}동${E?` · INV ${E.inv.kw}kW×${E.inv.n}`:''}</span><span class="rtab">${[['3d','3D'],['str','구조검토'],['dwg','도면']].map(([k,n])=>`<button data-rt="${k}" class="${t===k?'on':''}">${n}</button>`).join('')}</span><button data-ra="close" class="rx">← 입력으로</button></div>`;
   if(t==='3d'){ov.innerHTML=head+`<div class="r3"><div class="r3c"><canvas id="d3c"></canvas><div class="r3k"><label>월 <input id="d3m" type="range" min="1" max="12" value="${DWA.d3m||12}"><i id="d3mv">${DWA.d3m||12}월</i></label><label>시각 <input id="d3h" type="range" min="6" max="18" step="0.5" value="${DWA.d3h||12}"><i id="d3hv">${String(Math.floor(DWA.d3h||12)).padStart(2,'0')}:${(DWA.d3h||12)%1?'30':'00'}</i></label><button data-v3r="1">시점 처음으로</button>${V3O.map(([k,n])=>`<button data-v3o="${k}" class="${DWA.v3o[k]?'on':''}">${n}</button>`).join('')}<span class="src">왼쪽 끌기 이동 · 오른쪽 끌기 회전 · 휠 확대</span></div></div></div>`;setTimeout(dwa3d,20);return}
@@ -6702,10 +6737,10 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 (()=>{let P=null,lt=null;const inL=e=>MV.le9&&e.target&&e.target.closest&&e.target.closest('#le9M #mvW')&&!e.target.closest('button,#mvZ,#cad6Bar,.rp9,a,input,select'),inB=e=>e.target&&e.target.id==='dwaC'&&DWA.view==='lay'&&DWA.vw&&!DWA.drawB&&!DWA.mvB;
   const llL=e=>{const w=$('mvW'),r=w.getBoundingClientRect(),[a,b]=mapSize(),c=wpx(MV.lat,MV.lon,MV.z),q=unw(c[0]-a/2+(e.clientX-r.left),c[1]-b/2+(e.clientY-r.top),MV.z);return[q[1],q[0]]};
   const eat=e=>{e.stopImmediatePropagation();e.preventDefault()};
-  window.addEventListener('pointerdown',e=>{if(MV.rt9!=='pan'||(e.pointerType==='mouse'&&e.button!==0))return;if(inL(e))P={k:'L',x:e.clientX,y:e.clientY,lat:MV.lat,lon:MV.lon,mv:0,add:e.ctrlKey||e.shiftKey||e.metaKey};else if(inB(e))P={k:'B',x:e.clientX,y:e.clientY,cx:DWA.vw.cx,cy:DWA.vw.cy,mv:0,add:e.ctrlKey||e.shiftKey||e.metaKey,e0:e};else return;eat(e);try{e.target.setPointerCapture(e.pointerId)}catch(er){}},true);
+  window.addEventListener('pointerdown',e=>{if(MV.rt9!=='pan'||(e.pointerType==='mouse'&&e.button!==0))return;if(inL(e))P={k:'L',x:e.clientX,y:e.clientY,lat:MV.lat,lon:MV.lon,mv:0,add:e.ctrlKey||e.shiftKey||e.metaKey};else if(inB(e))P={k:'B',x:e.clientX,y:e.clientY,cx:DWA.vw.cx,cy:DWA.vw.cy,mv:0,add:e.ctrlKey||e.shiftKey||e.metaKey,e0:e};else return;MV.pd68=1;eat(e);try{e.target.setPointerCapture(e.pointerId)}catch(er){}},true);
   window.addEventListener('pointermove',e=>{if(!P)return;eat(e);const dx=e.clientX-P.x,dy=e.clientY-P.y;if(!P.mv&&Math.hypot(dx,dy)<5)return;P.mv=1;
     if(P.k==='L'){const c=wpx(P.lat,P.lon,MV.z),q=unw(c[0]-dx,c[1]-dy,MV.z);MV.lat=q[0];MV.lon=q[1];MV.auto=false;mapDraw()}else{const V=DWA.vw;V.cx=P.cx-dx/V.s;V.cy=P.cy+dy/V.s;dwaDraw()}},true);
-  window.addEventListener('pointerup',e=>{if(!P)return;const o=P;P=null;eat(e);if(o.mv){if(o.k==='L'){try{mapLoad()}catch(er){}mapDraw()}else dwaDraw();return}
+  window.addEventListener('pointerup',e=>{if(!P)return;const o=P;P=null;MV.pd68=0;eat(e);if(o.mv){if(o.k==='L'){try{mapLoad()}catch(er){}mapDraw()}else dwaDraw();return}
     const now=Date.now(),dbl=lt&&now-lt.t<380&&Math.hypot(o.x-lt.x,o.y-lt.y)<12;lt={t:now,x:o.x,y:o.y};
     if(o.k==='L'){let L=null;try{L=layOf()}catch(er){}if(!L)return;const p=llL({clientX:o.x,clientY:o.y}),t=hit9(L,ll2f8(L,p),1);if(!t){MV.sl9.clear();MV.box9=null;mapDraw();le9Panel();return}
       if(dbl){lt=null;mod9(t,ll2f8(L,p));return}fz9();const L2=layOf(),t2=hit9(L2,ll2f8(L2,p),1);if(!t2)return;const F=siteCfg().fx9;if(F&&F.T[t2._i9]&&F.T[t2._i9].off){snap9();F.T[t2._i9].off=0;upd9('테이블을 되살렸습니다');return}
@@ -7440,6 +7475,139 @@ async function satLoad67(b,key){BS67.busy=key;try{let z=19;const tl=Z=>{const a=
     let u;try{u=cv.toDataURL('image/jpeg',0.85)}catch(e){BS67.fail=key;BS67.busy='';rf67();return}const im=new Image();await new Promise(r=>{im.onload=r;im.onerror=r;im.src=u});BS67.k=key;BS67.bg={img:im};BS67.busy='';rf67()}catch(e){console.warn('sat67',e);BS67.fail=key}finally{if(BS67.busy===key)BS67.busy=''}}
 dwaSheets=(f=>function(){const L=f.apply(this,arguments);if(!L)return L;try{const d=bsatSheet67();if(d){let i=L.findIndex(x=>x.no==='R-00');if(i<0)i=L.findIndex(x=>/^R-01/.test(x.no));L.splice(i>=0?i+1:0,0,d)}}catch(e){console.warn('R-00A',e)}return L})(dwaSheets);
 
+// ===== V6.8 =====
+// (V6.8-2) 배치 계산 재사용: 한 번 그리는 동안(지도·왼쪽 판·요약·용량 상자)은 배치 계산을 한 번만 — 그리기 안에서는 배치를 바꾸지 않으므로 안전
+let LD68=0,LM68=null;
+layOf=(f=>function(){if(arguments.length||!LD68)return f.apply(this,arguments);if(LM68)return LM68.v;const v=f.apply(this,arguments);LM68={v};return v})(layOf);
+function scope68(fn){return function(){LD68++;if(LD68===1)LM68=null;try{return fn.apply(this,arguments)}finally{LD68--;if(!LD68)LM68=null}}}
+// (V6.8-1·3) 다시 그리기 묶기: 한 동작 안에서 두 번째부터는 다음 화면 갱신 때 한 번만 · 끌기(누른 채 움직임) 중에는 화면 주기(초당 60번 안)에 맞춰 한 번
+function co68(f){let ran=0,pend=0;const run=function(){ran=1;Promise.resolve().then(()=>{ran=0});return f.apply(this,arguments)};
+  return function(){if(MV.pv10)return run.apply(this,arguments);if(MV.pd68||ran){if(!pend){pend=1;requestAnimationFrame(()=>{pend=0;try{run()}catch(e){console.warn(e)}})}return}return run.apply(this,arguments)}}
+// (V6.8-3) 끌어서 지도 옮기는 동안에는 바탕(타일)·그림판을 그림째 옮기기만 하고, 손을 떼면 한 번 다시 그림(크게 옮기면 중간에 한 번 새로)
+let D68=null,B68=null;
+function pan68(f){return function(){const T=$('mvT'),C=$('mvC');if(MV.pd68&&D68&&MV.z===D68.z&&(MV.lat!==D68.lat||MV.lon!==D68.lon)&&T&&C){const a=wpx(D68.lat,D68.lon,MV.z),b=wpx(MV.lat,MV.lon,MV.z),dx=a[0]-b[0],dy=a[1]-b[1],W=C.clientWidth||800,H=C.clientHeight||600;
+      if(Math.abs(dx)<W*0.4&&Math.abs(dy)<H*0.4){const tf=`translate(${dx}px,${dy}px)`;T.style.transform=tf;C.style.transform=tf;MV.pan68=1;return}}
+    if(T)T.style.transform='';if(C)C.style.transform='';MV.pan68=0;const r=f.apply(this,arguments);D68={lat:MV.lat,lon:MV.lon,z:MV.z};return r}}
+function dpan68(f){return function(){const C=$('dwaC'),V=DWA.vw;if(MV.pd68&&B68&&V&&C&&V.s===B68.s&&(V.cx!==B68.cx||V.cy!==B68.cy)){const dx=-(V.cx-B68.cx)*V.s,dy=(V.cy-B68.cy)*V.s;if(Math.abs(dx)<C.clientWidth*0.4&&Math.abs(dy)<C.clientHeight*0.4){C.style.transform=`translate(${dx}px,${dy}px)`;MV.pan68b=1;return}}
+    if(C)C.style.transform='';MV.pan68b=0;const r=f.apply(this,arguments);if(V)B68={cx:V.cx,cy:V.cy,s:V.s};return r}}
+mapDraw=co68(pan68(scope68(mapDraw)));mapSum=co68(scope68(mapSum));le9Panel=co68(scope68(le9Panel));dwaDraw=co68(dpan68(dwaDraw));kwBox10=scope68(kwBox10);
+(function(){const on=e=>{const t=e.target;return t&&t.closest&&t.closest('#mvW,#dwaC,#dwa .dwaV,#dwaV')};
+  const dn=e=>{if(on(e)&&(e.button===0||e.buttons===1))MV.pd68=1};window.addEventListener('pointerdown',dn,true);window.addEventListener('mousedown',dn,true);
+  // 지도 쪽 처리기가 누르기 신호를 먼저 가져가는 경우가 있어, 누른 채 움직이는 신호로도 판단
+  window.addEventListener('pointermove',e=>{if(e.buttons&1){if(!MV.pd68&&on(e))MV.pd68=1}else if(MV.pd68)up()},true);
+  var up;up=()=>{if(!MV.pd68)return;MV.pd68=0;if(MV.pan68)requestAnimationFrame(()=>{try{mapDraw()}catch(e){}});if(MV.pan68b)requestAnimationFrame(()=>{try{dwaDraw()}catch(e){}})};window.addEventListener('pointerup',up,true);window.addEventListener('mouseup',up,true);window.addEventListener('click',up,true);window.addEventListener('lostpointercapture',up,true);window.addEventListener('pointercancel',up,true);window.addEventListener('blur',up)})();
+// (V6.8-4) 도면 미리 만들기: 배치를 고치고 손을 뗀 뒤 쉬는 시간에 도면 묶음을 미리 만들어 둠 → 도면 보기를 누르면 바로
+(function(){let t=0;const idle=cb=>(window.requestIdleCallback?requestIdleCallback(cb,{timeout:4000}):setTimeout(cb,300));
+  const warm=()=>{clearTimeout(t);t=setTimeout(()=>idle(async()=>{if(MV.pd68)return warm();try{if(MV.le9&&!document.hidden){const L=layOf();if(L&&L.tables&&L.tables.length&&!MV.mix8)await dwgSetMake()}}catch(e){}
+      try{if($('dwa')&&!$('dwa').hidden&&DWA.res&&DWA.res.N&&!(DWA.sheets&&DWA.sheets.sig68===sigB68())){const L=dwaSheets();if(L){L.sig68=sigB68();DWA.sheets=L}}}catch(e){}}),1800)};
+  mapDraw=(f=>function(){const r=f.apply(this,arguments);if(MV.le9)warm();return r})(mapDraw);dwaDraw=(f=>function(){const r=f.apply(this,arguments);warm();return r})(dwaDraw)})();
+// 도면 묶음 만들기에서 「배치된 테이블이 없습니다」 알림은 미리 만들기 중에는 띄우지 않음(위에서 테이블 있을 때만 부름)
+function sigB68(){try{const Q=DWA.res;return JSON.stringify([Q&&Q.N,Q&&Math.round(Q.kw*100),[...(DWA.ex||[])].join(),(DWA.add9||[]).map(a=>a.p.id).join(),st.dwa,(DWA.blds||[]).map(b=>[b.id,b.on,b.cfg,b.fx68?1:0]),[...(DWA.selP||[])].join(),BS67&&BS67.k])}catch(e){return Math.random()+''}}
+// (V6.8-6) 머리줄 단추 묶음: 편집 · 보기 · 내보내기(칸막이 묶음, 누르는 횟수는 그대로)
+const TIP68={undo:'되돌리기 (Ctrl+Z)',redo:'다시 하기 (Ctrl+Y)',fit:'배치 전체가 보이게',sat:'위성사진 바탕 켜기/끄기',reset9:'자동 배치로 되돌리기',reset:'자동 배치로 되돌리기',dwg:'도면 보기(평면·단면·구조물도…)'};
+function grp68(h,cls,lab,nodes){nodes=nodes.filter(Boolean);if(!nodes.length)return null;let g=h.querySelector(':scope .g68.'+cls);if(!g){g=document.createElement('span');g.className='g68 '+cls;g.dataset.g=lab;g.title=lab}nodes.forEach(n=>g.appendChild(n));return g}
+function hd68(){try{[['#le9 .l9h','l9a'],['#dwa .dwaH','d9h']].forEach(([sel,k])=>{const h=document.querySelector(sel);if(!h)return;const ed=h.querySelector(':scope>.ed9'),mn=h.querySelector(':scope>.mn9');if(!ed||!mn)return;ed.classList.add('g68','ge');ed.dataset.g='편집';ed.title='편집';
+      const rs=mn.querySelector(`[data-${k}=reset9],[data-${k}=reset]`);if(rs)ed.appendChild(rs);
+      const gv=grp68(mn,'gv','보기',[mn.querySelector('[data-pv10]'),mn.querySelector(`[data-${k}=fit]`),mn.querySelector(`[data-${k}=sat]`)]);if(gv&&!gv.parentNode)mn.prepend(gv);
+      const vw=mn.querySelector(':scope>.vw9');const gx=grp68(mn,'gx','내보내기',[...wf68btn(mn),vw].filter(x=>x&&!x.closest('.g68.gx')));if(gx&&!gx.parentNode)mn.appendChild(gx);
+      h.querySelectorAll('button[data-'+k+']').forEach(b=>{const t=TIP68[b.dataset[k==='l9a'?'l9a':'d9h']];if(t&&!b.title)b.title=t})});
+    [['#v3d .v3h','.v3r'],['#dwaR .rh','.rtab']].forEach(([sel,xs])=>{const h=document.querySelector(sel);if(!h)return;const e3=h.querySelector(':scope>.e3d10');if(!e3)return;e3.classList.add('g68','ge');e3.dataset.g='편집';const pv=e3.querySelector('[data-pv10],[data-e3=pv]');if(pv){let gv=h.querySelector(':scope>.g68.gv');if(!gv){gv=document.createElement('span');gv.className='g68 gv';gv.dataset.g='보기';e3.after(gv)}gv.appendChild(pv)}
+      const x=h.querySelector(':scope>'+xs);if(x){x.classList.add('g68','gx');x.dataset.g=xs==='.rtab'?'결과':'내보내기'}})}catch(e){console.warn('hd68',e)}}
+dd10=(f=>function(){const r=f.apply(this,arguments);hd68();return r})(dd10);
+// (V6.8-7·8) 오른쪽 클릭 메뉴: 자주 쓰는 항목만 위에, 나머지는 「더 보기 ▸」(같은 창 안에서 펼침, 펼친 상태 기억) · 적용 단추 이름 통일
+const PRI68=/^(지우기|빼기|지우기\(빼기\)|복사|붙여넣기|90° 회전|속성|묶음|묶음 분리|묶음 풀기|이 안 모두 빼기|이 구역에 배치|이 안 되살리기|되살리기)/;
+function cm68(m){try{if(!m||m.hidden||m.querySelector('.mr68'))return;m.querySelectorAll('button').forEach(b=>{const s=b.querySelector('span')||b;const t=s.textContent.trim();if(/^(바꾸기|회전하기|배열 복사하기)$/.test(t))s.textContent='적용'});
+    const B=[...m.children].filter(b=>b.tagName==='BUTTON'&&!b.matches('[data-mr68]'));if(B.length<9||m.querySelector('input[id^=c9],input[id^=d9],select[id^=d9]'))return;const sec=B.filter(b=>!PRI68.test(((b.querySelector('span')||b).textContent||'').trim()));if(sec.length<3)return;
+    const tg=document.createElement('button');tg.dataset.mr68='1';tg.className='mt68';const box=document.createElement('div');box.className='mr68';sec.forEach(b=>box.appendChild(b));const open=!!st.cm68o;box.hidden=!open;tg.innerHTML=`<span>${open?'접기 ▾':'더 보기 ▸'} <small>(${sec.length})</small></span>`;m.appendChild(tg);m.appendChild(box);
+    const hh=m.offsetHeight,top=parseFloat(m.style.top)||0;if(top+hh>innerHeight-8)m.style.top=Math.max(8,innerHeight-hh-8)+'px'}catch(e){console.warn('cm68',e)}}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-mr68]');if(!t)return;e.stopPropagation();e.preventDefault();const m=t.closest('#cm9'),box=m&&m.querySelector('.mr68');if(!box)return;box.hidden=!box.hidden;st.cm68o=!box.hidden;try{save()}catch(er){}t.innerHTML=`<span>${box.hidden?'더 보기 ▸':'접기 ▾'} <small>(${box.children.length})</small></span>`;const hh=m.offsetHeight,top=parseFloat(m.style.top)||0;if(top+hh>innerHeight-8)m.style.top=Math.max(8,innerHeight-hh-8)+'px'},true);
+(function(){let ob=null;const hook=()=>{const m=$('cm9');if(!m||m.__o68)return;m.__o68=1;ob=new MutationObserver(()=>{cm68(m)});ob.observe(m,{childList:true,attributes:true,attributeFilter:['hidden']});cm68(m)};new MutationObserver(hook).observe(document.body,{childList:true});setTimeout(hook,500)})();
+// (V6.8-8·9) 숫자 칸 도우미: 칸을 누르면 옆에 [−][+][적용] — 바꾸면 [적용]이 강조, 누르거나 Enter로 적용 · 휠로 1칸씩
+(function(){let cur=null;const bar=document.createElement('div');bar.id='fx68';bar.hidden=true;bar.innerHTML='<button data-fx68="-" title="한 칸 내리기">−</button><button data-fx68="+" title="한 칸 올리기">+</button><button data-fx68="ok" class="ok68" title="적용 (Enter)">적용</button>';document.addEventListener('DOMContentLoaded',()=>document.body.appendChild(bar));if(document.body)document.body.appendChild(bar);
+  const okEl=el=>el&&el.matches&&el.matches('input[type=number]')&&el.closest('#le9P,#dwaP,#cm9,.b3p10,#v3d .v3adj,#v3d,#dwaR,.pr10,.pr67,#pvb10')&&!el.disabled;
+  const place=()=>{if(!cur||!document.contains(cur)){bar.hidden=true;cur=null;return}const r=cur.getBoundingClientRect();if(!r.width){bar.hidden=true;return}bar.hidden=false;bar.style.left=Math.min(innerWidth-118,r.right+4)+'px';bar.style.top=Math.max(4,r.top+r.height/2-13)+'px'};
+  const step=(el,d)=>{const s=+el.step>0?+el.step:1,v=(el.value===''?(+el.min||0):+el.value)+d*s,mn=el.min!==''?+el.min:-Infinity,mx=el.max!==''?+el.max:Infinity,dec=(String(s).split('.')[1]||'').length;el.value=Math.min(mx,Math.max(mn,+v.toFixed(dec)));el.dispatchEvent(new Event('input',{bubbles:true}));bar.classList.add('dirty')};
+  const apply=el=>{bar.classList.remove('dirty');el.dispatchEvent(new Event('change',{bubbles:true}));if(el.closest('#cm9,.pr10,.pr67'))el.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}))};
+  document.addEventListener('focusin',e=>{if(okEl(e.target)){cur=e.target;bar.classList.remove('dirty');place()}},true);
+  document.addEventListener('focusout',e=>{setTimeout(()=>{if(cur&&document.activeElement!==cur&&!bar.matches(':hover')){bar.hidden=true;cur=null}},120)},true);
+  document.addEventListener('input',e=>{if(e.target===cur)bar.classList.add('dirty')},true);
+  bar.addEventListener('mousedown',e=>e.preventDefault());bar.addEventListener('click',e=>{const b=e.target.closest('[data-fx68]');if(!b||!cur)return;e.preventDefault();const k=b.dataset.fx68;if(k==='ok')apply(cur);else step(cur,k==='+'?1:-1)});
+  window.addEventListener('wheel',e=>{if(cur&&e.target===cur&&document.activeElement===cur){e.preventDefault();step(cur,e.deltaY<0?1:-1)}},{capture:true,passive:false});
+  addEventListener('scroll',()=>{if(cur)place()},true);addEventListener('resize',()=>{if(cur)place()});setInterval(()=>{if(cur)place()},400)})();
+// (V6.8-9) 아래 상태 줄: 모드 · 고른 수 · 용량 · 규칙 확인 · 불러오는 중 · 저장 시각 · [?] 조작 안내 · [⚠ 오류 보고]
+MV.pend68=0;window.fetch=(f=>function(){MV.pend68++;const p=f.apply(this,arguments);Promise.resolve(p).then(()=>{MV.pend68--},()=>{MV.pend68--});return p})(window.fetch);
+stile9=(f=>function(){MV.pend68++;const p=f.apply(this,arguments);Promise.resolve(p).then(()=>{MV.pend68--},()=>{MV.pend68--});return p})(stile9);
+(function(){const o=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(this===localStorage)MV.sv68=Date.now();return o.call(this,k,v)}})();
+function mode68(){const vis=id=>{const x=$(id);return x&&!x.hidden&&x.getClientRects().length>0};if(vis('dwaR'))return{k:'b',t:DWA.rt==='3d'?'건물 · 3D 검토':DWA.rt==='dwg'?'건물 · 도면':'건물 · 결과'};if(vis('v3d'))return{k:'l',t:'토지 · 3D 검토'};if(vis('dwa'))return{k:'b',t:'건물 · 2D 검토'};if(MV.le9)return{k:'l',t:'토지 · 2D 검토'};return null}
+function sb68(){let b=$('sb68');const M=mode68();if(!M){if(b)b.hidden=true;return}if(!b){b=document.createElement('div');b.id='sb68';document.body.appendChild(b)}b.hidden=false;let n=0,kw=0,bad=0;
+  try{if(M.k==='l'){n=MV.sl9?MV.sl9.size:0;const L=layOf();kw=L?L.kw:0}else{n=DWA.sl9?DWA.sl9.size:0;kw=DWA.res?DWA.res.kw:0;bad=DWA.bad68?DWA.bad68.size:0}}catch(e){}
+  const t=MV.sv68?new Date(MV.sv68):null,ts=t?`${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}`:'-';
+  const h=`<b>${M.t}</b><span>고른 ${n}</span><span>${kw?kwmw8(kw):'-'}</span>${bad?`<button data-sb68="bad" class="w68" title="눌러서 해당 테이블·모듈 고르기">⚠ 규칙 확인 ${bad}</button>`:''}${MV.pend68>0?`<span class="ld68">불러오는 중 ${MV.pend68}건</span>`:''}<span title="이 브라우저에 자동 저장">저장 ${ts}</span><button data-sb68="help" title="조작 안내 (?)">?</button><button data-sb68="bug" title="화면·동작 기록을 파일로 저장">⚠ 오류 보고</button>`;if(b.__h!==h){b.innerHTML=h;b.__h=h}}
+setInterval(sb68,500);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-sb68]');if(!b)return;e.stopPropagation();const k=b.dataset.sb68;if(k==='help')help68();else if(k==='bug')bug68();else if(k==='bad')badSel68()},true);
+// 「?」 조작 안내 한 장
+function help68(){let o=$('hp68');if(o){o.hidden=!o.hidden;return}o=document.createElement('div');o.id='hp68';const K=[['끌기','범위지정(사각형·자유선·꼭짓점) / 「이동」을 켜면 화면 이동'],['누르기','테이블·모듈 고르기 · Ctrl/Shift+누르기 = 더하기'],['두 번 누르기','모듈 빼기(건물)'],['오른쪽 클릭','편집 메뉴(지우기·복사·회전·속성·묶음…)'],['휠','확대·축소 · 숫자 칸에서는 1칸씩'],['Ctrl+Z / Ctrl+Y','되돌리기 / 다시'],['Del','고른 것 지우기'],['Ctrl+C · X · V','복사 · 잘라내기 · 붙여넣기'],['Ctrl+A','전체 선택'],['Ctrl+G / Ctrl+Shift+G','묶음 / 묶음 분리'],['Enter','입력한 값 적용'],['Esc','고르기 풀기 · 창 닫기'],['?','이 안내 열기/닫기']];
+  o.innerHTML=`<div class="hp68b"><div class="hh68"><b>조작 안내</b><button data-hp68="x">✕</button></div><table>${K.map(([a,b])=>`<tr><th>${a}</th><td>${b}</td></tr>`).join('')}</table><p class="hn68">값을 바꾸면 [적용]이 강조됩니다 — 누르거나 Enter로 적용. 3D에서도 같은 조작(오른쪽 끌기 = 회전).</p></div>`;document.body.appendChild(o);o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-hp68]'))o.hidden=true})}
+document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='?'&&!(t&&t.closest&&t.closest('input,textarea,select,[contenteditable]'))&&mode68()){e.preventDefault();help68()}else if(e.key==='Escape'&&$('hp68')&&!$('hp68').hidden)$('hp68').hidden=true});
+// (V6.8-10) 건물 규칙 확인: 고친 테이블(직접 만든 모듈)이 다른 모듈과 겹치거나 지붕 밖·이격 안쪽·용마루 띠에 걸리면 빨간 테두리 + 상태 줄 「⚠ 규칙 확인 n」
+function ovl68(a,b){const P=[a,b];for(const Q of P)for(let i=0;i<Q.length;i++){const p=Q[i],q=Q[(i+1)%Q.length],nx=q[1]-p[1],ny=p[0]-q[0];let a0=Infinity,a1=-Infinity,b0=Infinity,b1=-Infinity;a.forEach(v=>{const d=v[0]*nx+v[1]*ny;a0=Math.min(a0,d);a1=Math.max(a1,d)});b.forEach(v=>{const d=v[0]*nx+v[1]*ny;b0=Math.min(b0,d);b1=Math.max(b1,d)});const l=Math.hypot(nx,ny)||1;if(a1<=b0+0.02*l||b1<=a0+0.02*l)return false}return true}
+function chk68(Q){const bad=new Set();try{(Q.R||[]).forEach(r=>{const P=r.panels.filter(p=>!p.ex&&p.plan&&p.plan.length>=4);const A=P.filter(p=>String(p.id).startsWith('c9_'));if(!A.length)return;const bb=p=>{const xs=p.plan.map(q=>q[0]),ys=p.plan.map(q=>q[1]);return[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)]};
+    const G=new Map(),cs=3,key=(i,j)=>i+','+j;P.forEach(p=>{const b=p._bb68=bb(p);for(let i=Math.floor(b[0]/cs);i<=Math.floor(b[2]/cs);i++)for(let j=Math.floor(b[1]/cs);j<=Math.floor(b[3]/cs);j++){const k=key(i,j);if(!G.has(k))G.set(k,[]);G.get(k).push(p)}});
+    A.forEach(p=>{try{if(!okRoof67(r,p)){bad.add(p.id);return}}catch(e){}const b=p._bb68,seen=new Set();for(let i=Math.floor(b[0]/cs);i<=Math.floor(b[2]/cs);i++)for(let j=Math.floor(b[1]/cs);j<=Math.floor(b[3]/cs);j++)(G.get(key(i,j))||[]).forEach(q=>{if(q===p||seen.has(q.id))return;seen.add(q.id);const c=q._bb68;if(c[2]<b[0]||c[0]>b[2]||c[3]<b[1]||c[1]>b[3])return;if(ovl68(p.plan.slice(0,4),q.plan.slice(0,4))){bad.add(p.id);bad.add(q.id)}})})})}catch(e){console.warn('chk68',e)}return bad}
+dwaCalc=(f=>function(){const Q=f.apply(this,arguments);try{DWA.bad68=chk68(Q)}catch(e){}return Q})(dwaCalc);
+dwaDraw=(f=>function(){const r=f.apply(this,arguments);try{const c=$('dwaC'),V=DWA.vw;if(!c||!V||!DWA.bad68||!DWA.bad68.size||DWA.view!=='lay')return r;const g=c.getContext('2d'),dp=c.width/(c.clientWidth||1),W=c.clientWidth,H=c.clientHeight;g.save();g.setTransform(dp,0,0,dp,0,0);g.strokeStyle='#dc2626';g.lineWidth=2;g.setLineDash([]);
+  dpan9().forEach(p=>{if(!DWA.bad68.has(p.id)||p.ex)return;g.beginPath();p.plan.slice(0,4).forEach((q,i)=>{const x=W/2+(q[0]-V.cx)*V.s,y=H/2-(q[1]-V.cy)*V.s;i?g.lineTo(x,y):g.moveTo(x,y)});g.closePath();g.stroke()});g.restore()}catch(e){}return r})(dwaDraw);
+dwa3d=(f=>function(){const r=f.apply(this,arguments);try{const c=$('d3c');if(!c||!DWA.p3||!DWA.bad68||!DWA.bad68.size)return r;const g=c.getContext('2d');g.save();g.lineWidth=2;g.strokeStyle='#dc2626';DWA.p3.forEach(o=>{if(!DWA.bad68.has(o.pid))return;g.beginPath();o.q.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.stroke()});g.restore()}catch(e){}return r})(dwa3d);
+function badSel68(){const M=mode68();if(M&&M.k==='b'&&DWA.bad68&&DWA.bad68.size){DWA.sl9=new Set(DWA.bad68);try{dwaPanel();dwaDraw();if(DWA.rt==='3d'&&$('dwaR')&&!$('dwaR').hidden)dwa3d()}catch(e){}toast(`규칙 확인 대상 모듈 ${DWA.bad68.size}장을 골랐습니다 — 겹침·지붕 밖·이격 안쪽·용마루 띠`,2200)}}
+// (V6.8-11) 연 발전량: 위치 일사량(NASA POWER → 없으면 국내 평균)으로 계산해 3D 설계 개요·도면·건물 결과에 표시
+function genW68(){try{const s=site();if(!s)return Promise.resolve(null);const c=cen(s.rings[0]),k=c[1].toFixed(2)+','+c[0].toFixed(2);if(MV.gen&&MV.gen[k])return Promise.resolve(MV.gen[k]);return Promise.race([genOf(s),new Promise(r=>setTimeout(()=>r(null),1200))])}catch(e){return Promise.resolve(null)}}
+// 배치 화면을 열면 일사량을 미리 받아 둠(도면·3D에서 기다리지 않게)
+mapDraw=(f=>function(){const r=f.apply(this,arguments);try{if(MV.le9&&!mapDraw.g68){const s=site();if(s){const k=s.pnu;if(mapDraw.k68!==k){mapDraw.k68=k;genOf(s).catch(()=>{})}}}}catch(e){}return r})(mapDraw);
+open3d=(f=>async function(){const r=await f.apply(this,arguments);try{const s=site();if(s)genOf(s).then(g=>{if(g&&MV.v3draw&&$('v3d')&&!$('v3d').hidden)try{MV.v3draw()}catch(e){}})}catch(e){}return r})(open3d);
+dwgSetMake=(f=>async function(){try{await genW68()}catch(e){}return f.apply(this,arguments)})(dwgSetMake);
+function bGen68(){try{const k=DWA.selP&&[...DWA.selP][0],q=k&&MV.par.get(k);if(!q)return null;const c=cen(q.rings[0]),key=c[1].toFixed(2)+','+c[0].toFixed(2);if(MV.gen&&MV.gen[key])return MV.gen[key];if(!bGen68.b){bGen68.b=1;genOf(q).then(()=>{bGen68.b=0;try{if($('dwaR')&&!$('dwaR').hidden){const L=DWA.sheets;if(L){const i=L.findIndex(x=>x.no==='R-00A');if(i>=0)L[i]=bsatSheet67()||L[i]}dwaResDraw()}}catch(e){}})}return null}catch(e){return null}}
+function bMWh68(){const g=bGen68(),h=genH(g);return h&&DWA.res?DWA.res.kw*h*365/1000:0}
+dwaResDraw=(f=>function(){const r=f.apply(this,arguments);try{const s=document.querySelector('#dwaR .rsum'),m=bMWh68();if(s&&m&&!s.querySelector('.gn68'))s.insertAdjacentHTML('beforeend',` · <span class="gn68">연 약 ${fk(Math.round(m))} MWh</span>`)}catch(e){}return r})(dwaResDraw);
+bsatSheet67=(f=>function(){const d=f.apply(this,arguments);try{if(d){const m=bMWh68(),Q=DWA.res,n=Q?Q.R.filter(r=>r.B&&r.B.on&&r.n).slice(0,10).length:0;d.T(266,57+n*5+3,`연 발전량 : ${m?'약 '+fk(Math.round(m))+' MWh (위치 일사량 기준 개략)':'계산 중'}`,{h:2.1,bold:1})}}catch(e){}return d})(bsatSheet67);
+// (V6.8-12) 작업 파일 저장·불러오기 — 현재 사업 하나(필지 번호·위치·토지 배치·건물 배치·사업명·설정), 키·비밀번호·조회한 토지 정보는 넣지 않음
+function wf68btn(mn){if(mn.querySelector('[data-wf68]'))return[];const a=document.createElement('button');a.dataset.wf68='save';a.textContent='💾 저장';a.title='지금 사업을 파일로 저장(다른 PC·휴대폰에서 이어서)';const b=document.createElement('button');b.dataset.wf68='load';b.textContent='📂 열기';b.title='저장한 작업 파일 열기';return[a,b]}
+function wfData68(){const s=site(),c=s?siteCfg():null,dw=JSON.parse(JSON.stringify(st.dwa||{}));const E={app:'현장검토앱',kind:'작업 파일',ver:APPV,date:(d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`)(new Date()),sel:MV.sel.slice(),last:MV.last,view:{lat:MV.lat,lon:MV.lon,z:MV.z},site:s?{pnu:s.pnu,cfg:JSON.parse(JSON.stringify(c||{}))}:null,tg:(()=>{try{return tg8()}catch(e){return''}})(),dwa:dw,
+    bld:DWA&&DWA.blds&&DWA.blds.length?{selP:[...(DWA.selP||[])],ex:[...(DWA.ex||[])],add9:JSON.parse(JSON.stringify(DWA.add9||[])),blds:DWA.blds.map(b=>({id:b.id,on:!!b.on,cfg:JSON.parse(JSON.stringify(b.cfg||{})),zones:b.zones||[],fx68:b.fx68||0}))}:null,lay:JSON.parse(JSON.stringify((()=>{try{return layDef()}catch(e){return{}}})()))};return E}
+function wfSave68(){try{const E=wfData68(),prj=(E.site&&E.site.cfg&&E.site.cfg.prj9)||E.dwa.prj||'태양광_사업',d=new Date(),ds=`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;const u=URL.createObjectURL(new Blob([JSON.stringify(E)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=`${String(prj).replace(/[\\/:*?"<>|\s]+/g,'_')}_작업_${ds}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);toast('작업 파일을 저장했습니다 — 다른 기기에서 📂 불러오기',2000)}catch(e){toast('작업 파일을 저장하지 못했습니다');console.warn(e)}}
+function wfLoad68(){const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=()=>{const f=i.files&&i.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const E=JSON.parse(rd.result);if(!E||E.kind!=='작업 파일'||!Array.isArray(E.sel))throw new Error('형식');wfApply68(E)}catch(e){toast('작업 파일이 아니거나 손상되었습니다',2200)}};rd.readAsText(f)};i.click()}
+function wfApply68(E){try{if(E.site&&E.site.pnu){st.siteCfg=st.siteCfg||{};st.siteCfg[E.site.pnu]=Object.assign({},E.site.cfg||{},{t:Date.now()})}if(E.dwa)st.dwa=E.dwa;try{save()}catch(e){}
+    try{home8()}catch(e){}MV.sel=E.sel.slice();MV.last=E.last||E.sel[0];if(E.view){MV.lat=E.view.lat;MV.lon=E.view.lon;MV.z=E.view.z}MV.auto=false;MV.lay={};MV.wf68=E.bld||null;try{if(E.tg)tg8&&tgSet8(E.tg)}catch(e){}
+    try{mapDraw();mapLoad();mapSum()}catch(e){}toast(`작업 파일을 열었습니다(${E.ver||''} · ${String(E.date||'').slice(0,16)}) — 필지를 다시 불러오면 배치가 그대로 이어집니다${E.bld?' · 건물 배치는 건물 수정 화면을 열 때 이어짐':''}`,3200)}catch(e){toast('작업 파일을 적용하지 못했습니다');console.warn(e)}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-wf68]');if(!b)return;e.stopPropagation();e.preventDefault();if(b.dataset.wf68==='save')wfSave68();else wfLoad68()},true);
+// 건물 화면을 열 때 작업 파일의 건물 배치 이어 붙이기(같은 건물 번호끼리)
+dwaPanel=(f=>function(){const W=MV.wf68;if(W&&DWA.blds&&DWA.blds.length){MV.wf68=null;try{const byId=new Map(W.blds.map(b=>[b.id,b]));let hit=0;DWA.blds.forEach(b=>{const o=byId.get(b.id);if(o){hit++;b.on=o.on;b.cfg=Object.assign(b.cfg||{},o.cfg);b.zones=o.zones||[];b.fx68=o.fx68||0}});if(hit){DWA.ex=new Set(W.ex||[]);DWA.add9=W.add9||[];dwaCalc();toast(`작업 파일의 건물 배치를 이어 붙였습니다(${hit}동)`,1800)}else toast('작업 파일의 건물과 지금 건물 자료가 달라 건물 배치는 자동 배치로 시작합니다',2600)}catch(e){console.warn('wf68',e)}}
+  const r=f.apply(this,arguments);return r})(dwaPanel);
+settings=(f=>function(){const r=f.apply(this,arguments);try{const p=document.querySelector('.pf10');if(p&&!document.querySelector('.wf68s'))p.insertAdjacentHTML('afterend','<div class="wf68s"><b>작업 파일</b> <button data-wf68="save">💾 작업 저장</button> <button data-wf68="load">📂 불러오기</button> <button data-sb68="bug">⚠ 오류 보고 저장</button><p class="src">작업 파일 = 지금 사업(필지·배치·사업명·설정) · 키와 조회한 토지 정보는 넣지 않습니다</p></div>')}catch(e){}return r})(settings);
+// (V6.8-13) 예전 「배치 구간」 → 테이블로 자동 변환(지금 놓인 모듈을 그대로 고정 테이블로) · 자동 배치로 되돌리기·설정 변경 때는 다시 자동 배치
+dwaRoof=(f=>function(B){const r=f.apply(this,arguments);if(B&&B.fx68){r.panels=[];r.n=0}return r})(dwaRoof);
+function zConv68(){try{const Q=DWA.res;if(!Q||!DWA.blds)return;const Z=DWA.blds.filter(b=>b.on&&b.zones&&b.zones.length&&!b.fx68);if(!Z.length)return;let n=0;
+    Z.forEach(B=>{const r=Q.R.find(x=>x.B===B);if(!r)return;const P=r.panels.filter(p=>!p.ex&&!String(p.id).startsWith('c9_')),done=new Set();P.forEach(p=>{if(done.has(p.id))return;const ids=grpIds9(p),g='gz68_'+B.id+'_'+(n++);ids.forEach(id=>{if(done.has(id))return;done.add(id);const q=P.find(x=>x.id===id);if(!q)return;const o=JSON.parse(JSON.stringify(q));delete o._b;o.id='c9_z68'+(++cid67)+'_'+(Date.now()%100000);o.ex=false;DWA.add9.push({bid:B.id,g,p:o})})});B.zones=[];B.fx68=1});
+    DWA.sl9&&DWA.sl9.clear();dwaCalc();toast(`예전 「배치 구간」을 테이블로 바꿨습니다(${Z.length}동) — 배치는 그대로, 이제 테이블 단위로 고칩니다`,2600)}catch(e){console.warn('zConv68',e)}}
+dwaPanel=(f=>function(){zConv68();return f.apply(this,arguments)})(dwaPanel);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-b3a=auto]');if(!b)return;setTimeout(()=>{if((DWA.blds||[]).some(x=>x.fx68)){DWA.blds.forEach(x=>{x.fx68=0});DWA.add9=[];dwaRe()}},0)},true);
+document.addEventListener('change',e=>{if(!e.target.closest||!e.target.closest('#dwaP')||e.target.closest('[data-le8k],.pr67'))return;if((DWA.blds||[]).some(x=>x.fx68))DWA.blds.forEach(x=>{x.fx68=0})},true);
+// (V6.8-13) 회전한 테이블의 속성을 바꿔도 방향 유지: 테이블 방향을 되돌려 계산한 뒤 다시 같은 각도로 돌려 놓음
+prop67=function(n,c,t,b){const TT=tabs67();if(!TT.length){toast('고른 모듈이 없습니다');return}try{dsnap9()}catch(e){}const g0='g67_'+Date.now(),sel=[];let cut=0,N=0;
+  TT.forEach(({r,T},i)=>{const P0=T[0].plan,e0=[P0[1][0]-P0[0][0],P0[1][1]-P0[0][1]],ax=r.glob(1,0);let th=(Math.atan2(e0[1],e0[0])-Math.atan2(ax[1],ax[0]))*180/Math.PI;th=((th+540)%360)-180;if(Math.abs(th)<0.5||Math.abs(Math.abs(th)-180)<0.5)th=0;
+    const C=T.map(cen9).reduce((a,q)=>[a[0]+q[0]/T.length,a[1]+q[1]/T.length],[0,0]),U=th?T.map(p=>tr9(p,0,0,-th,C)):T,sp=spec67(r,U);if(n>0)sp.stack=Math.min(20,n);if(c>0)sp.cols=Math.min(300,c);if(t!=null&&t>=0)sp.tilt=Math.min(60,t);if(b)sp.base=b;rm67(T);let NP=tbl67(r,sp);if(th)NP=NP.map(p=>Object.assign(tr9(p,0,0,th,C),{id:''}));const o=put67(r,NP,g0+'_'+i);sel.push(...o.ids);cut+=o.cut;N+=o.ids.length});
+  DWA.sl9=new Set(sel);dwaRe();try{dcm9Close()}catch(e){}toast(`고른 테이블 ${TT.length}개를 바꿨습니다 — 모듈 ${fk(N)}장${cut?` · 지붕 밖·이격 안쪽 ${cut}장은 놓지 않음`:''}(↶ 가능)`,2400)};
+// (V6.8-14) 오류 보고: 화면·동작 기록을 파일 하나로(키·주소·토지 조회 결과 제외)
+MV.er68=[];addEventListener('error',e=>{MV.er68.push({t:Date.now(),m:String(e.message||e.error||'').slice(0,300),s:String(e.filename||'').split('/').pop()+':'+(e.lineno||'')});if(MV.er68.length>50)MV.er68.shift()});addEventListener('unhandledrejection',e=>{MV.er68.push({t:Date.now(),m:'(약속 실패) '+String(e.reason&&e.reason.message||e.reason||'').slice(0,300)});if(MV.er68.length>50)MV.er68.shift()});
+console.error=(f=>function(){try{MV.er68.push({t:Date.now(),m:[...arguments].map(x=>String(x&&x.message||x)).join(' ').slice(0,300)});if(MV.er68.length>50)MV.er68.shift()}catch(e){}return f.apply(this,arguments)})(console.error);
+function bug68(){try{const M=mode68(),cv=[...document.querySelectorAll('canvas')].filter(c=>c.offsetParent&&c.width>200).sort((a,b)=>b.width*b.height-a.width*a.height)[0];let img='';try{if(cv){const o=document.createElement('canvas'),k=Math.min(1,1200/cv.width);o.width=cv.width*k;o.height=cv.height*k;o.getContext('2d').drawImage(cv,0,0,o.width,o.height);img=o.toDataURL('image/jpeg',0.7)}}catch(e){img='(그림 보안 제한으로 빠짐)'}
+  let L=null;try{L=layOf()}catch(e){}const R={app:'현장검토앱',kind:'오류 보고',ver:APPV,date:new Date().toISOString(),ua:navigator.userAgent,screen:[innerWidth,innerHeight,devicePixelRatio],mode:M&&M.t,sel:MV.sel.length,land:L?{tables:L.tables.length,kw:+L.kw.toFixed(2)}:null,bld:DWA&&DWA.res?{N:DWA.res.N,kw:+DWA.res.kw.toFixed(2),add9:(DWA.add9||[]).length,ex:(DWA.ex||new Set()).size,bad:DWA.bad68?DWA.bad68.size:0}:null,errors:MV.er68.slice(-50),net:arr68(MV.net10).slice(-40).map(x=>Object.assign({},x,{u:String(x.u||'').replace(/[?&](key|apiKey|serviceKey|authkey)=[^&]*/ig,'')})),slow:arr68(MV.lt10).slice(-30),img};
+  const s=JSON.stringify(R).replace(new RegExp(String(st.vwKey||'@@none@@').replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'g'),'(키)');const d=new Date(),u=URL.createObjectURL(new Blob([s],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=`오류보고_${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}_${String(d.getHours()).padStart(2,'0')}${String(d.getMinutes()).padStart(2,'0')}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);toast('오류 보고 파일을 저장했습니다 — 이 파일을 보내 주세요(키·토지 조회 결과는 빠짐)',2600)}catch(e){toast('오류 보고를 만들지 못했습니다');console.warn(e)}}
+// (V6.8-14) 새 판 알림: 올린 앱의 판 번호를 가끔 확인해 다르면 「새 판 — 새로고침」
+(function(){const chk=async()=>{try{if(location.protocol==='file:')return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text(),m=t.match(/const APPV='(V[\d.]+)'/);if(m&&m[1]!==APPV&&!$('up68')){const b=document.createElement('div');b.id='up68';b.innerHTML=`새 판(${m[1]})이 나왔습니다 — 지금 판 ${APPV} <button data-up68="r">새로고침</button><button data-up68="x">닫기</button>`;document.body.appendChild(b)}}catch(e){}};
+  setTimeout(chk,20000);setInterval(chk,10*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});
+  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-up68]');if(!b)return;if(b.dataset.up68==='r')location.reload();else $('up68').remove()},true)})();
+function arr68(x){try{if(!x)return[];if(Array.isArray(x))return x;if(x instanceof Map)return[...x.entries()].map(([k,v])=>Object.assign({k},typeof v==='object'?v:{v}));return Object.entries(x).map(([k,v])=>Object.assign({k},typeof v==='object'&&v?v:{v}))}catch(e){return[]}}
+
 // ---------- V2.6 전력 시설(오픈스트리트맵, 참고용) ----------
 const OVP=window.__OVP||'https://overpass-api.de/api/interpreter';
 async function ovp(q){const r=await fetch(OVP,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q)});if(!r.ok)throw new Error('오픈스트리트맵 응답 오류 '+r.status);return r.json()}
@@ -7578,7 +7746,7 @@ function showHelp(){openSet('h')}
 const ICO={map:'<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>',cam:'<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
   search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/>',loc:'<circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',layer:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',photo:'<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/>'};
 const ico=(k,sz=20)=>`<svg class="ic" width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]}</svg>`;
-$('gMap').innerHTML=ico('map',22)+'지도';$('gShade').innerHTML=ico('cam',22)+'음영 분석';$('gSet').innerHTML=ico('gear',22)+'설정·도움말<small class="gver">V6.7</small>';$('bCam').innerHTML=ico('photo',18);
+$('gMap').innerHTML=ico('map',22)+'지도';$('gShade').innerHTML=ico('cam',22)+'음영 분석';$('gSet').innerHTML=ico('gear',22)+'설정·도움말<small class="gver">V6.8</small>';$('bCam').innerHTML=ico('photo',18);
 // D12 홈 화면 앱 설치
 let instP=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instP=e});
 function installHtml(){return isApp?'<p class="src">홈 화면 앱으로 실행 중입니다(전체 화면).</p>':`<p>${instP?'<button id="bInst" style="min-height:40px;font-weight:700">⬇ 홈 화면에 앱 설치 (전체 화면으로 사용)</button>':'크롬 오른쪽 위 <b>⋮ → 홈 화면에 추가</b>(또는 앱 설치)를 누르면 주소창 없이 전체 화면으로 쓸 수 있습니다.'}</p>`}
