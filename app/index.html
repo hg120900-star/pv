@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>태양광 현장 검토 V7.0</title>
+<title>태양광 현장 검토 V7.1</title>
 <style>
 :root{--hi:#ffe600;--sun:#ffd400;--win:#ff9f43;--sum:#6fd0ff;--obs:#ff5252}
 *{box-sizing:border-box}
@@ -1449,6 +1449,21 @@ body:has(#sb68:not([hidden])) #toast{bottom:52px!important}
 .at70{display:inline-block;padding:0 5px;border-radius:6px;background:#e2e8f0;color:#475569;font-size:10px;font-weight:700;vertical-align:1px}
 .pl70{margin:4px 0 8px;font-size:12px;color:#334155;line-height:1.5}
 
+
+/* ===== V7.1 ===== */
+#b3L71{position:absolute;left:10px;top:58px;display:flex;flex-direction:column;gap:8px;max-width:290px;z-index:2;pointer-events:none}
+#b3L71>*{pointer-events:auto}
+#dwaR #b3cp71{position:static!important;inset:auto!important;width:64px!important;height:64px!important;filter:drop-shadow(0 4px 10px rgba(15,23,42,.2))}
+#b3inf71{background:#fff;border-radius:12px;box-shadow:0 8px 24px rgba(15,23,42,.2);padding:8px 10px;font-size:12px;min-width:240px;color:#0f172a}
+#b3inf71 .v3t{display:block;color:#fff;background:#16324F;margin:-8px -10px 6px;padding:6px 10px;border-radius:12px 12px 0 0;font-weight:800}
+#b3inf71 table{border-collapse:collapse;width:100%}#b3inf71 th{text-align:left;color:#64748b;font-weight:700;padding:3px 8px 3px 0;white-space:nowrap}#b3inf71 td{padding:3px 0;border-bottom:1px solid #f1f5f9}
+#b3f71{background:rgba(255,255,255,.92);border-radius:8px;padding:4px 10px;font-size:12px;color:#334155;align-self:flex-start}
+#b3lg71{padding:8px 10px;background:#fff;border:1px solid #cbd5e1;border-radius:10px;font-size:12px;color:#0f172a;line-height:1.6}#b3lg71 b{display:block}#b3lg71 small{color:#64748b}
+.c7.s71{background:#fff;border:2px solid #22d3ee}.c7.g71{background:#cbd5e1}.c7.o71{background:#fff;border:2px solid #f97316}
+#dwaR #b3sv71{position:absolute!important;inset:auto auto 30px 10px!important;width:360px!important;height:170px!important;background:#fff;border-radius:12px;box-shadow:0 8px 24px rgba(15,23,42,.22);z-index:2}
+body.pvB3 #b3L71,body.pvB3 #b3sv71{display:none!important}
+@media (max-height:760px){#b3lg71{display:none}}
+
 </style>
 </head>
 <body>
@@ -1479,7 +1494,7 @@ body:has(#sb68:not([hidden])) #toast{bottom:52px!important}
 
 <button id="barTog" hidden>메뉴 접기 ▼</button>
 <div id="panel" class="glass"></div>
-<nav id="gbar"><button data-g="map" id="gMap"><b>🗺</b>지도</button><button data-g="shade" id="gShade"><b>📷</b>음영 분석</button><button id="gSet"><b>⚙</b>설정·도움말<small class="gver">V7.0</small></button></nav>
+<nav id="gbar"><button data-g="map" id="gMap"><b>🗺</b>지도</button><button data-g="shade" id="gShade"><b>📷</b>음영 분석</button><button id="gSet"><b>⚙</b>설정·도움말<small class="gver">V7.1</small></button></nav>
 <div id="toast" class="glass"></div>
 
 <div id="start"><div class="in" id="help"></div></div>
@@ -2317,7 +2332,7 @@ function estHtml(x){const y=st.mapLy||{};let h=`<details open><summary>추정 �
   h+=`<table class="ft wr"><tr><th>구분</th><th>필지에서</th><th>이름</th><th>신뢰도</th></tr>${row('main','간선도로 (추정 간선)','낮음')}${row('sub','이면도로 (추정 분기)','낮음')}${row('osm','등록된 전력선(오픈스트리트맵)','중간')}${row('pole','등록된 전주(오픈스트리트맵)','중간')}</table>
   <p class="src">거리는 지금 지도 화면 주변에 불러온 자료 기준 필지 경계에서의 최단 직선거리입니다. 도로에 배전선이 없거나, 도로가 아닌 곳으로 선이 지나는 경우가 많아 <b>실제와 다를 수 있습니다</b>. 실제 접속 선로·거리는 현장 전주 확인(전주 번호표)과 한전 사업소 상담으로 확인하세요.</p></details>`;
   return h}
-const APPV='V7.0';
+const APPV='V7.1';
 // ================= V3.0~V3.1 PC 전용: 밝은 디자인 · 필지 목록 · 체크리스트 · 설치 가능 면적 · 검토 보고서 =================
 const isPC=()=>document.body.classList.contains('pc');
 const EDGE=()=>+st.edge>=0&&st.edge!==''&&st.edge!=null?+st.edge:3, ANNEX=()=>+st.annex>=0&&st.annex!=null?+st.annex:20;
@@ -7166,7 +7181,7 @@ mapDraw=(f=>function(){const r=f.apply(this,arguments);try{if(!kwBox10.t)kwBox10
 railBuild=(f=>function(){const r=f.apply(this,arguments);try{const R=$('lpRail'),g=R&&R.querySelector('.rgrp');if(!g||g.dataset.r10)return r;g.dataset.r10=1;const q=k=>g.querySelector(`[data-rl="${k}"]`),ly=q('ly'),ms=q('ms'),v3=q('v3');
     const mk=(k,t,svg)=>{const b=document.createElement('button');b.dataset.rl=k;b.innerHTML=`${svg}<span>${t}</span><b class="rbn"></b>`;return b};
     const sS='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M3 20L21 6"/><path d="M15 20a9 9 0 0 0-2-5"/></svg>',s2='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>';
-    const sl=mk('sl10','부지 경사도',sS),d2=mk('d210','2D배치',s2);if(v3){const sp=v3.querySelector('span');if(sp)sp.textContent='3D배치'}
+    const sl=mk('sl10','부지 경사',sS),d2=mk('d210','2D배치',s2);if(v3){const sp=v3.querySelector('span');if(sp)sp.textContent='3D배치'}
     [ly,ms,sl,d2,v3].forEach(b=>{if(b)g.appendChild(b)})}catch(e){console.warn('rail10',e)}return r})(railBuild);
 railGo=(f=>function(k){if(k==='sl10'){slope10();return}if(k==='d210'){if(!MV.sel.length){toast('필지를 먼저 고르세요',1500);return}const b=document.querySelector('[data-bb8=ed]');if(b)b.click();else toast('배치 수정은 필지 검토 화면에서 엽니다',1500);return}return f.apply(this,arguments)})(railGo);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#lpRail [data-rl=sl10],#lpRail [data-rl=d210]');if(!b)return;e.stopPropagation();e.preventDefault();railGo(b.dataset.rl)},true);
@@ -7760,6 +7775,53 @@ let hv70=null;
 document.addEventListener('pointerdown',e=>{try{if(!e.target.closest||!e.target.closest('#mvW'))return;const x=hit70(e);if(x)pre70(x)}catch(er){}},true);
 document.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||e.buttons)return;if(!e.target.closest||!e.target.closest('#mvW'))return;clearTimeout(hv70);const ev={clientX:e.clientX,clientY:e.clientY};hv70=setTimeout(()=>{try{const x=hit70(ev);if(x)pre70(x)}catch(er){}},300)},true);
 
+// ===== V7.1
+// (V7.1-3) 3D(토지·건물)에서 오른쪽 클릭: 브라우저 메뉴 막기 — 윈도에서는 마우스를 뗀 뒤 메뉴 이벤트가 오므로 앱 메뉴(#cm9)·머리줄 위에서도 막고, 앱 메뉴를 연 직후 0.8초 안의 이벤트도 막음
+cm9Open=(f=>function(){MV.cm71=Date.now();return f.apply(this,arguments)})(cm9Open);
+dcm9Open=(f=>function(){MV.cm71=Date.now();return f.apply(this,arguments)})(dcm9Open);
+function vis71(el){try{return !!el&&el.getClientRects().length>0&&getComputedStyle(el).visibility!=='hidden'}catch(e){return false}}
+window.addEventListener('contextmenu',e=>{try{const t=e.target;if(!t||!t.closest)return;if(t.closest('input,textarea,[contenteditable]'))return;
+  const in3=(vis71($('v3d'))&&t.closest('#v3d'))||(vis71(document.querySelector('#dwaR .r3'))&&t.closest('#dwaR'));
+  if(in3||t.closest('#cm9')||Date.now()-(MV.cm71||0)<800)e.preventDefault()}catch(er){}},true);
+// (V7.1-5) 건물 3D: 토지 3D처럼 왼쪽에 방위 · 설계 개요 · 건물 요약 · 배치 색 · 측면도(지붕·가대 단면)
+function b3ov71(){try{const R0=$('dwaR'),c3=R0&&R0.querySelector('.r3c');if(!c3||R0.hidden||DWA.rt!=='3d'||!DWA.res)return;const Q=DWA.res,E=Q.E,on=Q.R.filter(r=>r.n);
+  let col=$('b3L71');if(!col||col.parentNode!==c3){if(col)col.remove();col=document.createElement('div');col.id='b3L71';col.innerHTML='<canvas id="b3cp71" width="64" height="64" title="방위(빨간 화살표 = 남)"></canvas><div id="b3inf71"></div><div class="v3f" id="b3f71"></div><div id="b3lg71"></div>';c3.appendChild(col)}
+  let sv=$('b3sv71');if(!sv||sv.parentNode!==c3){if(sv)sv.remove();sv=document.createElement('canvas');sv.id='b3sv71';sv.width=360;sv.height=170;c3.appendChild(sv)}
+  const S=dwaSt(),r=on.slice().sort((a,b)=>b.n-a.n)[0],pk=DWA.selP&&[...DWA.selP][0],q=pk&&MV.par.get(pk);
+  let mwh='-';try{const G=bGen68();const gh=G&&genH(G);if(gh)mwh=`약 ${fk(gh*365*Q.kw/1000)} MWh`;else if(G===null)mwh='계산 중…'}catch(e){}
+  const mt={rack:'경사 가대',flush:'지붕 밀착',plate:'원판 일체형'}[r&&r.mount]||'경사 가대';
+  const ang=r?(r.mount==='flush'?`지붕면 ${f1(r.rtilt||0)}°`:`가대 ${f1(r.tilt||0)}°`):'-';
+  $('b3inf71').innerHTML=`<div class="v3t">설계 개요 · 건물</div><table><tr><th>지번</th><td>${q?esc(q.no):'-'}${DWA.selP&&DWA.selP.size>1?` 외 ${DWA.selP.size-1}필지`:''}</td></tr><tr><th>건물</th><td>${on.length}동${(nm=>nm.length?` · ${esc(nm.slice(0,3).join(', '))}${nm.length>3?' 외':''}`:'')(on.map(x=>x.name).filter(n=>n&&!/^\d+동$/.test(n)))}</td></tr><tr><th>설치용량</th><td><b>${Q.kw.toFixed(2)} kW</b></td></tr><tr><th>설치 방식</th><td>${mt} · ${ang}</td></tr><tr><th>모듈</th><td>${S.W} W × ${fk(Q.N)}장</td></tr><tr><th>인버터</th><td>${E&&E.inv?`${E.inv.kw} kW × ${E.inv.n}대 (DC/AC ${(+E.inv.r).toFixed(2)})`:'-'}</td></tr><tr><th>연 발전량</th><td>${mwh}</td></tr></table>`;
+  const ty={gable:'A형(박공)',flat:'평지붕',shed:'외쪽(편경사)',hip:'모임지붕'}[r&&r.type]||(r&&r.type)||'-',ctx=(DWA.blds||[]).filter(b=>!b.on).length;
+  $('b3f71').textContent=r?`지붕 ${ty} ${f1(r.rtilt||0)}° · 처마 ${f1(r.eave||0)} m · 용마루 ${f1(r.h1||r.eave||0)} m · 주변 건물 ${ctx}동`:'지붕 배치 건물 없음';
+  const bad=DWA.bad68?DWA.bad68.size:0;
+  $('b3lg71').innerHTML=`<b>배치 색</b><div><i class="c7 b"></i>파랑 = 모듈</div><div><i class="c7 s71"></i>하늘색 테두리 = 고른 모듈</div><div><i class="c7 r"></i>빨강 테두리 = 규칙 확인(겹침·지붕 밖·이격) ${bad}장</div><div><i class="c7 g71"></i>회색 = 주변 건물 · 어두운 면 = 그림자</div><div><i class="c7 o71"></i>주황 선 = 필지 경계</div><small>모듈을 누르면 고르기 · 오른쪽 클릭 = 편집 메뉴</small>`;
+  cp71();side71()}catch(e){console.warn('b3ov71',e)}}
+// 방위: 지금 보는 방향 기준으로 남쪽을 가리킴(건물 3D 화면 회전과 함께)
+function cp71(){const c=$('b3cp71');if(!c||!DWA.c3)return;const g=c.getContext('2d'),W=c.width,ox=W/2,oy=W/2,C=DWA.c3,se=Math.sin(C.el);let ux=Math.sin(C.yaw),uy=Math.cos(C.yaw)*se;const l=Math.hypot(ux,uy)||1;ux/=l;uy/=l;
+  g.clearRect(0,0,W,W);g.fillStyle='#fff';g.beginPath();g.arc(ox,oy,W/2-2,0,7);g.fill();g.strokeStyle='#cbd5e1';g.lineWidth=1;g.stroke();
+  const hx=ox+ux*20,hy=oy+uy*20;g.strokeStyle='#dc2626';g.lineWidth=3;g.lineCap='round';g.beginPath();g.moveTo(ox-ux*16,oy-uy*16);g.lineTo(hx,hy);g.stroke();g.fillStyle='#dc2626';g.beginPath();g.moveTo(hx+ux*7,hy+uy*7);g.lineTo(hx-uy*7,hy+ux*7);g.lineTo(hx+uy*7,hy-ux*7);g.closePath();g.fill();
+  g.font='800 13px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#b91c1c';g.fillText('남',Math.max(8,Math.min(W-8,ox+ux*27)),Math.max(8,Math.min(W-8,oy+uy*27)));g.textBaseline='alphabetic'}
+// 측면도: 가장 많이 놓인 건물의 지붕 단면 + 가대 두 줄 + 그 달·시각 해 고도에서 앞줄 그림자
+function side71(){const sv=$('b3sv71');if(!sv||!DWA.res)return;const g=sv.getContext('2d'),W=sv.width,H=sv.height;g.fillStyle='#fff';g.fillRect(0,0,W,H);const r=DWA.res.R.filter(x=>x.n).sort((a,b)=>b.n-a.n)[0];g.fillStyle='#0f172a';g.font='700 11px sans-serif';g.textAlign='left';
+  if(!r){g.fillText('지붕 배치 건물 없음',10,20);return}
+  const S=dwaSt(),mo=DWA.d3m||12,hr=DWA.d3h||12,lat=DWA.c0?DWA.c0[1]:36.5,SN=sunAt(lat,Math.round((mo-1)*30.4+15),hr);
+  const rt=(r.rtilt||0)*R,flush=r.mount==='flush',kt=flush?0:(r.tilt||0)*R,dp=(S.ori==='L'?S.B:S.L)/1000*(+S.stack||1),rh=+S.rackH||0.3;
+  // 줄 간격: 지붕 경사 방향(v)으로 모듈 중심을 모아 줄 사이 거리
+  let pitch=null;try{const vs=(r.panels||[]).map(p=>{const P=p.plan||p.P||p.q;if(!P||!r.loc)return null;const c=P.slice(0,4).reduce((a,b)=>[a[0]+b[0]/4,a[1]+b[1]/4],[0,0]);return r.loc(c[0],c[1])[1]}).filter(v=>v!=null).sort((a,b)=>a-b);const rows=[];vs.forEach(v=>{if(!rows.length||v-rows[rows.length-1]>0.3)rows.push(v)});if(rows.length>1){const d=rows.slice(1).map((v,i)=>v-rows[i]).sort((a,b)=>a-b);pitch=d[Math.floor(d.length/2)]}}catch(e){}
+  const run=Math.max((r.wid||10)/2,(pitch||dp*1.6)*2.2),span=run/Math.cos(rt),eave=r.eave||3,top=eave+Math.tan(rt)*run+rh+dp*Math.sin(kt)+0.5;
+  const sc=Math.min((W-60)/run,(H-46)/top),ox=36,gy=H-24,X=u=>ox+u*sc,Y=z=>gy-z*sc,rz=u=>eave+Math.tan(rt)*u;
+  g.strokeStyle='#0f172a';g.lineWidth=1;g.beginPath();g.moveTo(8,gy);g.lineTo(W-8,gy);g.stroke();
+  g.fillStyle='#e2e8f0';g.strokeStyle='#64748b';g.beginPath();g.moveTo(X(0),gy);g.lineTo(X(0),Y(eave));g.lineTo(X(run),Y(rz(run)));g.lineTo(X(run),gy);g.closePath();g.fill();g.stroke();
+  const p0=Math.min(0.8,run*0.1),pp=pitch||Math.max(dp*Math.cos(kt-rt)+0.6,dp*1.4),rowAt=u0=>{const b=[u0,rz(u0)+(flush?0.05:rh)],t=[u0+dp*Math.cos(kt),b[1]+dp*Math.sin(kt)];g.strokeStyle='#1d4ed8';g.lineWidth=5;g.beginPath();g.moveTo(X(b[0]),Y(b[1]));g.lineTo(X(t[0]),Y(t[1]));g.stroke();if(!flush){g.strokeStyle='#334155';g.lineWidth=2;g.beginPath();g.moveTo(X(b[0])+2,Y(rz(b[0])));g.lineTo(X(b[0])+2,Y(b[1]));g.moveTo(X(t[0])-2,Y(rz(t[0])));g.lineTo(X(t[0])-2,Y(t[1]));g.stroke()}return t};
+  const t1=rowAt(p0);rowAt(p0+pp);
+  if(SN.alt>0.5&&!flush){const L=(t1[1]-rz(t1[0]))/Math.tan(SN.alt*R),u2=t1[0]+L,hit=u2>p0+pp;g.strokeStyle='#f59e0b';g.setLineDash([4,3]);g.beginPath();g.moveTo(X(t1[0]),Y(t1[1]));g.lineTo(X(Math.min(u2,run)),Y(rz(Math.min(u2,run))));g.stroke();g.setLineDash([]);g.fillStyle=hit?'#dc2626':'#15803d';g.textAlign='right';g.fillText(hit?'뒷줄에 그림자 닿음':'그림자 안 닿음',W-8,14);g.textAlign='left'}
+  g.fillStyle='#0f172a';g.fillText(`해 고도 ${f1(SN.alt)}° (${mo}월 ${Math.floor(hr)}:${hr%1?'30':'00'})`,8,14);
+  g.fillText(`측면도 · 지붕 ${f1(r.rtilt||0)}° · ${flush?'밀착':'가대 '+f1(r.tilt||0)+'°'} · 처마 ${f1(eave)} m${pitch?` · 줄 간격 ${f2(pitch)} m`:''}`,8,H-6);
+  g.fillStyle='#64748b';g.font='10px sans-serif';g.fillText(r.name||'',X(0)+4,Y(eave)+14)}
+dwa3d=(f=>function(){const v=f.apply(this,arguments);try{if(DWA.rt==='3d'){if($('b3L71'))cp71();if(!b3ov71.t)b3ov71.t=setTimeout(()=>{b3ov71.t=0;b3ov71()},120)}}catch(e){}return v})(dwa3d);
+document.addEventListener('input',e=>{if(e.target&&(e.target.id==='d3m'||e.target.id==='d3h'))setTimeout(side71,30)},true);
+
 // ---------- V2.6 전력 시설(오픈스트리트맵, 참고용) ----------
 const OVP=window.__OVP||'https://overpass-api.de/api/interpreter';
 async function ovp(q){const r=await fetch(OVP,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q)});if(!r.ok)throw new Error('오픈스트리트맵 응답 오류 '+r.status);return r.json()}
@@ -7898,7 +7960,7 @@ function showHelp(){openSet('h')}
 const ICO={map:'<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>',cam:'<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
   search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/>',loc:'<circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',layer:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',photo:'<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/>'};
 const ico=(k,sz=20)=>`<svg class="ic" width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]}</svg>`;
-$('gMap').innerHTML=ico('map',22)+'지도';$('gShade').innerHTML=ico('cam',22)+'음영 분석';$('gSet').innerHTML=ico('gear',22)+'설정·도움말<small class="gver">V7.0</small>';$('bCam').innerHTML=ico('photo',18);
+$('gMap').innerHTML=ico('map',22)+'지도';$('gShade').innerHTML=ico('cam',22)+'음영 분석';$('gSet').innerHTML=ico('gear',22)+'설정·도움말<small class="gver">V7.1</small>';$('bCam').innerHTML=ico('photo',18);
 // D12 홈 화면 앱 설치
 let instP=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instP=e});
 function installHtml(){return isApp?'<p class="src">홈 화면 앱으로 실행 중입니다(전체 화면).</p>':`<p>${instP?'<button id="bInst" style="min-height:40px;font-weight:700">⬇ 홈 화면에 앱 설치 (전체 화면으로 사용)</button>':'크롬 오른쪽 위 <b>⋮ → 홈 화면에 추가</b>(또는 앱 설치)를 누르면 주소창 없이 전체 화면으로 쓸 수 있습니다.'}</p>`}
