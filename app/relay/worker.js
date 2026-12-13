@@ -1,4 +1,5 @@
-// 앱뷰어 토지정보 중계 서버 (Cloudflare Workers) — V4.1 / 2026-12-11
+// 앱뷰어 토지정보 중계 서버 (Cloudflare Workers) — V4.2 / 2026-12-13
+// V4.2: 건축물대장 표제부에 기타용도(etc)·허가일(pms)·착공일(stc)·세대(hh)·가구(fm)·호수(ho) 추가 — 앱 V7.2 「건물 정보」 목록에 표시(같은 응답, 요청 늘지 않음)
 // V4.1: 건축물대장 표제부에 대지면적(plat)·건폐율(bc)·용적률(vl)·주/부속 구분(atch) 추가 — 앱 V7.0이 건물 정보에 표시
 // V4.0: /ovp — 오픈스트리트맵(Overpass) 대리 조회: 서버 3곳을 차례로 시도(각 25초), 오류 화면(XML·HTML)은 한 줄 이유로, 같은 질의는 Cloudflare 캐시에 하루 저장
 // V3.9: /trade 달별 결과를 Cloudflare 캐시에 저장(지난 달 30일·이번 달 1일) → 공공데이터포털 호출 한도 절약, 한도 초과(LIMITED_NUMBER)면 즉시 멈추고 429로 안내 / /ping에 ecvamDomain 표시 / /ecvam: 국토환경성 오픈API는 브라우저 스크립트 방식이라 서버 대리 조회 불가 — 앱(V4.8)이 직접 조회
@@ -55,8 +56,8 @@ export default {
       if (path.endsWith('/eco')) return out(await eco(u, env));
       if (path.endsWith('/ecvam')) return out(await ecvam(u, env));
       if (path.endsWith('/ovp')) return out(await ovpRelay(req, u));
-      if (path.endsWith('/ping')) return out({ ok: true, ver: '4.1', vworld: !!env.VWORLD_KEY, data: !!env.DATA_GO_KR_KEY, kepco: !!env.KEPCO_KEY, law: !!env.LAW_OC, ecvam: !!env.ECVAM_KEY, ecvamDomain: env.ECVAM_DOMAIN || '', origin: env.ALLOWED_ORIGIN || '(제한 없음)' });
-      if (path === '/') return out({ ok: true, ver: '4.1', msg: '중계 서버가 동작 중입니다. 점검은 주소 끝에 /ping 을 붙여 여세요.' });
+      if (path.endsWith('/ping')) return out({ ok: true, ver: '4.2', vworld: !!env.VWORLD_KEY, data: !!env.DATA_GO_KR_KEY, kepco: !!env.KEPCO_KEY, law: !!env.LAW_OC, ecvam: !!env.ECVAM_KEY, ecvamDomain: env.ECVAM_DOMAIN || '', origin: env.ALLOWED_ORIGIN || '(제한 없음)' });
+      if (path === '/') return out({ ok: true, ver: '4.2', msg: '중계 서버가 동작 중입니다. 점검은 주소 끝에 /ping 을 붙여 여세요.' });
       return out({ error: '경로 없음: /parcels, /detail, /kepco, /ordin, /act, /bldMany, /trade, /eco, /ecvam, /ovp, /ping' }, 404);
     } catch (e) {
       return out({ error: String(e.message || e) }, e.status || 502);
@@ -133,7 +134,7 @@ async function detail(u, env) {
     prices, uses,
     bld: items.map(b => ({ name: b.bldNm || '', dong: b.dongNm || '', purpose: b.mainPurpsCdNm || '', struct: b.strctCdNm || '',
       roof: b.roofCdNm || '', arch: num(b.archArea), tot: num(b.totArea), floors: num(b.grndFlrCnt), ugrnd: num(b.ugrndFlrCnt), heit: num(b.heit), apr: b.useAprDay || '',
-      kind: b.regstrKindCdNm || '', plat: num(b.platArea), bc: num(b.bcRat), vl: num(b.vlRat), atch: b.mainAtchGbCdNm || '' })),
+      kind: b.regstrKindCdNm || '', plat: num(b.platArea), bc: num(b.bcRat), vl: num(b.vlRat), atch: b.mainAtchGbCdNm || '', etc: b.etcPurps || '', pms: b.pmsDay || '', stc: b.stcnsDay || '', hh: num(b.hhldCnt), fm: num(b.fmlyCnt), ho: num(b.hoCnt) })),
     err,
   };
 }
