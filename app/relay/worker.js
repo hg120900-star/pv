@@ -6,6 +6,7 @@
 // V3.7: 건축물대장 「자료 없음」을 실패가 아닌 0동으로 처리·실패 사유 전달·1회 재시도 / /eco(국립생태원 생태자연도 WFS, DATA_GO_KR_KEY 공용) / /ecvam(국토환경성평가지도 WMS 등급 조회, ECVAM_KEY)
 // V3.3: 행위제한 「검색결과 없음」이면 토지이음에 등록된 「발전」 관련 행위 이름(예: 발전시설, 발전소로 사용되는 건축물)으로 다시 조회
 // V3.1: /trade 추가(국토교통부 토지 매매 실거래가, DATA_GO_KR_KEY 공용 — 공공데이터포털 「국토교통부_토지 매매 실거래가 자료」 활용신청 필요), 행위제한 「검색결과 없음」 진단(다른 행위 이름 후보)
+// V4.3: /atch 추가(건축물대장 부속지번 — 대장 건물이 없는 필지가 다른 선택 필지 대장에 부속 지번으로 들어 있는지 확인)
 // V2.9.1: 행위제한은 「토지이용행위 조회(DTsearchLunCd)」로 공식 행위 이름을 먼저 찾아 조회, 응답 항목(UNAME·UCODE_REF_LAW_NM·NODE_DESC) 반영 / /bldMany 추가(여러 필지 건축물대장 주용도 일괄)
 // V2.9: 행위제한 요청을 동시에 보내지 않고 차례로(간격 0.35초), 초당 제한 오류 시 1초 뒤 1회 재시도, 「태양광」으로 못 찾을 때만 「발전시설」
 // V2.8.3: 행위제한 필수 변수 landUseNm(행위 이름: 태양광·발전시설) 추가, ERROR_CODE 응답을 오류로 처리
@@ -25,6 +26,7 @@
 // 소유자 등 개인정보는 요청하지 않으며, 응답은 저장하지 않음(Cache-Control: no-store).
 const VW = 'https://api.vworld.kr';
 const BLD = 'https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo';
+const BLD_ATCH = 'https://apis.data.go.kr/1613000/BldRgstHubService/getBrAtchJibunInfo';
 
 export default {
   async fetch(req, env) {
@@ -52,13 +54,14 @@ export default {
       if (path.endsWith('/ordin')) return out(await ordin(u, env));
       if (path.endsWith('/act')) return out(await act(u, env));
       if (path.endsWith('/bldMany')) return out(await bldMany(u, env));
+      if (path.endsWith('/atch')) return out(await atch(u, env));
       if (path.endsWith('/trade')) return out(await trade(u, env));
       if (path.endsWith('/eco')) return out(await eco(u, env));
       if (path.endsWith('/ecvam')) return out(await ecvam(u, env));
       if (path.endsWith('/ovp')) return out(await ovpRelay(req, u));
-      if (path.endsWith('/ping')) return out({ ok: true, ver: '4.2', vworld: !!env.VWORLD_KEY, data: !!env.DATA_GO_KR_KEY, kepco: !!env.KEPCO_KEY, law: !!env.LAW_OC, ecvam: !!env.ECVAM_KEY, ecvamDomain: env.ECVAM_DOMAIN || '', origin: env.ALLOWED_ORIGIN || '(제한 없음)' });
-      if (path === '/') return out({ ok: true, ver: '4.2', msg: '중계 서버가 동작 중입니다. 점검은 주소 끝에 /ping 을 붙여 여세요.' });
-      return out({ error: '경로 없음: /parcels, /detail, /kepco, /ordin, /act, /bldMany, /trade, /eco, /ecvam, /ovp, /ping' }, 404);
+      if (path.endsWith('/ping')) return out({ ok: true, ver: '4.3', vworld: !!env.VWORLD_KEY, data: !!env.DATA_GO_KR_KEY, kepco: !!env.KEPCO_KEY, law: !!env.LAW_OC, ecvam: !!env.ECVAM_KEY, ecvamDomain: env.ECVAM_DOMAIN || '', origin: env.ALLOWED_ORIGIN || '(제한 없음)' });
+      if (path === '/') return out({ ok: true, ver: '4.3', msg: '중계 서버가 동작 중입니다. 점검은 주소 끝에 /ping 을 붙여 여세요.' });
+      return out({ error: '경로 없음: /parcels, /detail, /kepco, /ordin, /act, /bldMany, /atch, /trade, /eco, /ecvam, /ovp, /ping' }, 404);
     } catch (e) {
       return out({ error: String(e.message || e) }, e.status || 502);
     }
@@ -323,6 +326,30 @@ async function trade(u, env) {
   if (quota && !items.length) throw bad('실거래 조회 한도 초과(공공데이터포털 하루 호출 한도) — 오늘은 더 조회되지 않습니다. 자정 이후 다시 하세요. 이미 받은 달은 중계 서버에 저장되어 다음부터 한도를 덜 씁니다.', 429);
   if (!items.length && errs.length >= yms.length) throw bad('토지 매매 실거래가 오류 — ' + errs.slice(0, 3).join(' / ') + ' (공공데이터포털 「국토교통부_토지 매매 실거래가 자료」 활용신청 확인)', 502);
   return { lawd, months, quota, cached, n: items.length, items: items.slice(0, 3000), keys: [...keys].slice(0, 30), errs: errs.slice(0, 5), raw: items.length ? undefined : raw };
+}
+
+// V4.3 건축물대장 부속지번: 이 지번 대장의 「부속 지번」 목록 — 대장 건물이 없는 필지가 다른 지번 대장에 함께 등록됐는지 확인
+async function atch(u, env) {
+  const pnu = (u.searchParams.get('pnu') || '').trim();
+  if (!/^\d{19}$/.test(pnu)) throw bad('PNU는 19자리 숫자입니다.');
+  if (!env.DATA_GO_KR_KEY) throw bad('DATA_GO_KR_KEY 미설정', 500);
+  const q = new URLSearchParams({ serviceKey: env.DATA_GO_KR_KEY, sigunguCd: pnu.slice(0, 5), bjdongCd: pnu.slice(5, 10), platGbCd: pnu[10] === '2' ? '1' : '0',
+    bun: pnu.slice(11, 15), ji: pnu.slice(15, 19), _type: 'json', numOfRows: '200', pageNo: '1' });
+  const r = await fetch(`${BLD_ATCH}?${q}`, { headers: { Accept: 'application/json' } }); const t = await decodeKr(r);
+  let it = [], j = null; try { j = JSON.parse(t); } catch (e) {}
+  if (j) {
+    const h = (j.response && j.response.header) || {}, code = String(h.resultCode || '00');
+    if (!(code === '03' || /NODATA/i.test(h.resultMsg || ''))) {
+      if (code !== '00' && code !== '0') throw bad('부속지번: ' + (h.resultMsg || code), 502);
+      const x = j.response && j.response.body && j.response.body.items; it = x && x.item ? (Array.isArray(x.item) ? x.item : [x.item]) : [];
+    }
+  } else if (/<item>/.test(t)) it = xmlItems(t);
+  else if (/SERVICE_KEY_IS_NOT_REGISTERED|SERVICE_ACCESS_DENIED|NOT_REGISTERED|ACCESS_DENIED/i.test(t)) throw bad('부속지번: 건축물대장정보 서비스 활용신청·승인 확인 필요', 502);
+  const p4 = v => String(v == null ? '' : v).replace(/\D/g, '').padStart(4, '0').slice(-4);
+  const list = it.map(b => ({
+    pnu: String(b.atchSigunguCd || '') + String(b.atchBjdongCd || '') + (String(b.atchPlatGbCd) === '1' ? '2' : '1') + p4(b.atchBun) + p4(b.atchJi),
+    bldNm: b.bldNm || '', kind: b.atchRegstrGbCdNm || b.regstrKindCdNm || '' })).filter(x => /^\d{19}$/.test(x.pnu));
+  return { pnu, n: list.length, list };
 }
 
 // V3.7 건축물대장 표제부: JSON·XML 어느 쪽 응답이든 해석, 「자료 없음(NODATA·03)」은 0동, 인증·승인 오류는 사유를 그대로 전달, 일시 오류는 1회 재시도
