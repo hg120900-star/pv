@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>태양광 현장 검토 V7.9</title>
+<title>태양광 현장 검토 V8.0</title>
 <style>
 :root{--hi:#ffe600;--sun:#ffd400;--win:#ff9f43;--sum:#6fd0ff;--obs:#ff5252}
 *{box-sizing:border-box}
@@ -1630,6 +1630,12 @@ table.t79{width:100%;table-layout:fixed;border-collapse:collapse;font-size:12.5p
 table.t79 td small{color:#9ca3af}table.t79 select{font-size:12px;max-width:100%}
 #set79 table.t79 th,#set79 table.t79 td,#apR79 table.t79 th,#apR79 table.t79 td{text-align:left!important}#set79 table.t79 td:nth-child(2){text-align:center!important}#set79 table.t79 select{width:100%;padding:3px 4px}
 
+
+/* ===== V8.0 ===== */
+/* (V8.0) 새 버전 안내 */
+#upd80{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:200;display:flex;align-items:center;gap:8px;background:#0f172a;color:#fff;border-radius:12px;padding:8px 10px 8px 14px;box-shadow:0 6px 24px rgba(0,0,0,.35);font-size:14px;white-space:nowrap}
+#upd80 button{border:0;border-radius:8px;padding:6px 10px;font-size:13px;cursor:pointer}#upd80Go{background:#2563eb;color:#fff;font-weight:700}#upd80X{background:transparent;color:#cbd5e1}
+
 </style>
 </head>
 <body>
@@ -1660,7 +1666,7 @@ table.t79 td small{color:#9ca3af}table.t79 select{font-size:12px;max-width:100%}
 
 <button id="barTog" hidden>메뉴 접기 ▼</button>
 <div id="panel" class="glass"></div>
-<nav id="gbar"><button data-g="map" id="gMap"><b>🗺</b>지도</button><button data-g="shade" id="gShade"><b>📷</b>음영 분석</button><button id="gSet"><b>⚙</b>설정·도움말<small class="gver">V7.9</small></button></nav>
+<nav id="gbar"><button data-g="map" id="gMap"><b>🗺</b>지도</button><button data-g="shade" id="gShade"><b>📷</b>음영 분석</button><button id="gSet"><b>⚙</b>설정·도움말<small class="gver">V8.0</small></button></nav>
 <div id="toast" class="glass"></div>
 
 <div id="start"><div class="in" id="help"></div></div>
@@ -2006,7 +2012,7 @@ async function exportImg(){const A=analysis(),W=1080,P=20,cv2=document.createEle
   try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'태양광 음영·발전량 분석'});return}}catch(e){if(e.name==='AbortError')return}
   const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();
   openP('bRes','결과 이미지',`<p>이미지를 저장했습니다(다운로드 폴더). 저장이 안 되면 아래 그림을 길게 눌러 저장하세요.</p><img src="${u}" style="width:100%;border-radius:8px">`,null,true);window.__lastImg={w:cv2.width,h:cv2.height}}
-const f1=x=>x.toFixed(1),f2=x=>x.toFixed(2),fk=x=>Math.round(x).toLocaleString();
+const f1=x=>x.toFixed(1),f2=x=>x.toFixed(2),fk=(()=>{const N=new Intl.NumberFormat();return x=>N.format(Math.round(x))})();
 function spotTable(){if(st.spots.length<2)return'';const S=analysisAll(),av=S.reduce((s,x)=>s+x.A.lossP,0)/S.length,mx=S.reduce((m,x)=>x.A.lossP>m.A.lossP?x:m,S[0]);
   return `<h3>측정 지점 비교</h3><table class="ft"><tr><th>지점</th><th>측정<br>높이 m</th><th>장애물</th><th>하늘<br>가림 %</th><th>손실 %</th><th>연간 kWh</th></tr>${S.map((x,i)=>`<tr style="${i===st.spot?'font-weight:700':''}"><td>${x.name}${i===st.spot?' ◀':''}</td><td>${x.h0}</td><td>${x.n}</td><td>${f1(x.A.fsv*100)}</td><td class="${x.A.lossP>=0.5?'x':''}">${f1(x.A.lossP)}</td><td>${fk(x.A.ES)}</td></tr>`).join('')}
    <tr style="font-weight:700"><td>평균</td><td></td><td></td><td></td><td>${f1(av)}</td><td>${fk(S.reduce((s,x)=>s+x.A.ES,0)/S.length)}</td></tr></table>
@@ -2498,7 +2504,7 @@ function estHtml(x){const y=st.mapLy||{};let h=`<details open><summary>추정 �
   h+=`<table class="ft wr"><tr><th>구분</th><th>필지에서</th><th>이름</th><th>신뢰도</th></tr>${row('main','간선도로 (추정 간선)','낮음')}${row('sub','이면도로 (추정 분기)','낮음')}${row('osm','등록된 전력선(오픈스트리트맵)','중간')}${row('pole','등록된 전주(오픈스트리트맵)','중간')}</table>
   <p class="src">거리는 지금 지도 화면 주변에 불러온 자료 기준 필지 경계에서의 최단 직선거리입니다. 도로에 배전선이 없거나, 도로가 아닌 곳으로 선이 지나는 경우가 많아 <b>실제와 다를 수 있습니다</b>. 실제 접속 선로·거리는 현장 전주 확인(전주 번호표)과 한전 사업소 상담으로 확인하세요.</p></details>`;
   return h}
-const APPV='V7.9';
+const APPV='V8.0';
 // ================= V3.0~V3.1 PC 전용: 밝은 디자인 · 필지 목록 · 체크리스트 · 설치 가능 면적 · 검토 보고서 =================
 const isPC=()=>document.body.classList.contains('pc');
 const EDGE=()=>+st.edge>=0&&st.edge!==''&&st.edge!=null?+st.edge:3, ANNEX=()=>+st.annex>=0&&st.annex!=null?+st.annex:20;
@@ -3571,7 +3577,7 @@ function rptExtra(){const d=MV.rptWin&&!MV.rptWin.closed?MV.rptWin.document:docu
 rptOpen=(f=>async function(){const r=await f.apply(this,arguments);let n=0;const t=setInterval(()=>{n++;let ok=false;try{ok=rptExtra()}catch(e){ok=true}if(ok||n>40)clearInterval(t)},250);return r})(rptOpen);
 
 // ===== V4.2 =====
-const fkw=x=>Number(x||0).toLocaleString('ko-KR',{minimumFractionDigits:1,maximumFractionDigits:1});
+const fkw=(()=>{const N=new Intl.NumberFormat('ko-KR',{minimumFractionDigits:1,maximumFractionDigits:1});return x=>N.format(Number(x||0))})();
 // (34·31) 2단계 검토: 선택 단계는 기본 정보만, 「검토 시작」 때 오래 걸리는 조회를 한꺼번에
 function selKey(){return MV.sel.slice().sort().join(',')}
 function rvOk(){return !!(LAND.demo||(MV.rvKey&&MV.rvKey===selKey()))}
@@ -8487,7 +8493,7 @@ CO=(f=>function(){const o=f.apply(this,arguments);try{if(S79.mkt.on&&S79.mktAuto
 // ---- ⚙ 설정 › 토지: 추가 공공데이터 API 표
 function set79Html(){const P=MV.ping79,m=MV.mkt79;
   return`<div id="set79"><h3 style="margin-top:14px">🔌 추가 공공데이터 API <small style="color:#9ca3af">(V7.9 · 중계 서버 V4.4)</small></h3>
-  <p class="src" style="color:#ccc">중계 서버 ${P?(P.ver?`V${esc(P.ver)}${P.apis79?'':' — <b class="r79">V4.4로 바꿔야 아래 API가 동작</b>'} · 공공데이터 키 ${P.data?'<span class="g79">등록됨</span>':'<span class="r79">없음</span>'}`:'<span class="r79">'+esc(P.err||'응답 없음')+'</span>'):'확인 중…'}. 키는 중계 서버 Secret(DATA_GO_KR_KEY)에만 있습니다.</p>
+  <p class="src" style="color:#ccc">중계 서버 ${P?(P.ver?`V${esc(P.ver)}${P.apis79?'':' — <b class="r79">V4.4로 바꿔야 아래 API가 동작</b>'} · 공공데이터 키 ${P.data?'<span class="g79">등록됨</span>':'<span class="r79">없음</span>'}${P.ver&&P.ver>='4.5'?` · 저장소(KV) ${P.kv?'<span class="g79">연결됨</span>':'<span class="o79">없음 — 연결하면 재검토가 빨라짐</span>'}`:''}`:'<span class="r79">'+esc(P.err||'응답 없음')+'</span>'):'확인 중…'}. 키는 중계 서버 Secret(DATA_GO_KR_KEY)에만 있습니다.</p>
   <table class="t79"><colgroup><col><col style="width:48px"><col style="width:150px"><col style="width:32%"></colgroup><thead><tr><th>API</th><th>사용</th><th>받는 시점</th><th>최근 결과</th></tr></thead><tbody>${A79.map(([k,n,w])=>`<tr><td>${n}<br><small>${w}</small></td><td><input type="checkbox" data-a79="${k}"${S79[k].on?' checked':''}></td><td>${k==='bld2'||k==='elec'?`<select data-w79="${k}"><option value="1"${S79[k].auto?' selected':''}>필지 고르면 자동</option><option value="0"${S79[k].auto?'':' selected'}>누를 때만</option></select>`:k==='mkt'?'설정 열 때':'발전량 계산 때'}</td><td>${stat79(k)}</td></tr>`).join('')}</tbody></table>
   <p class="src" style="color:#ccc">일사량 순서: ① 에너지연 위치별 → ② 기상청 ASOS 가까운 관측소 → 기존(NASA 부지 위치 → 국내 16개 지점 평균). 첫 조회는 수 초 걸리고 이후 30일 동안 중계 서버에 저장된 값을 씁니다.</p>
   <h3 style="margin-top:10px">SMP·REC 시장가</h3>
@@ -8509,6 +8515,52 @@ function set79Re(){const R=$('set79');if(!R)return;const n=document.createElemen
 async function ping79(){if(!st.landApi||LAND.demo){MV.ping79={err:'중계 서버 주소 없음'};return}try{const j=await(await fetch(`${st.landApi}/ping`)).json();MV.ping79=j}catch(e){MV.ping79={err:'응답 없음'}}}
 openSet=(f=>function(){const r=f.apply(this,arguments);try{const v=$('sLand')||$('sVw');if(v&&!$('set79')){let a=v.closest('p');const nx=a.nextElementSibling;if(nx&&nx.tagName==='P'&&!nx.querySelector('input'))a=nx;const n=document.createElement('div');n.innerHTML=set79Html();a.after(n.firstElementChild);bind79();
     const p1=MV.ping79?Promise.resolve():ping79(),p2=S79.mkt.on&&!MV.mkt79?mkt79():Promise.resolve();Promise.all([p1,p2]).then(set79Re)}}catch(e){console.warn('set79',e)}return r})(openSet);
+
+// ===================== V8.0 속도 개선 (기능·표시 정보는 그대로) =====================
+// V8.0-1 앱 즉시 열기(서비스워커 저장본 먼저, 새 버전은 뒤에서 받아 안내) / V8.0-2 같은 조회 나눠 쓰기·브이월드 우회 기억
+// V8.0-5 화면 다시 그리기 묶기 / V8.0-6 받는 순서(무거운 조회는 기본 정보 뒤로) / V8.0-9 연결 미리 열기
+// 원칙: 토지 조회 결과는 앱이 켜져 있는 동안 메모리에만 둠(1분 재사용), 휴대폰 저장소에는 두지 않음
+MV.sp80={dedupe:0,reuse:0,skipCors:0,delayed:0,renders:0,merged:0};
+// ---- V8.0-9 연결 미리 열기: 브이월드·중계 서버와 미리 연결(주소 확인·암호화 연결을 앞당김)
+function pre80(){try{const add=(href,cors)=>{if(!href||document.querySelector(`link[rel=preconnect][href="${href}"]${cors?'[crossorigin]':':not([crossorigin])'}`))return;const l=document.createElement('link');l.rel='preconnect';l.href=href;if(cors)l.crossOrigin='anonymous';document.head.appendChild(l)};
+  const o=u=>{try{return new URL(u,location.href).origin}catch(e){return''}};const v=o(VWB),r=st.landApi&&!LAND.demo?o(st.landApi):'';
+  if(v){add(v,false);add(v,true)}if(r)add(r,true)}catch(e){}}
+pre80();
+// ---- V8.0-2 같은 주소 조회는 한 번만(진행 중이면 결과를 나눠 씀, 끝난 결과는 1분 동안 다시 씀 — 메모리만)
+const F80=new Map(),J80=new Map(),T80=60000,MAX80=400;
+const trim80=M=>{if(M.size>MAX80){const k=M.keys().next().value;M.delete(k)}};
+let ess80=0,noCors80=0;   // ess80 = 기본 정보(브이월드·건축물대장) 진행 중 개수, noCors80 = 브이월드 일반 조회가 막힌 시각
+const isEss80=u=>u.startsWith(VWB)||/\/detail\?/.test(u);
+const HEAVY80=/\/(trade|ghi|kepco|act|asos)\?/;
+const wait80=ms=>new Promise(res=>{const t0=Date.now();const ck=()=>{if(ess80<=0||Date.now()-t0>ms){res();return}setTimeout(ck,120)};ck()});
+const of80=window.fetch.bind(window);
+window.fetch=function(inp,opt){let u='';try{u=typeof inp==='string'?inp:(inp&&inp.url)||''}catch(e){}
+  const m=((opt&&opt.method)||(inp&&inp.method)||'GET').toUpperCase(),rl=!!(u&&st.landApi&&u.startsWith(st.landApi)),vw=!!(u&&u.startsWith(VWB))&&!rl;   // 중계 서버 주소가 우선
+  if(m!=='GET'||!(vw||rl)||(opt&&opt.signal)||/\/(ping|apitest)\b/.test(u))return of80(inp,opt);
+  if(vw&&noCors80&&Date.now()-noCors80<300000){MV.sp80.skipCors++;return Promise.reject(new TypeError('브이월드 일반 조회 생략(우회 방식 사용)'))}
+  const c=F80.get(u);if(c&&(c.run||Date.now()-c.t<T80)){c.run?MV.sp80.dedupe++:MV.sp80.reuse++;return c.p.then(r=>r.clone())}
+  const ess=isEss80(u),go=()=>{if(ess)ess80++;return of80(inp,opt).finally(()=>{if(ess)ess80--})};
+  // V8.0-6 검토 전(미리 받기)에는 실거래·일사량·한전·행위제한을 기본 정보가 끝난 뒤에(최대 2.5초 대기)
+  const lazy=rl&&HEAVY80.test(u)&&!MV.rvRun&&ess80>0;if(lazy)MV.sp80.delayed++;
+  const e={run:1,t:Date.now(),p:null};
+  e.p=(lazy?wait80(2500).then(go):go()).then(r=>{e.run=0;e.t=Date.now();if(!r.ok)F80.delete(u);return r},er=>{F80.delete(u);if(vw&&er&&er.name==='TypeError')noCors80=Date.now();throw er});
+  F80.set(u,e);trim80(F80);return e.p.then(r=>r.clone())};
+const cl80=d=>{try{return structuredClone(d)}catch(e){try{return JSON.parse(JSON.stringify(d))}catch(e2){return d}}};   // 받는 쪽이 고쳐 써도 서로 영향 없게 복사본
+jsonp=(f=>function(url,ms){const c=J80.get(url);if(c&&(c.run||Date.now()-c.t<T80)){c.run?MV.sp80.dedupe++:MV.sp80.reuse++;return c.p.then(cl80)}
+  const e={run:1,t:Date.now(),p:null};ess80++;
+  e.p=f.call(this,url,ms).then(d=>{e.run=0;e.t=Date.now();return d},er=>{J80.delete(url);throw er}).finally(()=>{ess80--});J80.set(url,e);trim80(J80);return e.p.then(cl80)})(jsonp);
+// ---- V8.0-5 화면 다시 그리기 묶기: 자료가 잇달아 도착하면 0.12초 안의 요청을 모아 한 번만 그림(누르기 등 사용자 동작은 바로 그림)
+function coal80(f,nm){let last=0,tm=null;const run=function(){last=performance.now();MV.sp80.renders++;return f.apply(this,arguments)};
+  return function(){if(window.event||!MV.on){if(tm){clearTimeout(tm);tm=null}return run.apply(this,arguments)}
+    const now=performance.now();if(!tm&&now-last>120)return run.apply(this,arguments);MV.sp80.merged++;if(!tm)tm=setTimeout(()=>{tm=null;try{run()}catch(e){console.warn(nm,e)}},Math.max(20,120-(now-last)))}}
+setTimeout(()=>{mapSum=coal80(mapSum,'mapSum');mapDraw=coal80(mapDraw,'mapDraw')},0);   // 지도 그림판·아래 칸 모두(인자 없이 부르는 함수만)
+// ---- V8.0-1 새 버전 안내(서비스워커가 뒤에서 받은 새 버전)
+function upd80(v){if($('upd80')||!v||v===APPV)return;const d=document.createElement('div');d.id='upd80';d.innerHTML=`<span>새 버전 <b>${esc(v)}</b> 준비됨</span><button id="upd80Go">지금 적용</button><button id="upd80X" aria-label="닫기">✕</button>`;document.body.appendChild(d);
+  $('upd80Go').onclick=()=>location.reload();$('upd80X').onclick=()=>d.remove()}
+if('serviceWorker' in navigator){try{navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.type==='pv-update')upd80(d.ver)})}catch(e){}}
+// 메시지를 놓친 경우 대비: 열고 6초·60초 뒤 저장본의 버전을 직접 확인
+function chk80(){try{if(!('caches' in window)||!navigator.serviceWorker||!navigator.serviceWorker.controller)return;caches.match('./index.html').then(r=>r&&r.text()).then(t=>{const v=(String(t||'').match(/const APPV='(V[\d.]+)'/)||[])[1];if(v&&v!==APPV)upd80(v)}).catch(()=>{})}catch(e){}}
+setTimeout(chk80,6000);setTimeout(chk80,60000);
 
 // ---------- V2.6 전력 시설(오픈스트리트맵, 참고용) ----------
 const OVP=window.__OVP||'https://overpass-api.de/api/interpreter';
@@ -8648,7 +8700,7 @@ function showHelp(){openSet('h')}
 const ICO={map:'<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>',cam:'<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
   search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/>',loc:'<circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',layer:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',photo:'<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/>'};
 const ico=(k,sz=20)=>`<svg class="ic" width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]}</svg>`;
-$('gMap').innerHTML=ico('map',22)+'지도';$('gShade').innerHTML=ico('cam',22)+'음영 분석';$('gSet').innerHTML=ico('gear',22)+'설정·도움말<small class="gver">V7.9</small>';$('bCam').innerHTML=ico('photo',18);
+$('gMap').innerHTML=ico('map',22)+'지도';$('gShade').innerHTML=ico('cam',22)+'음영 분석';$('gSet').innerHTML=ico('gear',22)+'설정·도움말<small class="gver">V8.0</small>';$('bCam').innerHTML=ico('photo',18);
 // D12 홈 화면 앱 설치
 let instP=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instP=e});
 function installHtml(){return isApp?'<p class="src">홈 화면 앱으로 실행 중입니다(전체 화면).</p>':`<p>${instP?'<button id="bInst" style="min-height:40px;font-weight:700">⬇ 홈 화면에 앱 설치 (전체 화면으로 사용)</button>':'크롬 오른쪽 위 <b>⋮ → 홈 화면에 추가</b>(또는 앱 설치)를 누르면 주소창 없이 전체 화면으로 쓸 수 있습니다.'}</p>`}

@@ -1,4 +1,7 @@
-// 앱뷰어 토지정보 중계 서버 (Cloudflare Workers) — V4.4 / 2026-12-14
+// 앱뷰어 토지정보 중계 서버 (Cloudflare Workers) — V4.5 / 2026-12-14
+// V4.5: 속도 개선 — ① 저장소(KV, 바인딩 이름 PVKV)가 연결돼 있으면 일사량·ASOS·시장가·전기사용량·실거래가·조례를 KV에 저장해 다시 씀
+//        (연결 안 돼 있으면 예전처럼 Cache API 시도 — workers.dev 주소에서는 동작하지 않을 수 있음)
+//       ② 조례: 목록 검색 2회를 동시에, 결과는 하루 저장
 // V4.4: 공공데이터포털 API 5종 추가(DATA_GO_KR_KEY 공용, 각 서비스 활용신청 필요)
 //   /bld2  건축HUB 총괄표제부(BldRgstHubService) + 건축인허가 기본개요(ArchPmsHubService)
 //   /elec  건축HUB 건물에너지정보 — 지번별 월 전기사용량(최근 12개월, 2개월 전까지)
@@ -73,8 +76,8 @@ export default {
       if (path.endsWith('/asos')) return out(await asos(u, env));
       if (path.endsWith('/mkt')) return out(await mkt(u, env));
       if (path.endsWith('/apitest')) return out(await apitest(u, env));
-      if (path.endsWith('/ping')) return out({ ok: true, ver: '4.4', apis79: ['bld2', 'elec', 'ghi', 'asos', 'mkt', 'apitest'], vworld: !!env.VWORLD_KEY, data: !!env.DATA_GO_KR_KEY, kepco: !!env.KEPCO_KEY, law: !!env.LAW_OC, ecvam: !!env.ECVAM_KEY, ecvamDomain: env.ECVAM_DOMAIN || '', origin: env.ALLOWED_ORIGIN || '(제한 없음)' });
-      if (path === '/') return out({ ok: true, ver: '4.4', msg: '중계 서버가 동작 중입니다. 점검은 주소 끝에 /ping 을 붙여 여세요.' });
+      if (path.endsWith('/ping')) return out({ ok: true, ver: '4.5', kv: !!env.PVKV, apis79: ['bld2', 'elec', 'ghi', 'asos', 'mkt', 'apitest'], vworld: !!env.VWORLD_KEY, data: !!env.DATA_GO_KR_KEY, kepco: !!env.KEPCO_KEY, law: !!env.LAW_OC, ecvam: !!env.ECVAM_KEY, ecvamDomain: env.ECVAM_DOMAIN || '', origin: env.ALLOWED_ORIGIN || '(제한 없음)' });
+      if (path === '/') return out({ ok: true, ver: '4.5', msg: '중계 서버가 동작 중입니다. 점검은 주소 끝에 /ping 을 붙여 여세요.' });
       return out({ error: '경로 없음: /parcels, /detail, /kepco, /ordin, /act, /bldMany, /atch, /trade, /eco, /ecvam, /ovp, /bld2, /elec, /ghi, /asos, /mkt, /apitest, /ping' }, 404);
     } catch (e) {
       return out({ error: String(e.message || e) }, e.status || 502);
@@ -193,7 +196,9 @@ async function ordin(u, env) {
     let j; try { j = JSON.parse(t); } catch (e) { throw bad('법제처 API가 JSON이 아닌 응답을 보냈습니다(OC 미승인·해외 차단 가능): ' + t.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 120), 502); }
     return (firstArr(j) || []).map(o => ({ name: pick(o, /^자치법규명$/), seq: pick(o, /자치법규일련번호|^MST$/i), org: pick(o, /지자체기관명/), ef: pick(o, /시행일자/), link: pick(o, /상세링크/) }));
   };
-  const L = [...await find(sgg + ' 계획 조례'), ...await find(sgg + ' 태양')];
+  return cachedE(env, `ordin/${encodeURIComponent(sgg)}`, 86400, async () => {
+  const [L1, L2] = await Promise.all([find(sgg + ' 계획 조례'), find(sgg + ' 태양')]);   // V4.5: 두 검색을 동시에
+  const L = [...L1, ...L2];
   const mine = L.filter(o => o.name.replace(/\s/g, '').startsWith(sgg) || o.org.includes(sgg));
   const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10).replace(/-/g, '');
   const main = mine.filter(o => /(도시|군)계획\s*조례$/.test(o.name)).sort((a, b) => ((b.ef <= today) - (a.ef <= today)) || String(b.ef).localeCompare(String(a.ef)))[0] || null;
@@ -205,6 +210,7 @@ async function ordin(u, env) {
   const t = await r.text(); let j; try { j = JSON.parse(t); } catch (e) { throw bad('조례 본문을 읽지 못했습니다: ' + t.slice(0, 100), 502); }
   const A = arts(j), rawHit = (t.match(/태양/g) || []).length;
   return { sgg, name: main.name, ef: main.ef, seq: main.seq, rawHit, versions: mine.filter(o => o.name === main.name).map(o => o.ef), link: toLink(main), total: A.length, arts: A.filter(a => /태양/.test(a.text)).slice(0, 12), others, at: new Date().toISOString() };
+  });
 }
 
 // V2.8 지역·지구별 행위제한: 시군구(areaCd 5자리) × 지역지구코드(ucode, 예 UQA110) → 태양광·발전 관련 행위만 추림
@@ -322,12 +328,14 @@ async function trade(u, env) {
     const q = new URLSearchParams({ serviceKey: env.DATA_GO_KR_KEY, LAWD_CD: lawd, DEAL_YMD: ym, numOfRows: '1000', pageNo: '1' });
     const ck = new Request(`https://pv-cache.local/trade/${lawd}/${ym}`);
     try { let t = null, r = null;
-      if (cache) { const hit = await cache.match(ck); if (hit) { t = await hit.text(); cached++; } }
+      if (env.PVKV) { try { const h = await env.PVKV.get(`trade/${lawd}/${ym}`); if (h !== null) { t = h; cached++; } } catch (e) {} }
+      else if (cache) { const hit = await cache.match(ck); if (hit) { t = await hit.text(); cached++; } }
       if (t === null) { r = await fetch(`${RTMS}?${q}`); t = await decodeKr(r); }
       if (!raw) raw = t.slice(0, 400);
       if (/LIMITED_NUMBER|요청제한|EXCEEDS/.test(t)) { quota = true; errs.push(ym + ': 서비스 요청 제한 초과'); return; }
       if ((r && !r.ok) || /returnAuthMsg|SERVICE_KEY_IS_NOT_REGISTERED|SERVICE_ACCESS_DENIED/.test(t)) { errs.push(ym + ': ' + ((t.match(/<returnAuthMsg>([^<]*)/) || t.match(/<resultMsg>([^<]*)/) || [, r ? r.status : '?'])[1])); return; }
-      if (r && cache) { try { await cache.put(ck, new Response(t, { headers: { 'Content-Type': 'text/xml; charset=utf-8', 'Cache-Control': 'max-age=' + (ym === thisYm ? 86400 : 2592000) } })); } catch (e) {} }
+      if (r && env.PVKV) { try { await env.PVKV.put(`trade/${lawd}/${ym}`, t, { expirationTtl: ym === thisYm ? 86400 : 2592000 }); } catch (e) {} }
+      else if (r && cache) { try { await cache.put(ck, new Response(t, { headers: { 'Content-Type': 'text/xml; charset=utf-8', 'Cache-Control': 'max-age=' + (ym === thisYm ? 86400 : 2592000) } })); } catch (e) {} }
       for (const o of xmlItems(t)) { Object.keys(o).forEach(k => keys.add(k));
         const y = o.dealYear || o['년'] || '', m = o.dealMonth || o['월'] || '', d = o.dealDay || o['일'] || '';
         items.push({ ymd: y ? `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}` : '', umd: o.umdNm || o['법정동'] || '', jibun: o.jibun || o['지번'] || '', jimok: o.jimok || o['지목'] || '',
@@ -559,7 +567,15 @@ const pnuQ = pnu => ({ sigunguCd: pnu.slice(0, 5), bjdongCd: pnu.slice(5, 10), p
 const PNU = u => { const p = (u.searchParams.get('pnu') || '').trim(); if (!/^\d{19}$/.test(p)) throw bad('PNU는 19자리 숫자입니다.'); return p; };
 const kstNow = () => new Date(Date.now() + 9 * 3600e3);
 const ymOf = (d, back) => { const x = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - back, 1)); return x.getUTCFullYear() + String(x.getUTCMonth() + 1).padStart(2, '0'); };
-async function cached(key, ttl, fn) {
+const cachedE = (env, key, ttl, fn) => cached(key, ttl, fn, env);
+async function cached(key, ttl, fn, env) {
+  const kv = env && env.PVKV;
+  if (kv) {
+    try { const h = await kv.get('c/' + key, 'json'); if (h) { h.cached = 'kv'; return h; } } catch (e) {}
+    const o = await fn();
+    if (o && !o.err) { try { await kv.put('c/' + key, JSON.stringify(o), { expirationTtl: Math.max(60, ttl) }); } catch (e) {} }
+    return o;
+  }
   const cache = (typeof caches !== 'undefined' && caches.default) || null, ck = new Request('https://pv-cache.local/' + key);
   if (cache) { try { const h = await cache.match(ck); if (h) { const o = await h.json(); o.cached = true; return o; } } catch (e) {} }
   const o = await fn();
@@ -587,7 +603,7 @@ async function bld2(u, env) {
 async function elec(u, env) {
   const pnu = PNU(u), n = Math.min(24, Math.max(1, +(u.searchParams.get('months') || 12))), now = kstNow();
   const yms = []; for (let i = 0; i < n; i++) yms.push(ymOf(now, 2 + i));
-  return cached(`elec/${pnu}/${yms[0]}/${n}`, 86400, async () => {
+  return cachedE(env, `elec/${pnu}/${yms[0]}/${n}`, 86400, async () => {
     const q = pnuQ(pnu); delete q.platGbCd; const out = [], errs = []; let key = null, keys = [];
     const one = async ym => { try { const r = await dgo('1613000/BldEngyHubService', ['getBeElctyUsgInfo', 'getElctyUsgInfo', 'getBeElctyUsg', ''], { ...q, useYm: ym, _type: 'json', numOfRows: '10', pageNo: '1' }, env, '건물 전기사용량');
       let v = null; for (const o of r.items) { if (!keys.length) keys = Object.keys(o); const k = key || numKey(o, /qty|usg|usage|use|kwh|amt|elec/i, /ym$|cd$|^bun$|^ji$|^seq|^no$|yr$|cnt$/i); if (k) { key = key || k; v = (v || 0) + nOf(o[k]); } }
@@ -609,7 +625,7 @@ async function ghiKier(u, env) {
     const r = await dgo('B551184/SolarGhiService_v2', ['getSolarGhiList', 'getSolarGhi', 'getGhiList', 'getSolarGhiInfo', ''], { date: '20220615', lat: String(lat), lon: String(lon), type: 'json', dataType: 'json', _type: 'json', numOfRows: '200', pageNo: '1' }, env, '에너지연 일사량');
     const o = r.items[0] || {}; return { probe: true, rows: r.items.length, keys: Object.keys(o).slice(0, 15), sample: o, op: r.op };
   }
-  return cached(`ghi/${la}/${lo}`, 2592000, async () => {
+  return cachedE(env, `ghi/${la}/${lo}`, 2592000, async () => {
     const days = []; for (const y of [2020, 2021, 2022]) for (let m = 1; m <= 12; m++) days.push(`${y}${String(m).padStart(2, '0')}15`);
     const mon = Array.from({ length: 12 }, () => []), errs = []; let key = null, keys = [];
     const one = async date => { try {
@@ -637,7 +653,7 @@ async function asos(u, env) {
   if (!(lat > 32 && lat < 39.5 && lon > 124 && lon < 132)) throw bad('국내 좌표가 아닙니다.');
   const km = s => Math.hypot((s[2] - lat) * 111, (s[3] - lon) * 111 * Math.cos(lat * Math.PI / 180));
   const near = ASOS_ST.map(s => [s, km(s)]).sort((a, b) => a[1] - b[1]).slice(0, 3), y = kstNow().getUTCFullYear() - 1;
-  return cached(`asos/${near[0][0][0]}/${y}`, 2592000, async () => {
+  return cachedE(env, `asos/${near[0][0][0]}/${y}`, 2592000, async () => {
     let last = '';
     for (const [s, d] of near) {
       try { const r = await dgo('1360000/AsosDalyInfoService', ['getWthrDataList'], { dataCd: 'ASOS', dateCd: 'DAY', startDt: `${y}0101`, endDt: `${y}1231`, stnIds: String(s[0]), numOfRows: '366', pageNo: '1', dataType: 'JSON' }, env, '기상청 ASOS');
@@ -654,7 +670,7 @@ async function asos(u, env) {
 // /mkt SMP(하루전, 육지) + REC 현물시장 최신 거래일
 async function mkt(u, env) {
   const now = kstNow(), dstr = d => d.toISOString().slice(0, 10).replace(/-/g, '');
-  return cached(`mkt/${dstr(now)}/${Math.floor(now.getUTCHours() / 6)}`, 21600, async () => {
+  return cachedE(env, `mkt/${dstr(now)}/${Math.floor(now.getUTCHours() / 6)}`, 21600, async () => {
     const res = { err: undefined }, errs = {};
     try { let r = null, day = '';
       for (const back of [0, 1, 2]) { day = dstr(new Date(now.getTime() - back * 86400e3)); r = await dgo('B552115/SmpWithForecastDemand', ['getSmpWithForecastDemand'], { dataType: 'json', date: day, numOfRows: '100', pageNo: '1' }, env, 'SMP'); if (r.items.length) break; }
@@ -686,5 +702,5 @@ async function apitest(u, env) {
   await t('mkt', async () => { const o = await mkt(P, env); return `SMP ${o.smp ? o.smp.avg : '-'} · REC ${o.rec ? o.rec.avg : '-'}${o.errs && (o.errs.smp || o.errs.rec) ? ' · ' + (o.errs.smp || o.errs.rec) : ''}`; });
   await t('asos', async () => { const o = await asos(P, env); return `${o.name} ${o.G} kWh/m²/일`; });
   await t('ghi', async () => { const o = await ghiKier(new URL(P.href + '&probe=1'), env); return `2022-06-15 ${o.rows}행 · 항목 ${o.keys.join(',')} · 기능 ${o.op || '(기본)'}`; });
-  return { ver: '4.4', pnu, lat, lon, res: R, ops: OPS, at: new Date().toISOString() };
+  return { ver: '4.5', pnu, lat, lon, res: R, ops: OPS, at: new Date().toISOString() };
 }
