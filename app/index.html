@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>태양광 현장 검토 V8.0.2</title>
+<title>태양광 현장 검토 V8.1</title>
 <style>
 :root{--hi:#ffe600;--sun:#ffd400;--win:#ff9f43;--sum:#6fd0ff;--obs:#ff5252}
 *{box-sizing:border-box}
@@ -1636,6 +1636,19 @@ table.t79 td small{color:#9ca3af}table.t79 select{font-size:12px;max-width:100%}
 #upd80{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:200;display:flex;align-items:center;gap:8px;background:#0f172a;color:#fff;border-radius:12px;padding:8px 10px 8px 14px;box-shadow:0 6px 24px rgba(0,0,0,.35);font-size:14px;white-space:nowrap}
 #upd80 button{border:0;border-radius:8px;padding:6px 10px;font-size:13px;cursor:pointer}#upd80Go{background:#2563eb;color:#fff;font-weight:700}#upd80X{background:transparent;color:#cbd5e1}
 
+
+/* ===== V8.1 ===== */
+/* (V8.1-2) 자원 분석 */
+#cmp73 .r81w0{width:min(820px,96vw)}
+#r81 .r81h{font-size:14px;color:#334155;margin:0 0 10px}
+#r81 .r81w{padding:18px;border:1px dashed #cbd5e1;border-radius:10px;text-align:center;color:#334155}
+#r81 .r81k{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 12px}
+#r81 .r81k div{background:#f1f5f9;border-radius:8px;padding:8px 10px;min-width:0}#r81 .r81k small{display:block;font-size:12px;color:#64748b}#r81 .r81k b{display:block;font-size:20px;color:#0f172a;line-height:1.3}#r81 .r81k i{display:block;font-style:normal;font-size:11.5px;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#r81 .r81s{border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;margin:0 0 10px}#r81 .r81t{display:flex;gap:12px;align-items:center;font-size:12.5px;color:#64748b;margin-bottom:4px}#r81 .r81t b{color:#0f172a;font-size:13px}#r81 .r81t i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+#r81 svg.r81c{width:100%;height:auto;display:block}
+#r81 table.r81tb{width:100%;table-layout:fixed;margin:0 0 8px}#r81 table.r81tb th{width:34%;text-align:left;color:#334155}#r81 table.r81tb td{color:#0f172a}#r81 table.r81tb input{width:96px;padding:3px 6px}
+@media (max-width:640px){#r81 .r81k{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 </style>
 </head>
 <body>
@@ -1666,7 +1679,7 @@ table.t79 td small{color:#9ca3af}table.t79 select{font-size:12px;max-width:100%}
 
 <button id="barTog" hidden>메뉴 접기 ▼</button>
 <div id="panel" class="glass"></div>
-<nav id="gbar"><button data-g="map" id="gMap"><b>🗺</b>지도</button><button data-g="shade" id="gShade"><b>📷</b>음영 분석</button><button id="gSet"><b>⚙</b>설정·도움말<small class="gver">V8.0.2</small></button></nav>
+<nav id="gbar"><button data-g="map" id="gMap"><b>🗺</b>지도</button><button data-g="shade" id="gShade"><b>📷</b>음영 분석</button><button id="gSet"><b>⚙</b>설정·도움말<small class="gver">V8.1</small></button></nav>
 <div id="toast" class="glass"></div>
 
 <div id="start"><div class="in" id="help"></div></div>
@@ -2504,7 +2517,7 @@ function estHtml(x){const y=st.mapLy||{};let h=`<details open><summary>추정 �
   h+=`<table class="ft wr"><tr><th>구분</th><th>필지에서</th><th>이름</th><th>신뢰도</th></tr>${row('main','간선도로 (추정 간선)','낮음')}${row('sub','이면도로 (추정 분기)','낮음')}${row('osm','등록된 전력선(오픈스트리트맵)','중간')}${row('pole','등록된 전주(오픈스트리트맵)','중간')}</table>
   <p class="src">거리는 지금 지도 화면 주변에 불러온 자료 기준 필지 경계에서의 최단 직선거리입니다. 도로에 배전선이 없거나, 도로가 아닌 곳으로 선이 지나는 경우가 많아 <b>실제와 다를 수 있습니다</b>. 실제 접속 선로·거리는 현장 전주 확인(전주 번호표)과 한전 사업소 상담으로 확인하세요.</p></details>`;
   return h}
-const APPV='V8.0.2';
+const APPV='V8.1';
 // ================= V3.0~V3.1 PC 전용: 밝은 디자인 · 필지 목록 · 체크리스트 · 설치 가능 면적 · 검토 보고서 =================
 const isPC=()=>document.body.classList.contains('pc');
 const EDGE=()=>+st.edge>=0&&st.edge!==''&&st.edge!=null?+st.edge:3, ANNEX=()=>+st.annex>=0&&st.annex!=null?+st.annex:20;
@@ -8562,6 +8575,58 @@ if('serviceWorker' in navigator){try{navigator.serviceWorker.addEventListener('m
 function chk80(){try{if(!('caches' in window)||!navigator.serviceWorker||!navigator.serviceWorker.controller)return;caches.match('./index.html').then(r=>r&&r.text()).then(t=>{const v=(String(t||'').match(/const APPV='(V[\d.]+)'/)||[])[1];if(v&&v!==APPV)upd80(v)}).catch(()=>{})}catch(e){}}
 setTimeout(chk80,6000);setTimeout(chk80,60000);
 
+// ===================== V8.1 =====================
+// V8.1-2 자원 분석 메뉴 「자원」: 왼쪽 메뉴 3D배치 아래. 새 API 없이 이미 받은 일사량·전기사용량·SMP·REC로
+//        일사 자원 → 월별 발전 → 건물 사용량 비교(자가소비·잉여) → 판매 단가·수입 → 출처
+const mw81=v=>v<100?f1(v):fk(v);   // MWh: 100 미만은 소수 한 자리
+const MD81=[31,28,31,30,31,30,31,31,30,31,30,31];
+const TRK81='pv-tariff81';   // 전기요금 단가(사용자 입력, 원/kWh) — 토지 정보가 아닌 설정값이라 휴대폰에 저장
+function gen81(){try{const s=site();if(!s||!MV.gen)return null;const c=cen(s.rings[0]);return MV.gen[c[1].toFixed(2)+','+c[0].toFixed(2)]||null}catch(e){return null}}
+function use81(){const S2=MV.sel.map(k=>MV.par.get(k)).filter(Boolean),out={m:Array(12).fill(null),n:0,pn:[],run:0,err:[],none:[]};
+  S2.forEach(q=>{if(!(bld9(q.pnu)||[]).length)return;const X=(MV.x79&&MV.x79[q.pnu]||{}).elec;if(!X){out.pn.push(q);return}if(X.st==='run'){out.run++;return}if(X.st==='err'){out.err.push(q.no+': '+X.msg);return}
+    const M=(X.d&&X.d.months||[]).filter(m=>m.kwh!=null);if(!M.length){out.none.push(q.no);return}out.n++;M.forEach(m=>{const i=+m.ym.slice(4)-1;out.m[i]=(out.m[i]||0)+m.kwh})});return out}
+function res81Svg(gm,um){const W=700,H=210,L=44,B=28,T=14,mx=Math.max(1,...gm.filter(x=>x!=null),...um.filter(x=>x!=null)),bw=(W-L-8)/12,y=v=>T+(H-T-B)*(1-v/mx);
+  const step=mx>2000?Math.ceil(mx/4/500)*500:mx>200?Math.ceil(mx/4/50)*50:Math.ceil(mx/4)||1,tk=[];for(let v=0;v<=mx;v+=step)tk.push(v);
+  return`<svg viewBox="0 0 ${W} ${H}" class="r81c" role="img" aria-label="월별 발전과 전기 사용">${tk.map(v=>`<line x1="${L}" x2="${W-8}" y1="${y(v)}" y2="${y(v)}" stroke="#e2e8f0"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#64748b">${fk(v)}</text>`).join('')}
+  ${gm.map((g,i)=>{const x=L+i*bw+bw*0.14,w=bw*0.34,u=um[i];return`<g><title>${i+1}월 · 발전 ${g!=null?fk(g):'-'} kWh${u!=null?` · 사용 ${fk(u)} kWh`:''}</title>${g!=null?`<rect x="${x}" y="${y(g)}" width="${w}" height="${H-B-y(g)}" rx="2" fill="#1D9E75"/>`:''}${u!=null?`<rect x="${x+w+2}" y="${y(u)}" width="${w}" height="${H-B-y(u)}" rx="2" fill="#7F77DD"/>`:''}<text x="${L+i*bw+bw/2}" y="${H-10}" text-anchor="middle" font-size="11" fill="#64748b">${i+1}월</text></g>`}).join('')}</svg>`}
+function res81Html(){const S2=MV.sel.map(k=>MV.par.get(k)).filter(Boolean);if(!S2.length)return'<p>필지를 먼저 고르세요.</p>';
+  const s=site(),tg=(()=>{try{return tg8()}catch(e){return'land'}})(),kw=(()=>{try{return kwOf()}catch(e){return 0}})();
+  const ad=(()=>{try{const a=addr6(s);return a&&a.length>2?a:S2[0].no}catch(e){return S2[0].no}})();let h=`<div class="r81h"><b>${esc(ad)}${S2.length>1?` 외 ${S2.length-1}필지`:''}</b> · 대상 ${tg==='bld'?'지붕':'토지'} <b>${fkw(kw)} kW</b></div>`;
+  if(!rvOk())return h+`<div class="r81w"><p>자원 분석은 <b>검토 시작</b> 뒤에 표시됩니다(일사량·발전량은 검토 때 확정).</p><button class="rvBtn" data-r81rv="1">검토 시작</button></div>`;
+  const G=gen81(),C=CO();if(!G||!(G.G>0))return h+`<p class="src">일사량을 받는 중입니다… (첫 조회는 몇 초 걸릴 수 있음)</p>`;
+  const gh=genH(G),yr=gh*365*kw,mon=Array.isArray(G.mon)&&G.mon.length===12?G.mon:null,gm=MD81.map((d,i)=>mon?gh*(mon[i]/G.G)*d*kw:null);
+  const U=use81(),um=U.m,hasU=U.n>0,uy=hasU?um.reduce((a,v)=>a+(v||0),0):0;
+  const sc=hasU&&mon?gm.reduce((a,g,i)=>a+(um[i]!=null?Math.min(g,um[i]):0),0):null,sp=sc!=null?yr-sc:null;
+  const m=MV.mkt79,unit=(+C.smp||0)+(+C.rec||0);let tr=0;try{tr=+localStorage.getItem(TRK81)||0}catch(e){}
+  h+=`<div class="r81k"><div><small>연평균 일사</small><b>${f2(G.G)}</b><i>kWh/m²·일</i></div><div><small>연 발전 예측</small><b>${mw81(yr/1000)}</b><i>MWh · 하루 ${f1(gh)}시간</i></div><div><small>건물 연 사용량</small><b>${hasU?mw81(uy/1000):'-'}</b><i>${hasU?'MWh · 최근 12개월':tg==='bld'?'자료 없음':'토지 대상'}</i></div><div><small>판매 단가</small><b>${f1(unit)}</b><i>원/kWh (SMP ${f1(+C.smp||0)} + REC ${f1(+C.rec||0)})</i></div></div>`;
+  h+=`<div class="r81s"><div class="r81t"><b>월별 발전${hasU?'과 전기 사용':''}</b><span><i style="background:#1D9E75"></i>발전</span>${hasU?'<span><i style="background:#7F77DD"></i>사용</span>':''}</div>${mon?res81Svg(gm,um):'<p class="src">월별 일사 값이 없는 출처(ASOS·NASA·국내 평균)라 연간 값만 표시합니다.</p>'}</div>`;
+  if(tg==='bld'||hasU){h+=`<table class="ft r81tb"><tr><th>자가소비 (발전 중 건물이 바로 씀)</th><td>${sc!=null?`<b>${mw81(sc/1000)} MWh</b> · 발전의 ${fk(sc/yr*100)}% · 사용의 ${fk(sc/uy*100)}%`:'건물 전기사용량이 있어야 계산'}</td></tr>
+    <tr><th>잉여 판매 (남는 전기)</th><td>${sp!=null?`<b>${mw81(sp/1000)} MWh</b> → 연 ${fk(sp*unit/1e4)}만 원`:'-'}</td></tr>
+    <tr><th>자가소비 절감액</th><td>${sc!=null?`전기요금 단가 <input type="number" min="0" step="1" data-r81tr="1" value="${tr||''}" placeholder="원/kWh"> → ${tr>0?`<b>연 ${fk(sc*tr/1e4)}만 원</b>`:'단가를 넣으면 계산'}`:'-'}</td></tr></table>`;
+    if(U.run)h+=`<p class="src">전기사용량 불러오는 중… (${U.run}필지)</p>`;if(U.pn.length)h+=`<p class="src">전기사용량 아직 안 받음: ${U.pn.map(q=>esc(q.no)).join(', ')} <button data-r81el="1">불러오기</button></p>`;
+    if(U.none.length)h+=`<p class="src">전기사용량 자료 없음: ${U.none.map(esc).join(', ')} — 단독주택·200세대 미만 공동주택·산업·발전용 전기는 제공 대상에서 빠질 수 있음</p>`;if(U.err.length)h+=`<p class="src r79">${U.err.map(esc).join(' / ')}</p>`}
+  else h+=`<table class="ft r81tb"><tr><th>연 판매 수입 (전량 판매)</th><td><b>${fk(yr*unit/1e4)}만 원</b> <small>(${mw81(yr/1000)} MWh × ${f1(unit)} 원/kWh)</small></td></tr></table>`;
+  h+=`<table class="ft r81tb"><tr><th>최근 시장가</th><td>${m?`SMP ${m.smp?m.smp.avg+' 원/kWh <small>('+esc(m.smp.date)+')</small>':'-'} · REC ${m.rec?fk(m.rec.avg)+' 원/REC <small>('+esc(m.rec.date)+')</small>':'-'}`:S79.mkt.on?'불러오는 중…':'꺼짐(⚙ 설정)'}${m&&!S79.mktAuto?' <small>— 위 판매 단가는 설정값(⚙ 설정에서 「최신 시장가 자동 적용」 가능)</small>':''}</td></tr></table>`;
+  h+=`<p class="src">출처: 일사량 ${esc(G.src||'-')}${G.partial?' (3년 값은 다음 조회부터)':''} · 발전 = 일사 × 경사 보정 × 성능계수 × 용량(보고서와 같은 계산) · 전기사용량 건축HUB 건물에너지(지번 합계) · SMP 전력거래소 하루전 평균 · REC 현물 평균. 자가소비는 월 단위로 발전과 사용 중 작은 값을 더한 추정입니다(시간대별 차이 미반영).</p>`;
+  return h}
+function kick81(){if(!rvOk())return;if(S79.mkt.on&&!MV.mkt79&&!MV.mk81){MV.mk81=1;mkt79().then(()=>{MV.mk81=0;res81Re()})}   // 검토 뒤 시장가·전기사용량 받기(설정에 따름)
+  MV.sel.map(k=>MV.par.get(k)).filter(Boolean).forEach(q=>{if((bld9(q.pnu)||[]).length&&S79.elec.on&&S79.elec.auto&&!((MV.x79[q.pnu]||{}).elec))load79(q.pnu,'elec').then(res81Re)})}
+function res81Open(){MV.r81=1;wd78('☀ 자원 분석',`<div id="r81">${res81Html()}</div>`);const o=$('cmp73');if(o)o.querySelector('.cw73').classList.add('r81w0');kick81()}
+function res81Re(){const r=$('r81'),o=$('cmp73');if(r&&o&&!o.hidden){kick81();r.innerHTML=res81Html()}}
+setInterval(()=>{if(MV.r81&&$('r81')&&!$('cmp73').hidden&&!document.activeElement.matches('[data-r81tr]'))res81Re()},1500);   // 검토·자료가 끝나면 저절로 채움
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
+  if(t.closest('[data-r81rv]')){e.preventDefault();rvStart();setTimeout(res81Re,300);return}
+  if(t.closest('[data-r81el]')){e.preventDefault();MV.sel.map(k=>MV.par.get(k)).filter(Boolean).forEach(q=>{if((bld9(q.pnu)||[]).length){if(MV.x79[q.pnu])delete MV.x79[q.pnu].elec;load79(q.pnu,'elec').then(res81Re)}});setTimeout(res81Re,100)}},true);
+document.addEventListener('change',e=>{const i=e.target.closest&&e.target.closest('[data-r81tr]');if(!i)return;try{localStorage.setItem(TRK81,String(Math.max(0,+i.value||0)))}catch(er){}res81Re()},true);
+const IC81='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="9" r="3.2"/><path d="M12 2.5v1.6M12 14v1.2M5.6 9H4M20 9h-1.6M7.4 4.4l1.1 1.1M15.5 12.5l1.1 1.1M16.6 4.4l-1.1 1.1"/><path d="M4 21l3-4.5h10L20 21z"/></svg>';
+railBuild=(f=>function(){f.apply(this,arguments);const R=$('lpRail');if(!R||R.querySelector('[data-rl=res81]'))return;const v3=R.querySelector('[data-rl=v3]');if(!v3)return;
+  const b=document.createElement('button');b.dataset.rl='res81';b.title='';b.innerHTML=`${IC81}<span>자원</span><b class="rbn"></b>`;v3.after(b);
+  try{b.addEventListener('mouseenter',()=>tipShow(b));b.addEventListener('mouseleave',tipHide);b.addEventListener('click',tipHide)}catch(e){}})(railBuild);
+railGo=(f=>function(k){if(k==='res81'){if(!MV.sel.length){toast('필지를 먼저 고르세요',1500);return}res81Open();return}return f.apply(this,arguments)})(railGo);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#lpRail [data-rl=res81]');if(!b)return;e.stopPropagation();e.preventDefault();railGo('res81')},true);
+try{Object.assign(RTIP,{res81:['자원 분석','이 부지의 일사 자원·발전·건물 전기 사용·판매 단가를 한 화면에','월별 발전과 사용 · 자가소비·잉여 · 연 판매 수입 · 출처']})}catch(e){}
+try{if($('lpRail')&&!$('lpRail').querySelector('[data-rl=res81]')){const R=$('lpRail'),v3=R.querySelector('[data-rl=v3]');if(v3){const b=document.createElement('button');b.dataset.rl='res81';b.innerHTML=`${IC81}<span>자원</span><b class="rbn"></b>`;v3.after(b)}}}catch(e){}
+
 // ---------- V2.6 전력 시설(오픈스트리트맵, 참고용) ----------
 const OVP=window.__OVP||'https://overpass-api.de/api/interpreter';
 async function ovp(q){const r=await fetch(OVP,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q)});if(!r.ok)throw new Error('오픈스트리트맵 응답 오류 '+r.status);return r.json()}
@@ -8700,7 +8765,7 @@ function showHelp(){openSet('h')}
 const ICO={map:'<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>',cam:'<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
   search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/>',loc:'<circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',layer:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',photo:'<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/>'};
 const ico=(k,sz=20)=>`<svg class="ic" width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]}</svg>`;
-$('gMap').innerHTML=ico('map',22)+'지도';$('gShade').innerHTML=ico('cam',22)+'음영 분석';$('gSet').innerHTML=ico('gear',22)+'설정·도움말<small class="gver">V8.0.2</small>';$('bCam').innerHTML=ico('photo',18);
+$('gMap').innerHTML=ico('map',22)+'지도';$('gShade').innerHTML=ico('cam',22)+'음영 분석';$('gSet').innerHTML=ico('gear',22)+'설정·도움말<small class="gver">V8.1</small>';$('bCam').innerHTML=ico('photo',18);
 // D12 홈 화면 앱 설치
 let instP=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instP=e});
 function installHtml(){return isApp?'<p class="src">홈 화면 앱으로 실행 중입니다(전체 화면).</p>':`<p>${instP?'<button id="bInst" style="min-height:40px;font-weight:700">⬇ 홈 화면에 앱 설치 (전체 화면으로 사용)</button>':'크롬 오른쪽 위 <b>⋮ → 홈 화면에 추가</b>(또는 앱 설치)를 누르면 주소창 없이 전체 화면으로 쓸 수 있습니다.'}</p>`}
