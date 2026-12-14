@@ -1,4 +1,12 @@
-// 앱뷰어 토지정보 중계 서버 (Cloudflare Workers) — V4.2 / 2026-12-13
+// 앱뷰어 토지정보 중계 서버 (Cloudflare Workers) — V4.4 / 2026-12-14
+// V4.4: 공공데이터포털 API 5종 추가(DATA_GO_KR_KEY 공용, 각 서비스 활용신청 필요)
+//   /bld2  건축HUB 총괄표제부(BldRgstHubService) + 건축인허가 기본개요(ArchPmsHubService)
+//   /elec  건축HUB 건물에너지정보 — 지번별 월 전기사용량(최근 12개월, 2개월 전까지)
+//   /ghi   한국에너지기술연구원 태양에너지 시공간 자원정보 — 부지 위치 일사량(2020~2022, 매월 15일 표본 36일, 30일 저장)
+//   /asos  기상청 ASOS 일자료 — 가장 가까운 일사 관측소의 작년 합계일사(보조, 30일 저장)
+//   /mkt   전력거래소 SMP(하루전 계통한계가격) + REC 현물시장 — 최신 평균(6시간 저장)
+//   /apitest 위 API를 한 번씩 시험 호출해 성공·실패 사유·걸린 시간을 표로 돌려줌(배포 후 점검용)
+//   기능(오퍼레이션) 이름이 기관 안내에 없거나 바뀌는 경우를 대비해 후보 이름을 차례로 시도하고, 맞은 이름을 기억함
 // V4.2: 건축물대장 표제부에 기타용도(etc)·허가일(pms)·착공일(stc)·세대(hh)·가구(fm)·호수(ho) 추가 — 앱 V7.2 「건물 정보」 목록에 표시(같은 응답, 요청 늘지 않음)
 // V4.1: 건축물대장 표제부에 대지면적(plat)·건폐율(bc)·용적률(vl)·주/부속 구분(atch) 추가 — 앱 V7.0이 건물 정보에 표시
 // V4.0: /ovp — 오픈스트리트맵(Overpass) 대리 조회: 서버 3곳을 차례로 시도(각 25초), 오류 화면(XML·HTML)은 한 줄 이유로, 같은 질의는 Cloudflare 캐시에 하루 저장
@@ -59,9 +67,15 @@ export default {
       if (path.endsWith('/eco')) return out(await eco(u, env));
       if (path.endsWith('/ecvam')) return out(await ecvam(u, env));
       if (path.endsWith('/ovp')) return out(await ovpRelay(req, u));
-      if (path.endsWith('/ping')) return out({ ok: true, ver: '4.3', vworld: !!env.VWORLD_KEY, data: !!env.DATA_GO_KR_KEY, kepco: !!env.KEPCO_KEY, law: !!env.LAW_OC, ecvam: !!env.ECVAM_KEY, ecvamDomain: env.ECVAM_DOMAIN || '', origin: env.ALLOWED_ORIGIN || '(제한 없음)' });
-      if (path === '/') return out({ ok: true, ver: '4.3', msg: '중계 서버가 동작 중입니다. 점검은 주소 끝에 /ping 을 붙여 여세요.' });
-      return out({ error: '경로 없음: /parcels, /detail, /kepco, /ordin, /act, /bldMany, /atch, /trade, /eco, /ecvam, /ovp, /ping' }, 404);
+      if (path.endsWith('/bld2')) return out(await bld2(u, env));
+      if (path.endsWith('/elec')) return out(await elec(u, env));
+      if (path.endsWith('/ghi')) return out(await ghiKier(u, env));
+      if (path.endsWith('/asos')) return out(await asos(u, env));
+      if (path.endsWith('/mkt')) return out(await mkt(u, env));
+      if (path.endsWith('/apitest')) return out(await apitest(u, env));
+      if (path.endsWith('/ping')) return out({ ok: true, ver: '4.4', apis79: ['bld2', 'elec', 'ghi', 'asos', 'mkt', 'apitest'], vworld: !!env.VWORLD_KEY, data: !!env.DATA_GO_KR_KEY, kepco: !!env.KEPCO_KEY, law: !!env.LAW_OC, ecvam: !!env.ECVAM_KEY, ecvamDomain: env.ECVAM_DOMAIN || '', origin: env.ALLOWED_ORIGIN || '(제한 없음)' });
+      if (path === '/') return out({ ok: true, ver: '4.4', msg: '중계 서버가 동작 중입니다. 점검은 주소 끝에 /ping 을 붙여 여세요.' });
+      return out({ error: '경로 없음: /parcels, /detail, /kepco, /ordin, /act, /bldMany, /atch, /trade, /eco, /ecvam, /ovp, /bld2, /elec, /ghi, /asos, /mkt, /apitest, /ping' }, 404);
     } catch (e) {
       return out({ error: String(e.message || e) }, e.status || 502);
     }
@@ -494,4 +508,183 @@ async function ovpRelay(req, u) {
     finally { clearTimeout(tm); }
   }
   throw bad('오픈스트리트맵 서버 3곳 모두 실패 — ' + errs.join(' / '), 502);
+}
+
+// ===================== V4.4 공공데이터포털 API 추가 =====================
+const DGO = 'https://apis.data.go.kr';
+const OPS = {};   // 서비스별로 맞은 기능 이름 기억(같은 서버 인스턴스 동안)
+const NOT_OP = /API not found|Unexpected errors|NO_OPENAPI_SERVICE|<title>404|Not Found|요청한 오픈API 서비스가 존재하지/i;
+const AUTH = /SERVICE_KEY_IS_NOT_REGISTERED|SERVICE_ACCESS_DENIED|NOT_REGISTERED|ACCESS_DENIED|PERMISSION_DENIED|DEADLINE_HAS_EXPIRED/i;
+function itemsOf(t) {
+  let j = null; try { j = JSON.parse(t); } catch (e) {}
+  if (j) {
+    const h = (j.response && j.response.header) || j.header || {}, code = String(h.resultCode ?? '00'), msg = h.resultMsg || '';
+    if (code === '03' || /NODATA/i.test(msg)) return { items: [], code: '03', msg };
+    let it = (j.response && j.response.body && j.response.body.items) || (j.body && j.body.items) || null;
+    if (it && it.item !== undefined) it = it.item;
+    if (it && !Array.isArray(it)) it = typeof it === 'object' ? [it] : [];
+    if (!it) it = firstArr(j) || [];
+    return { items: it, code, msg };
+  }
+  const code = (t.match(/<(?:resultCode|returnReasonCode)>([^<]*)/) || [])[1] || '', msg = (t.match(/<(?:resultMsg|returnAuthMsg|errMsg)>([^<]*)/) || [])[1] || '';
+  if (code === '03' || /NODATA/i.test(msg)) return { items: [], code: '03', msg };
+  if (/<item>/.test(t)) return { items: xmlItems(t), code: code || '00', msg };
+  return { items: /<items\s*\/>|<items>\s*<\/items>|<totalCount>0</.test(t) ? [] : null, code, msg, raw: t.slice(0, 160).replace(/\s+/g, ' ') };
+}
+// svc: 'B552115/SmpWithForecastDemand' 같은 서비스 경로, ops: 기능 이름 후보('' = 서비스 주소 그대로), label: 오류에 쓸 이름
+async function dgo(svc, ops, params, env, label) {
+  if (!env.DATA_GO_KR_KEY) throw bad('DATA_GO_KR_KEY 미설정', 500);
+  const list = OPS[svc] ? [OPS[svc]] : ops;
+  const q = new URLSearchParams({ serviceKey: env.DATA_GO_KR_KEY, ...params });
+  let last = '';
+  for (const op of list) {
+    const url = `${DGO}/${svc}${op === '' ? '' : '/' + op}?${q}`;
+    const r = await fetch(url, { headers: { Accept: 'application/json' } }); const t = await decodeKr(r);
+    if (AUTH.test(t)) throw bad(`${label}: 공공데이터포털 활용신청·승인 확인 필요 (${(t.match(/<returnAuthMsg>([^<]*)/) || t.match(/"resultMsg"\s*:\s*"([^"]*)/) || [, '인증 오류'])[1]})`, 502);
+    if (r.status === 404 || (NOT_OP.test(t.slice(0, 600)) && !/<item>|"items"/.test(t))) { last = `${op || '(기본)'} 없음`; continue; }
+    if (/LIMITED_NUMBER|EXCEEDS/i.test(t)) throw bad(`${label}: 오늘 호출 한도 초과`, 429);
+    const x = itemsOf(t);
+    if (x.items === null) { last = `${op || '(기본)'}: 해석 불가 ${x.raw || r.status}`; if (!r.ok) continue; throw bad(`${label}: 해석할 수 없는 응답 — ${x.raw || r.status}`, 502); }
+    if (x.code !== '00' && x.code !== '0' && x.code !== '03' && x.code !== '') throw bad(`${label}: ${x.msg || x.code}`, 502);
+    OPS[svc] = op; return { items: x.items, op };
+  }
+  throw bad(`${label}: 기능 이름을 찾지 못함(${last}) — 기관 안내의 요청 주소 확인 필요`, 502);
+}
+const nOf = v => { const x = +String(v ?? '').replace(/,/g, ''); return Number.isFinite(x) ? x : null; };
+function numKey(o, good, badRe) {   // 숫자 값을 가진 항목 중 이름이 good에 맞는 첫 키
+  for (const k of Object.keys(o || {})) if (good.test(k) && !(badRe && badRe.test(k)) && nOf(o[k]) !== null && String(o[k]).trim() !== '') return k;
+  return null;
+}
+const pnuQ = pnu => ({ sigunguCd: pnu.slice(0, 5), bjdongCd: pnu.slice(5, 10), platGbCd: pnu[10] === '2' ? '1' : '0', bun: pnu.slice(11, 15), ji: pnu.slice(15, 19) });
+const PNU = u => { const p = (u.searchParams.get('pnu') || '').trim(); if (!/^\d{19}$/.test(p)) throw bad('PNU는 19자리 숫자입니다.'); return p; };
+const kstNow = () => new Date(Date.now() + 9 * 3600e3);
+const ymOf = (d, back) => { const x = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - back, 1)); return x.getUTCFullYear() + String(x.getUTCMonth() + 1).padStart(2, '0'); };
+async function cached(key, ttl, fn) {
+  const cache = (typeof caches !== 'undefined' && caches.default) || null, ck = new Request('https://pv-cache.local/' + key);
+  if (cache) { try { const h = await cache.match(ck); if (h) { const o = await h.json(); o.cached = true; return o; } } catch (e) {} }
+  const o = await fn();
+  if (cache && o && !o.err) { try { await cache.put(ck, new Response(JSON.stringify(o), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'max-age=' + ttl } })); } catch (e) {} }
+  return o;
+}
+
+// /bld2 총괄표제부 + 건축인허가 기본개요 (둘 중 하나가 실패해도 다른 쪽은 돌려줌)
+async function bld2(u, env) {
+  const pnu = PNU(u), q = { ...pnuQ(pnu), _type: 'json', numOfRows: '30', pageNo: '1' }, err = {};
+  const [a, b] = await Promise.allSettled([
+    dgo('1613000/BldRgstHubService', ['getBrRecapTitleInfo'], q, env, '총괄표제부'),
+    dgo('1613000/ArchPmsHubService', ['getApBasisOulnInfo'], q, env, '건축인허가')]);
+  if (a.status === 'rejected') err.recap = a.reason.message; if (b.status === 'rejected') err.pms = b.reason.message;
+  const d = v => String(v || '').replace(/\D/g, '').slice(0, 8);
+  const recap = (a.value ? a.value.items : []).map(o => ({ name: o.bldNm || '', purpose: o.mainPurpsCdNm || '', etc: o.etcPurps || '', plat: nOf(o.platArea), arch: nOf(o.archArea), tot: nOf(o.totArea), bc: nOf(o.bcRat), vl: nOf(o.vlRat),
+    main: nOf(o.mainBldCnt), atch: nOf(o.atchBldCnt), atchArea: nOf(o.atchBldArea), hh: nOf(o.hhldCnt), park: nOf(o.totPkngCnt), pms: d(o.pmsDay), stc: d(o.stcnsDay), apr: d(o.useAprDay), kind: o.regstrKindCdNm || '' }));
+  const pms = (b.value ? b.value.items : []).map(o => ({ name: o.bldNm || '', gb: o.archGbCdNm || '', purpose: o.mainPurpsCdNm || '', plat: nOf(o.platArea), arch: nOf(o.archArea), tot: nOf(o.totArea), dong: nOf(o.mainBldCnt),
+    pms: d(o.archPmsDay || o.pmsDay), stc: d(o.realStcnsDay || o.stcnsSchedDay || o.stcnsDay), apr: d(o.useAprDay), kind: o.jiyukCdNm || '' }))
+    .sort((x, y) => String(y.pms).localeCompare(String(x.pms))).slice(0, 10);
+  return { pnu, recap, pms, err, at: new Date().toISOString() };
+}
+
+// /elec 지번별 월 전기사용량 — 최근 12개월(자료가 늦게 올라와 2개월 전까지)
+async function elec(u, env) {
+  const pnu = PNU(u), n = Math.min(24, Math.max(1, +(u.searchParams.get('months') || 12))), now = kstNow();
+  const yms = []; for (let i = 0; i < n; i++) yms.push(ymOf(now, 2 + i));
+  return cached(`elec/${pnu}/${yms[0]}/${n}`, 86400, async () => {
+    const q = pnuQ(pnu); delete q.platGbCd; const out = [], errs = []; let key = null, keys = [];
+    const one = async ym => { try { const r = await dgo('1613000/BldEngyHubService', ['getBeElctyUsgInfo', 'getElctyUsgInfo', 'getBeElctyUsg', ''], { ...q, useYm: ym, _type: 'json', numOfRows: '10', pageNo: '1' }, env, '건물 전기사용량');
+      let v = null; for (const o of r.items) { if (!keys.length) keys = Object.keys(o); const k = key || numKey(o, /qty|usg|usage|use|kwh|amt|elec/i, /ym$|cd$|^bun$|^ji$|^seq|^no$|yr$|cnt$/i); if (k) { key = key || k; v = (v || 0) + nOf(o[k]); } }
+      out.push({ ym, kwh: v }); } catch (e) { errs.push(ym + ': ' + e.message); if (/활용신청|한도/.test(e.message)) throw e; } };
+    for (let i = 0; i < yms.length; i += 4) await Promise.all(yms.slice(i, i + 4).map(one));
+    out.sort((a, b) => a.ym.localeCompare(b.ym));
+    if (!out.length && errs.length) throw bad(errs[0], 502);
+    const got = out.filter(x => x.kwh !== null);
+    return { pnu, months: out, n: got.length, sum: got.reduce((a, x) => a + x.kwh, 0), key, keys: keys.slice(0, 20), errs: errs.slice(0, 3), op: OPS['1613000/BldEngyHubService'] };
+  });
+}
+
+// /ghi 에너지연 위치별 일사량: 2020~2022 매월 15일(36일) 표본 → 연평균 일일 수평면 일사(kWh/m²/일)
+async function ghiKier(u, env) {
+  const lat = +u.searchParams.get('lat'), lon = +u.searchParams.get('lon');
+  if (!(lat > 33.1 && lat < 38.62 && lon > 125.08 && lon < 130.94)) throw bad('에너지연 일사량 제공 범위(국내 육지) 밖입니다.');
+  const la = (Math.round(lat * 20) / 20).toFixed(2), lo = (Math.round(lon * 20) / 20).toFixed(2), probe = u.searchParams.get('probe') === '1';
+  if (probe) {   // 점검용: 하루(2022-06-15)만
+    const r = await dgo('B551184/SolarGhiService_v2', ['getSolarGhiList', 'getSolarGhi', 'getGhiList', 'getSolarGhiInfo', ''], { date: '20220615', lat: String(lat), lon: String(lon), type: 'json', dataType: 'json', _type: 'json', numOfRows: '200', pageNo: '1' }, env, '에너지연 일사량');
+    const o = r.items[0] || {}; return { probe: true, rows: r.items.length, keys: Object.keys(o).slice(0, 15), sample: o, op: r.op };
+  }
+  return cached(`ghi/${la}/${lo}`, 2592000, async () => {
+    const days = []; for (const y of [2020, 2021, 2022]) for (let m = 1; m <= 12; m++) days.push(`${y}${String(m).padStart(2, '0')}15`);
+    const mon = Array.from({ length: 12 }, () => []), errs = []; let key = null, keys = [];
+    const one = async date => { try {
+      const r = await dgo('B551184/SolarGhiService_v2', ['getSolarGhiList', 'getSolarGhi', 'getGhiList', 'getSolarGhiInfo', ''], { date, lat: String(lat), lon: String(lon), type: 'json', dataType: 'json', _type: 'json', numOfRows: '200', pageNo: '1' }, env, '에너지연 일사량');
+      const v = []; for (const o of r.items) { if (!keys.length) keys = Object.keys(o); const k = key || (('ghi' in o) ? 'ghi' : numKey(o, /ghi|irr|rad|일사/i, /cghi|clear|lat|lon|time|date/i)); if (k) { key = key || k; const x = nOf(o[k]); if (x !== null && x >= 0) v.push(x); } }
+      if (!v.length) return; const mean = v.reduce((a, b) => a + b, 0) / v.length;
+      const kwh = v.length >= 20 ? mean * 24 / 1000 : v.reduce((a, b) => a + b, 0) / 1000;   // 하루 전체(1시간·10분 간격)면 평균×24, 낮 시간만 오면 합계
+      mon[+date.slice(4, 6) - 1].push(kwh);
+    } catch (e) { errs.push(date + ': ' + e.message); if (/활용신청|한도|기능 이름/.test(e.message)) throw e; } };
+    for (let i = 0; i < days.length; i += 6) await Promise.all(days.slice(i, i + 6).map(one));
+    const mv = mon.map(a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null), n = mon.reduce((a, x) => a + x.length, 0);
+    if (mv.some(x => x === null)) { if (errs.length) throw bad(errs[0], 502); throw bad('에너지연 일사량: 일부 달 자료 없음', 502); }
+    const MD = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31], G = mv.reduce((a, x, i) => a + x * MD[i], 0) / 365;
+    if (!(G > 0.5 && G < 8)) throw bad(`에너지연 일사량: 값이 비정상(${G.toFixed(2)} kWh/m²/일, 항목 ${key})`, 502);
+    return { lat: +la, lon: +lo, G: +G.toFixed(3), months: mv.map(x => +x.toFixed(3)), n, key, keys: keys.slice(0, 15), src: '한국에너지기술연구원 위치별 일사량(2020~2022, 매월 15일 표본)', op: OPS['B551184/SolarGhiService_v2'] };
+  });
+}
+
+// /asos 기상청 ASOS 일자료 — 일사 관측 지점 중 가까운 곳의 작년 합계일사(MJ/m²) → kWh/m²/일
+const ASOS_ST = [[101, '춘천', 37.90, 127.74], [105, '강릉', 37.75, 128.89], [108, '서울', 37.57, 126.97], [112, '인천', 37.48, 126.62], [114, '원주', 37.34, 127.95], [119, '수원', 37.27, 126.99],
+  [129, '서산', 36.78, 126.49], [131, '청주', 36.64, 127.44], [133, '대전', 36.37, 127.37], [136, '안동', 36.57, 128.71], [138, '포항', 36.03, 129.38], [143, '대구', 35.88, 128.65], [146, '전주', 35.82, 127.15],
+  [152, '울산', 35.56, 129.32], [156, '광주', 35.17, 126.89], [159, '부산', 35.10, 129.03], [165, '목포', 34.82, 126.38], [168, '여수', 34.74, 127.74], [184, '제주', 33.51, 126.53], [192, '진주', 35.16, 128.04]];
+async function asos(u, env) {
+  const lat = +u.searchParams.get('lat'), lon = +u.searchParams.get('lon');
+  if (!(lat > 32 && lat < 39.5 && lon > 124 && lon < 132)) throw bad('국내 좌표가 아닙니다.');
+  const km = s => Math.hypot((s[2] - lat) * 111, (s[3] - lon) * 111 * Math.cos(lat * Math.PI / 180));
+  const near = ASOS_ST.map(s => [s, km(s)]).sort((a, b) => a[1] - b[1]).slice(0, 3), y = kstNow().getUTCFullYear() - 1;
+  return cached(`asos/${near[0][0][0]}/${y}`, 2592000, async () => {
+    let last = '';
+    for (const [s, d] of near) {
+      try { const r = await dgo('1360000/AsosDalyInfoService', ['getWthrDataList'], { dataCd: 'ASOS', dateCd: 'DAY', startDt: `${y}0101`, endDt: `${y}1231`, stnIds: String(s[0]), numOfRows: '366', pageNo: '1', dataType: 'JSON' }, env, '기상청 ASOS');
+        const v = r.items.map(o => nOf(o.sumGsr)).filter(x => x !== null && x > 0);
+        if (v.length < 300) { last = `${s[1]} 일사 자료 ${v.length}일`; continue; }
+        const G = v.reduce((a, b) => a + b, 0) / v.length / 3.6;
+        return { stn: s[0], name: s[1], km: +d.toFixed(1), year: y, days: v.length, G: +G.toFixed(3), src: `기상청 ASOS ${s[1]} 관측소(${d.toFixed(0)} km, ${y}년 실측)` };
+      } catch (e) { last = e.message; if (/활용신청|한도/.test(e.message)) throw e; }
+    }
+    throw bad('기상청 ASOS: ' + last, 502);
+  });
+}
+
+// /mkt SMP(하루전, 육지) + REC 현물시장 최신 거래일
+async function mkt(u, env) {
+  const now = kstNow(), dstr = d => d.toISOString().slice(0, 10).replace(/-/g, '');
+  return cached(`mkt/${dstr(now)}/${Math.floor(now.getUTCHours() / 6)}`, 21600, async () => {
+    const res = { err: undefined }, errs = {};
+    try { let r = null, day = '';
+      for (const back of [0, 1, 2]) { day = dstr(new Date(now.getTime() - back * 86400e3)); r = await dgo('B552115/SmpWithForecastDemand', ['getSmpWithForecastDemand'], { dataType: 'json', date: day, numOfRows: '100', pageNo: '1' }, env, 'SMP'); if (r.items.length) break; }
+      const land = r.items.filter(o => !/제주|jeju/i.test(Object.values(o).join(' ')));
+      const k = land[0] && (('smp' in land[0]) ? 'smp' : numKey(land[0], /smp|price|prc/i, /date|hour|time|area/i));
+      const v = k ? land.map(o => nOf(o[k])).filter(x => x !== null && x > 0) : [];
+      res.smp = v.length ? { date: day, avg: +(v.reduce((a, b) => a + b, 0) / v.length).toFixed(2), max: Math.max(...v), min: Math.min(...v), n: v.length, key: k } : null;
+      if (!res.smp) errs.smp = 'SMP 값 없음(' + (r.items[0] ? Object.keys(r.items[0]).join(',') : '빈 응답') + ')';
+    } catch (e) { errs.smp = e.message; }
+    try { const r = await dgo('B552115/RecMarketInfo2', ['getRecMarketInfo2', 'getRecMarketInfo', ''], { dataType: 'json', numOfRows: '30', pageNo: '1' }, env, 'REC');
+      const land = r.items.filter(o => !/제주|jeju/i.test(Object.values(o).join(' '))), o = land[0] || r.items[0];
+      const ka = o && numKey(o, /avg|평균/i), kc = o && numKey(o, /cls|close|end|종가/i), kd = o && Object.keys(o).find(k => /dd|date|일자/i.test(k));
+      res.rec = o && ka ? { date: kd ? String(o[kd]) : '', avg: nOf(o[ka]), close: kc ? nOf(o[kc]) : null, key: ka, keys: Object.keys(o).slice(0, 15) } : null;
+      if (!res.rec) errs.rec = 'REC 평균가 항목 없음(' + (o ? Object.keys(o).join(',') : '빈 응답') + ')';
+    } catch (e) { errs.rec = e.message; }
+    if (!res.smp && !res.rec) throw bad('시장가: ' + [errs.smp, errs.rec].filter(Boolean).join(' / '), 502);
+    res.errs = errs; res.at = new Date().toISOString(); delete res.err; return res;
+  });
+}
+
+// /apitest 배포 후 점검: 각 API 한 번씩
+async function apitest(u, env) {
+  const pnu = /^\d{19}$/.test(u.searchParams.get('pnu') || '') ? u.searchParams.get('pnu') : '1168010300100120000';
+  const lat = +(u.searchParams.get('lat') || 37.5), lon = +(u.searchParams.get('lon') || 127.04), R = {};
+  const t = async (k, fn) => { const t0 = Date.now(); try { const o = await fn(); R[k] = { ok: true, ms: Date.now() - t0, note: o }; } catch (e) { R[k] = { ok: false, ms: Date.now() - t0, msg: e.message }; } };
+  const P = new URL('https://x/?pnu=' + pnu + '&lat=' + lat + '&lon=' + lon + '&months=1');
+  await t('bld2', async () => { const o = await bld2(P, env); if (o.err.recap && o.err.pms) throw bad(o.err.recap + ' / ' + o.err.pms); return `총괄 ${o.recap.length}건 · 인허가 ${o.pms.length}건${o.err.recap ? ' · 총괄 오류' : ''}${o.err.pms ? ' · 인허가 오류' : ''}`; });
+  await t('elec', async () => { const o = await elec(P, env); return `${o.n}개월 값 · 항목 ${o.key || '-'} · 기능 ${o.op ?? '-'}`; });
+  await t('mkt', async () => { const o = await mkt(P, env); return `SMP ${o.smp ? o.smp.avg : '-'} · REC ${o.rec ? o.rec.avg : '-'}${o.errs && (o.errs.smp || o.errs.rec) ? ' · ' + (o.errs.smp || o.errs.rec) : ''}`; });
+  await t('asos', async () => { const o = await asos(P, env); return `${o.name} ${o.G} kWh/m²/일`; });
+  await t('ghi', async () => { const o = await ghiKier(new URL(P.href + '&probe=1'), env); return `2022-06-15 ${o.rows}행 · 항목 ${o.keys.join(',')} · 기능 ${o.op || '(기본)'}`; });
+  return { ver: '4.4', pnu, lat, lon, res: R, ops: OPS, at: new Date().toISOString() };
 }
