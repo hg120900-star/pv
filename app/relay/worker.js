@@ -1,4 +1,8 @@
-// 앱뷰어 토지정보 중계 서버 (Cloudflare Workers) — V4.6 / 2026-12-14
+// 앱뷰어 토지정보 중계 서버 (Cloudflare Workers) — V4.7 / 2026-12-15
+// V4.7: ① /asos 일조시간·가조시간·일조율(연·월)과 월별 일사 추가(저장 키 asos2 — 예전 저장분과 섞이지 않게)
+//       ② /mois 행정안전부 법정동별(행정동 통반단위) 주민등록 인구·세대(DATA_GO_KR_KEY 공용, 15108071 활용신청 필요) — 월 1회 갱신, 30일 저장
+//       ③ /sgis 통계청 SGIS 읍면동 총인구·가구·평균연령·인구밀도(SGIS_KEY·SGIS_SECRET 비밀값, 연 단위) — 1년 저장
+//       ④ /apitest에 mois·sgis 점검 추가 · /ping에 sgis 키 여부
 // V4.6: 에너지연 일사량 첫 조회 빠르게 — 2022년 12일(매월 15일)로 먼저 값을 돌려주고, 2020·2021년 24일은 응답 뒤에 받아
 //       36일 값으로 저장(다음 조회부터 36일 값). 저장은 KV(PVKV) 우선, 없으면 Cache API
 // V4.5: 속도 개선 — ① 저장소(KV, 바인딩 이름 PVKV)가 연결돼 있으면 일사량·ASOS·시장가·전기사용량·실거래가·조례를 KV에 저장해 다시 씀
@@ -77,10 +81,12 @@ export default {
       if (path.endsWith('/ghi')) return out(await ghiKier(u, env, ctx));
       if (path.endsWith('/asos')) return out(await asos(u, env));
       if (path.endsWith('/mkt')) return out(await mkt(u, env));
+      if (path.endsWith('/mois')) return out(await mois(u, env));
+      if (path.endsWith('/sgis')) return out(await sgis(u, env));
       if (path.endsWith('/apitest')) return out(await apitest(u, env));
-      if (path.endsWith('/ping')) return out({ ok: true, ver: '4.6', kv: !!env.PVKV, apis79: ['bld2', 'elec', 'ghi', 'asos', 'mkt', 'apitest'], vworld: !!env.VWORLD_KEY, data: !!env.DATA_GO_KR_KEY, kepco: !!env.KEPCO_KEY, law: !!env.LAW_OC, ecvam: !!env.ECVAM_KEY, ecvamDomain: env.ECVAM_DOMAIN || '', origin: env.ALLOWED_ORIGIN || '(제한 없음)' });
-      if (path === '/') return out({ ok: true, ver: '4.6', msg: '중계 서버가 동작 중입니다. 점검은 주소 끝에 /ping 을 붙여 여세요.' });
-      return out({ error: '경로 없음: /parcels, /detail, /kepco, /ordin, /act, /bldMany, /atch, /trade, /eco, /ecvam, /ovp, /bld2, /elec, /ghi, /asos, /mkt, /apitest, /ping' }, 404);
+      if (path.endsWith('/ping')) return out({ ok: true, ver: '4.7', kv: !!env.PVKV, apis79: ['bld2', 'elec', 'ghi', 'asos', 'mkt', 'mois', 'sgis', 'apitest'], sgis: !!(env.SGIS_KEY && env.SGIS_SECRET), vworld: !!env.VWORLD_KEY, data: !!env.DATA_GO_KR_KEY, kepco: !!env.KEPCO_KEY, law: !!env.LAW_OC, ecvam: !!env.ECVAM_KEY, ecvamDomain: env.ECVAM_DOMAIN || '', origin: env.ALLOWED_ORIGIN || '(제한 없음)' });
+      if (path === '/') return out({ ok: true, ver: '4.7', msg: '중계 서버가 동작 중입니다. 점검은 주소 끝에 /ping 을 붙여 여세요.' });
+      return out({ error: '경로 없음: /parcels, /detail, /kepco, /ordin, /act, /bldMany, /atch, /trade, /eco, /ecvam, /ovp, /bld2, /elec, /ghi, /asos, /mkt, /mois, /sgis, /apitest, /ping' }, 404);
     } catch (e) {
       return out({ error: String(e.message || e) }, e.status || 502);
     }
@@ -680,14 +686,21 @@ async function asos(u, env) {
   if (!(lat > 32 && lat < 39.5 && lon > 124 && lon < 132)) throw bad('국내 좌표가 아닙니다.');
   const km = s => Math.hypot((s[2] - lat) * 111, (s[3] - lon) * 111 * Math.cos(lat * Math.PI / 180));
   const near = ASOS_ST.map(s => [s, km(s)]).sort((a, b) => a[1] - b[1]).slice(0, 3), y = kstNow().getUTCFullYear() - 1;
-  return cachedE(env, `asos/${near[0][0][0]}/${y}`, 2592000, async () => {
+  return cachedE(env, `asos2/${near[0][0][0]}/${y}`, 2592000, async () => {
     let last = '';
     for (const [s, d] of near) {
       try { const r = await dgo('1360000/AsosDalyInfoService', ['getWthrDataList'], { dataCd: 'ASOS', dateCd: 'DAY', startDt: `${y}0101`, endDt: `${y}1231`, stnIds: String(s[0]), numOfRows: '366', pageNo: '1', dataType: 'JSON' }, env, '기상청 ASOS');
         const v = r.items.map(o => nOf(o.sumGsr)).filter(x => x !== null && x > 0);
         if (v.length < 300) { last = `${s[1]} 일사 자료 ${v.length}일`; continue; }
         const G = v.reduce((a, b) => a + b, 0) / v.length / 3.6;
-        return { stn: s[0], name: s[1], km: +d.toFixed(1), year: y, days: v.length, G: +G.toFixed(3), src: `기상청 ASOS ${s[1]} 관측소(${d.toFixed(0)} km, ${y}년 실측)` };
+        // V4.7 월별 일사(kWh/m²/일)·일조시간(sumSsHr)·가조시간(ssDur) → 일조율(%)
+        const mg = Array.from({ length: 12 }, () => []), ms = Array.from({ length: 12 }, () => [0, 0]);
+        for (const o of r.items) { const m = +String(o.tm || '').slice(5, 7) - 1; if (!(m >= 0 && m < 12)) continue; const g = nOf(o.sumGsr); if (g !== null && g > 0) mg[m].push(g / 3.6);
+          const hr = nOf(o.sumSsHr), du = nOf(o.ssDur); if (hr !== null && du !== null && du > 0) { ms[m][0] += hr; ms[m][1] += du; } }
+        const mon = mg.map(a => a.length ? +(a.reduce((x, z) => x + z, 0) / a.length).toFixed(3) : null);
+        const sh = ms.reduce((a, x) => a + x[0], 0), du = ms.reduce((a, x) => a + x[1], 0);
+        const ss = du > 0 ? { hr: +sh.toFixed(1), dur: +du.toFixed(1), rate: +(sh / du * 100).toFixed(1), mon: ms.map(x => x[1] > 0 ? +(x[0] / x[1] * 100).toFixed(1) : null), monHr: ms.map(x => +x[0].toFixed(1)) } : null;
+        return { stn: s[0], name: s[1], km: +d.toFixed(1), year: y, days: v.length, G: +G.toFixed(3), mon, ss, src: `기상청 ASOS ${s[1]} 관측소(${d.toFixed(0)} km, ${y}년 실측)` };
       } catch (e) { last = e.message; if (/활용신청|한도/.test(e.message)) throw e; }
     }
     throw bad('기상청 ASOS: ' + last, 502);
@@ -729,5 +742,85 @@ async function apitest(u, env) {
   await t('mkt', async () => { const o = await mkt(P, env); return `SMP ${o.smp ? o.smp.avg : '-'} · REC ${o.rec ? o.rec.avg : '-'}${o.errs && (o.errs.smp || o.errs.rec) ? ' · ' + (o.errs.smp || o.errs.rec) : ''}`; });
   await t('asos', async () => { const o = await asos(P, env); return `${o.name} ${o.G} kWh/m²/일`; });
   await t('ghi', async () => { const o = await ghiKier(new URL(P.href + '&probe=1'), env); return `2022-06-15 ${o.rows}행 · 항목 ${o.keys.join(',')} · 기능 ${o.op || '(기본)'}`; });
-  return { ver: '4.6', pnu, lat, lon, res: R, ops: OPS, at: new Date().toISOString() };
+  await t('mois', async () => { const o = await mois(new URL('https://x/?stdg=' + pnu.slice(0, 10) + '&lv=4'), env); return `${o.ym} · 인구 ${o.pop ?? '-'} · 세대 ${o.hh ?? '-'} · ${o.rows.length}행 · 항목 ${o.keys.slice(0, 8).join(',')} · 기능 ${o.op || '(기본)'}`; });
+  await t('sgis', async () => { const o = await sgis(P, env); return `${o.name} ${o.year}년 · 인구 ${o.pop ?? '-'} · 가구 ${o.hh ?? '-'}`; });
+  return { ver: '4.7', pnu, lat, lon, res: R, ops: OPS, at: new Date().toISOString() };
+}
+
+
+// ===================== V4.7 인구·가구 =====================
+// /mois?stdg=법정동코드10자리&lv=4 — 행정안전부 법정동별(행정동 통반단위) 주민등록 인구 및 세대현황
+//   lv: 2 시군구 · 3 읍면동 · 4 읍면동 통반(기본) · 6 단일 시군구 · 7 단일 리동. 응답 항목 이름이 바뀌어도 쓸 수 있게 이름 규칙으로 찾고 원래 항목 이름(keys)을 함께 돌려줌
+async function mois(u, env) {
+  const cd = (u.searchParams.get('stdg') || '').replace(/\D/g, ''); if (!/^\d{10}$/.test(cd)) throw bad('법정동코드 10자리가 필요합니다.');
+  const lv = /^[1-7]$/.test(u.searchParams.get('lv') || '') ? u.searchParams.get('lv') : '4', now = kstNow();
+  return cachedE(env, `mois/${cd}/${lv}/${ymOf(now, 1)}`, 2592000, async () => {
+    let last = '';
+    for (const back of [1, 2, 3]) {   // 지난달 → 자료가 늦으면 한두 달 전
+      const ym = ymOf(now, back), items = []; let op = '';
+      for (let pg = 1; pg <= 10; pg++) {
+        const r = await dgo('1741000/stdgPpltnHhStus', ['selectStdgPpltnHhStus', 'getStdgPpltnHhStus', ''], { stdgCd: cd, srchFrYm: ym, srchToYm: ym, lv, regSeCd: '1', type: 'JSON', numOfRows: '100', pageNo: String(pg) }, env, '주민등록 인구');
+        op = r.op; items.push(...r.items); if (r.items.length < 100) break;
+      }
+      if (!items.length) { last = `${ym} 자료 없음`; continue; }
+      return moisParse(items, cd, lv, ym, op);
+    }
+    throw bad('주민등록 인구: ' + last, 502);
+  });
+}
+function moisParse(items, cd, lv, ym, op) {
+  const keys = Object.keys(items[0] || {});
+  const K = re => keys.find(k => re.test(k));
+  const kPop = K(/^tot.*(nmpr|ppltn|pop|cnt)|totNmpr|totPpl|ppltnCnt/i), kHh = K(/^hh(cnt|num|co)?$|hhCnt|hshld.*cnt|sehd|houseHold/i) || keys.find(k => /hh/i.test(k) && !/nmpr|ppl|per|avg/i.test(k)),
+    kPer = K(/hh.*(nmpr|ppl)|per.*hh|avg/i), kM = K(/^male|maleNmpr|mlNmpr/i), kF = K(/^feml|female|femlNmpr|fmlNmpr/i),
+    kTong = K(/^tong|tongNm|tongNo/i), kBan = K(/^ban/i), kLi = K(/^(li|ri)(Nm)?$|liNm|riNm/i), kDong = K(/dongNm|admmNm|admNm|^admm.*nm/i), kStdg = K(/stdgNm|lgdongNm|bjdNm/i), kYm = K(/statsYm|^ym$|srchYm/i);
+  const n = (o, k) => k ? (v => Number.isFinite(v) ? v : null)(+String(o[k] ?? '').replace(/,/g, '')) : null;
+  const rows = items.map(o => ({ dong: kDong ? String(o[kDong] || '') : '', stdg: kStdg ? String(o[kStdg] || '') : '', li: kLi ? String(o[kLi] || '') : '', tong: kTong ? String(o[kTong] ?? '') : '', ban: kBan ? String(o[kBan] ?? '') : '',
+    pop: n(o, kPop), hh: n(o, kHh), m: n(o, kM), f: n(o, kF) }));
+  const det = rows.filter(r => r.tong !== '' && r.tong !== '0' && r.tong !== '00'), use = det.length ? det : rows;   // 합계 줄(통 없음)이 섞여 오면 통·반 줄만 더함
+  const pop = use.reduce((a, r) => a + (r.pop || 0), 0), hh = use.reduce((a, r) => a + (r.hh || 0), 0);
+  const tg = {}; for (const r of det) { const k = (r.dong || '') + '|' + r.tong; const g = tg[k] || (tg[k] = { dong: r.dong, tong: r.tong, pop: 0, hh: 0, ban: 0 }); g.pop += r.pop || 0; g.hh += r.hh || 0; g.ban++; }
+  return { cd, lv, ym: kYm && items[0][kYm] ? String(items[0][kYm]) : ym, pop: pop || null, hh: hh || null, per: hh ? +(pop / hh).toFixed(2) : null, rows: rows.slice(0, 300), tongs: Object.values(tg).slice(0, 120),
+    keys: keys.slice(0, 20), map: { pop: kPop, hh: kHh, tong: kTong, ban: kBan, li: kLi, dong: kDong }, op, src: '행정안전부 주민등록 인구·세대현황(법정동별 행정동 통반단위)' };
+}
+// /sgis?lat=&lon= — 통계청 SGIS(국가데이터처) 좌표 → 읍면동 → 총조사 인구·가구(가장 최근 연도)
+const SGIS_BASE = ['https://sgisapi.mods.go.kr', 'https://sgisapi.kostat.go.kr'];
+let SG_TOK = null;
+async function sgJson(path) {
+  let last = '';
+  for (const b of SGIS_BASE) { try { const r = await fetch(b + path, { headers: { Accept: 'application/json' } }); const t = await r.text(); let j; try { j = JSON.parse(t); } catch (e) { last = `${b}: JSON 아님`; continue; } j.__b = b; return j; } catch (e) { last = `${b}: ${e.message}`; } }
+  throw bad('SGIS 연결 실패 — ' + last, 502);
+}
+async function sgTok(env, force) {
+  if (!env.SGIS_KEY || !env.SGIS_SECRET) throw bad('SGIS 키 미설정(Worker 비밀값 SGIS_KEY·SGIS_SECRET)', 500);
+  if (SG_TOK && !force && SG_TOK.exp > Date.now()) return SG_TOK.v;
+  const j = await sgJson(`/OpenAPI3/auth/authentication.json?consumer_key=${encodeURIComponent(env.SGIS_KEY)}&consumer_secret=${encodeURIComponent(env.SGIS_SECRET)}`);
+  if (String(j.errCd) !== '0' || !j.result || !j.result.accessToken) throw bad('SGIS 인증 실패: ' + (j.errMsg || j.errCd), 502);
+  SG_TOK = { v: j.result.accessToken, exp: Date.now() + 3 * 3600e3 }; return SG_TOK.v;
+}
+async function sgCall(env, path) {
+  let tok = await sgTok(env), j = await sgJson(path.replace('{T}', encodeURIComponent(tok)));
+  if (String(j.errCd) === '-401') { tok = await sgTok(env, true); j = await sgJson(path.replace('{T}', encodeURIComponent(tok))); }
+  return j;
+}
+async function sgis(u, env) {
+  const lat = +u.searchParams.get('lat'), lon = +u.searchParams.get('lon');
+  if (!(lat > 32 && lat < 39.5 && lon > 124 && lon < 132)) throw bad('국내 좌표가 아닙니다.');
+  const g = await sgCall(env, `/OpenAPI3/addr/rgeocodewgs84.json?accessToken={T}&x_coor=${lon}&y_coor=${lat}&addr_type=20`);
+  const a = g.result && (Array.isArray(g.result) ? g.result[0] : g.result);
+  if (String(g.errCd) !== '0' || !a) throw bad('SGIS 주소 변환 실패: ' + (g.errMsg || g.errCd), 502);
+  const adm = String(a.sido_cd || '') + String(a.sgg_cd || '') + String(a.emdong_cd || ''), name = [a.sido_nm, a.sgg_nm, a.emdong_nm].filter(Boolean).join(' ');
+  if (!/^\d{7,8}$/.test(adm)) throw bad('SGIS 읍면동 코드 없음', 502);
+  return cachedE(env, `sgis/${adm}`, 31536000, async () => {
+    const y0 = kstNow().getUTCFullYear(); let last = '';
+    for (const y of [y0 - 1, y0 - 2, y0 - 3, y0 - 4]) {
+      const p = await sgCall(env, `/OpenAPI3/stats/population.json?accessToken={T}&year=${y}&adm_cd=${adm}`);
+      const o = p.result && (Array.isArray(p.result) ? p.result[0] : p.result);
+      if (String(p.errCd) !== '0' || !o) { last = `${y}: ${p.errMsg || p.errCd}`; continue; }
+      let h = null; try { const hj = await sgCall(env, `/OpenAPI3/stats/household.json?accessToken={T}&year=${y}&adm_cd=${adm}`); h = hj.result && (Array.isArray(hj.result) ? hj.result[0] : hj.result); } catch (e) {}
+      const n = v => (v === undefined || v === null || v === '' || v === 'N/A') ? null : +v;
+      return { adm, name, year: y, pop: n(o.tot_ppltn), avgAge: n(o.avg_age), dens: n(o.ppltn_dnsty), hh: h ? n(h.household_cnt) : n(o.tot_family), perHh: h ? n(h.avg_family_member_cnt) : null, src: `통계청 SGIS 총조사 주요지표(${y}년, 읍면동)` };
+    }
+    throw bad('SGIS 통계 없음: ' + last, 502);
+  });
 }
