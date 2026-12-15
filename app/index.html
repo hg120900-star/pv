@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>태양광 현장 검토 V8.2</title>
+<title>태양광 현장 검토 V8.3</title>
 <style>
 :root{--hi:#ffe600;--sun:#ffd400;--win:#ff9f43;--sum:#6fd0ff;--obs:#ff5252}
 *{box-sizing:border-box}
@@ -1745,6 +1745,63 @@ body.busy82 #mvW::after{content:'';position:absolute;inset:0;background:rgba(15,
 #topAct .rvBar,#topAct .rvLs{display:none!important}
 @media (max-width:760px){#gbar{grid-template-columns:repeat(6,minmax(0,1fr))!important}#gbar>button{font-size:11px!important;padding:0 2px!important;min-width:0;white-space:nowrap;overflow:hidden}#gbar .gver{display:none!important}#mvRg82 span{display:none}#mvRg82{min-width:40px}}
 
+
+/* ===== V8.3 ===== */
+/* V8.3-6 지도 오른쪽 위 레이어 단추 줄 제거(범례와 같은 기능) */
+#lgChips{display:none!important}
+/* V8.3-3·4 왼쪽 메뉴 3묶음 · 묶음별 배경 · 켜짐 색 */
+#lpRail .hid83{display:none!important}
+#lpRail .rg83{border-radius:12px;margin:4px 4px 6px;padding:4px 0 2px;display:flex;flex-direction:column;align-items:stretch}
+#lpRail .rg83.g1{background:#e8f1fb}#lpRail .rg83.g2{background:#e7f6ec}#lpRail .rg83.g3{background:#fdeedd}
+#lpRail .rg83 .rgl83{display:block;text-align:center;font-size:10.5px;font-weight:700;color:#475569;padding:2px 0}
+#lpRail .rg83 button[data-rl].on{background:transparent!important;color:inherit!important;box-shadow:none!important}
+#lpRail .rg83 button[data-rl]{border-radius:10px}
+#lpRail .rg83.g1 button.on83{background:#1d4ed8!important;color:#fff!important}
+#lpRail .rg83.g2 button.on83{background:#15803d!important;color:#fff!important}
+#lpRail .rg83.g3 button.on83{background:#c2410c!important;color:#fff!important}
+#lpRail .rg83 button.on83 svg{stroke:#fff}#lpRail .rg83 button.on83 span{color:#fff!important}
+#lpRail .rg83 button.dis83{opacity:.38}
+#bb8 [data-bb8=cf82].pl83{animation:pl83 .9s ease 2}
+@keyframes pl83{0%,100%{box-shadow:0 0 0 0 rgba(245,158,11,0)}50%{box-shadow:0 0 0 6px rgba(245,158,11,.55)}}
+/* 확정 전: 패널 탭 줄도 흐리게(필지만 사용) */
+body.pre83 [data-tb7]:not([data-tb7=q]),body.pre83 #mvH [data-mt]:not([data-mt=info]){opacity:.38}
+/* V8.3-5 500 m 확인 창 */
+#fd83{position:fixed;inset:0;z-index:4000;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center}#fd83[hidden]{display:none}
+#fd83 .fd83b{background:#fff;border-radius:14px;padding:20px 22px;max-width:420px;width:calc(100% - 40px);box-shadow:0 20px 50px rgba(15,23,42,.3);color:#0f172a}
+#fd83 b{font-size:16px;color:#16324F}#fd83 p{font-size:13.5px;line-height:1.6;margin:10px 0 14px}#fd83 em{color:#b45309;font-style:normal;font-weight:700}
+#fd83 .fd83a{display:flex;justify-content:flex-end;gap:8px}#fd83 button{min-height:40px;padding:0 16px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;font-weight:700;cursor:pointer}#fd83 button.p{background:#16324F;color:#fff;border-color:#16324F}
+/* V8.3-7·8 마켓 · 자원 창 */
+.cw73.w83{width:min(1120px,calc(100vw - 24px))!important;max-width:none!important}
+.mk83,.rs83{font-size:13.5px;color:#0f172a}
+.mk83n{margin:0 0 10px;color:#475569;font-size:12.5px}.mk83n span{background:#ffedd5;color:#9a3412;font-weight:700;border-radius:999px;padding:2px 9px;margin-right:6px}
+.pl83w{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.pl83w button{border:1px solid #cbd5e1;background:#fff;color:#16324F;border-radius:999px;padding:7px 14px;font-weight:700;cursor:pointer}.pl83w button.on{background:#16324F;color:#fff;border-color:#16324F}
+.cg83{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-bottom:10px}
+.cd83{text-align:left;border:1px solid #dbe2ea;border-radius:12px;background:#fff;padding:14px;cursor:pointer;display:flex;flex-direction:column;gap:5px;font:inherit;color:#0f172a}
+.cd83 small{font-weight:700;color:#1d4ed8}.cd83 b{font-size:15px;color:#16324F}.cd83 span{color:#475569;font-size:12.5px}
+.pd83{border:1px solid #dbe2ea;border-radius:12px;background:#fff;padding:12px;display:flex;flex-direction:column;gap:5px}
+.pd83 small{color:#475569;font-weight:700}.pd83 b{color:#16324F;font-size:14px}.pd83 span{color:#475569;font-size:12.5px;line-height:1.5}.pd83 strong{font-size:15px;color:#0f172a}
+.pd83>p{margin:auto 0 0;display:flex;justify-content:space-between;align-items:center;gap:6px;padding-top:6px}.pd83 em{font-style:normal;font-weight:800;color:#9a3412}
+.pd83 button,.ac83 button,.cs83 button{border:1px solid #16324F;background:#fff;color:#16324F;border-radius:9px;padding:6px 12px;font-weight:700;cursor:pointer;min-height:34px}
+.pd83 button.p,.ac83 button.p,.cs83 button.p{background:#16324F;color:#fff}.pd83 button[disabled]{opacity:.45;cursor:default}
+.pd83.mod{border-top:3px solid #3b82f6}.pd83.inv{border-top:3px solid #f59e0b}.pd83.str{border-top:3px solid #22c55e}.pd83.ess{border-top:3px solid #a855f7}
+.pd83.r83 .h83{display:flex;justify-content:space-between;align-items:center;margin:0;padding:0}
+.sx83{overflow-x:auto;margin-bottom:10px}
+.t83{width:100%;border-collapse:collapse;font-size:12.5px}.t83 th,.t83 td{border:1px solid #dbe2ea;padding:7px 8px;text-align:center;vertical-align:middle;line-height:1.45}
+.t83 thead th{background:#16324F;color:#fff}.t83 tbody th{background:#eef2f7;color:#16324F;white-space:nowrap}.t83 td.b83{color:#1d4ed8;font-weight:600}
+.wn83{background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:9px 12px;color:#7c2d12;margin:0 0 10px;font-size:12.5px}
+.mk83 h4{margin:10px 0 6px;color:#16324F}
+.ac83{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;margin:8px 0}
+.cu83{border:1px solid #dbe2ea;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.cu83 label{display:grid;grid-template-columns:90px minmax(0,1fr) 80px;gap:8px;align-items:center}.cu83 select{padding:6px;border:1px solid #cbd5e1;border-radius:8px}.cu83 em{font-style:normal;text-align:right;color:#475569}
+.sm83{text-align:right;margin:4px 0}.sm83 b{font-size:17px;color:#9a3412;margin-left:6px}
+.cs83{border:2px solid #16324F;border-radius:12px;padding:12px;margin:10px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.cs83>b,.cs83>p{grid-column:1/-1;margin:0}.cs83 label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:12.5px;color:#334155}
+.cs83 input,.cs83 select,.cs83 textarea{border:1px solid #cbd5e1;border-radius:8px;padding:7px;font:inherit}.cs83 .ok83{background:#dcfce7;color:#14532d;border-radius:8px;padding:8px}
+@media (max-width:640px){.cu83 label{grid-template-columns:70px minmax(0,1fr)}.cu83 em{display:none}}
+#lpRail .rg83 [data-rl=rpt]:not(.on83){background:transparent!important;color:inherit!important;box-shadow:none!important}
+#lpRail .rg83 [data-rl=rpt]:not(.on83) span{color:inherit!important}#lpRail .rg83 [data-rl=rpt]:not(.on83) svg{stroke:currentColor!important}
+
 </style>
 </head>
 <body>
@@ -1775,7 +1832,7 @@ body.busy82 #mvW::after{content:'';position:absolute;inset:0;background:rgba(15,
 
 <button id="barTog" hidden>메뉴 접기 ▼</button>
 <div id="panel" class="glass"></div>
-<nav id="gbar"><button data-g="map" id="gMap"><b>🗺</b>지도</button><button data-g="shade" id="gShade"><b>📷</b>음영 분석</button><button id="gSet"><b>⚙</b>설정·도움말<small class="gver">V8.2</small></button></nav>
+<nav id="gbar"><button data-g="map" id="gMap"><b>🗺</b>지도</button><button data-g="shade" id="gShade"><b>📷</b>음영 분석</button><button id="gSet"><b>⚙</b>설정·도움말<small class="gver">V8.3</small></button></nav>
 <div id="toast" class="glass"></div>
 
 <div id="start"><div class="in" id="help"></div></div>
@@ -2613,7 +2670,7 @@ function estHtml(x){const y=st.mapLy||{};let h=`<details open><summary>추정 �
   h+=`<table class="ft wr"><tr><th>구분</th><th>필지에서</th><th>이름</th><th>신뢰도</th></tr>${row('main','간선도로 (추정 간선)','낮음')}${row('sub','이면도로 (추정 분기)','낮음')}${row('osm','등록된 전력선(오픈스트리트맵)','중간')}${row('pole','등록된 전주(오픈스트리트맵)','중간')}</table>
   <p class="src">거리는 지금 지도 화면 주변에 불러온 자료 기준 필지 경계에서의 최단 직선거리입니다. 도로에 배전선이 없거나, 도로가 아닌 곳으로 선이 지나는 경우가 많아 <b>실제와 다를 수 있습니다</b>. 실제 접속 선로·거리는 현장 전주 확인(전주 번호표)과 한전 사업소 상담으로 확인하세요.</p></details>`;
   return h}
-const APPV='V8.2';
+const APPV='V8.3';
 // ================= V3.0~V3.1 PC 전용: 밝은 디자인 · 필지 목록 · 체크리스트 · 설치 가능 면적 · 검토 보고서 =================
 const isPC=()=>document.body.classList.contains('pc');
 const EDGE=()=>+st.edge>=0&&st.edge!==''&&st.edge!=null?+st.edge:3, ANNEX=()=>+st.annex>=0&&st.annex!=null?+st.annex:20;
@@ -6194,7 +6251,7 @@ dwaPanel=(f=>function(){const r=f.apply(this,arguments);try{const go=document.qu
 // (V5.7-10) 토지 검토 메뉴: 패널 위쪽 탭 [검색][토지][건물][조례][선로] + 선택 필지 제목줄, 왼쪽은 도구·분석·체크·보고서
 MV.tab6=null;
 function tb7Html(){const s=(()=>{try{return site()}catch(e){return null}})(),n=MV.sel.length;let t='';if(s){try{road6(s)}catch(e){}const rd=MV.road6&&MV.road6[s.pnu];t=`<div class="tt7"><b>${esc(addr6(s))}${n>1?` 외 ${n-1}필지`:''}</b>${rd&&rd!=='-'?`<small>${esc(rd)}</small>`:''}</div>`}
-  const cur=MV.lpv==='list'?'q':MV.tab6==='bld'?'bld':MV.tab;return t+`<div class="tb7">${[['q','검색'],['info','토지'],['bld','건물'],['sol','조례'],['grid','선로']].map(([k,m])=>`<button data-tb7="${k}" class="${cur===k?'on':''}">${m}${k==='q'&&n?` <b>${n}</b>`:''}</button>`).join('')}</div>`}
+  const cur=MV.lpv==='list'?'q':MV.tab6==='bld'?'bld':MV.tab;return t+`<div class="tb7">${[['sum','검토 결과'],['q','필지'],['info','토지'],['bld','건물'],['sol','조례'],['grid','선로']].map(([k,m])=>`<button data-tb7="${k}" class="${cur===k?'on':''}">${m}${k==='q'&&n?` <b>${n}</b>`:''}</button>`).join('')}</div>`}
 function tb7Sync(){if(!isPC())return;const h=tb7Html();const a=document.querySelector('#mvList .lph');if(a){let x=$('tbL7');if(!x){x=document.createElement('div');x.id='tbL7';a.after(x)}x.innerHTML=h}const b=$('lpHd');if(b&&MV.tab6==='bld'&&MV.tab==='info'){const ss=(()=>{try{return site()}catch(e){return null}})();b.innerHTML=`${bic('home',17)} 건물<small>${ss?esc(ss.no):''}</small>`}if(b){let y=$('tbT7');if(!y){y=document.createElement('div');y.id='tbT7';b.after(y)}y.innerHTML=h}}
 lpSync=(f=>function(){const r=f.apply(this,arguments);try{tb7Sync()}catch(e){}return r})(lpSync);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tb7]');if(!b)return;e.stopPropagation();e.preventDefault();const k=b.dataset.tb7;
@@ -6253,7 +6310,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 // (V5.7-10 → V5.8-3·9) 제목줄: 같은 틀 + 검토 대상 배지, 패널 머리 글자 「검색」
 tb7Html=function(){const s=(()=>{try{return site()}catch(e){return null}})(),n=MV.sel.length;let t='';if(s){try{road6(s)}catch(e){}const rd=MV.road6&&MV.road6[s.pnu];
     t=`<div class="tt7"><div class="tt8"><b>${esc(addr6(s))}${n>1?` 외 ${n-1}필지`:''}</b>${rd&&rd!=='-'?`<small>${esc(rd)}</small>`:''}</div><span class="tgb8" title="검토 대상 바꾸기">${['land','bld'].map(k=>`<button data-tg8="${k}" class="${tg8()===k?'on':''}">${tgNm8(k)}</button>`).join('')}</span></div>`}
-  const cur=MV.le8?'':MV.lpv==='list'?'q':MV.tab6==='bld'?'bld':MV.tab;return t+`<div class="tb7">${[['q','검색'],['info','토지'],['bld','건물'],['sol','조례'],['grid','선로']].map(([k,m])=>`<button data-tb7="${k}" class="${cur===k?'on':''}">${m}${k==='q'&&n?` <b>${n}</b>`:''}</button>`).join('')}</div>`};
+  const cur=MV.le8?'':MV.lpv==='list'?'q':MV.tab6==='bld'?'bld':MV.tab;return t+`<div class="tb7">${[['sum','검토 결과'],['q','필지'],['info','토지'],['bld','건물'],['sol','조례'],['grid','선로']].map(([k,m])=>`<button data-tb7="${k}" class="${cur===k?'on':''}">${m}${k==='q'&&n?` <b>${n}</b>`:''}</button>`).join('')}</div>`};
 tb7Sync=(f=>function(){const r=f.apply(this,arguments);try{if(isPC()){const b=$('lpHd');if(b)b.innerHTML=`${bic('pin',16)} ${MV.le8?'토지 배치 수정':'검색'}`}}catch(e){}return r})(tb7Sync);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tb7]');if(b&&MV.le8)le8Close(true)},true);
 // (V5.8-3) 검색 탭: 최근 검색은 주소 입력칸을 누를 때만, 예전 검색어 지움
@@ -8887,10 +8944,10 @@ function rail82(){const R=$('lpRail');if(!R||R.dataset.g82)return;const q=k=>R.q
 railBuild=(f=>function(){const r=f.apply(this,arguments);try{rail82()}catch(e){console.warn('rail82',e)}return r})(railBuild);
 railGo=(f=>function(k){if(k==='chk')k='sum';if(k==='rg82'){rg82Open();return}return f.call(this,k)})(railGo);
 mapSum=(f=>function(){if(MV.tab==='chk')MV.tab='sum';const r=f.apply(this,arguments);try{rs82Inject()}catch(e){console.warn('rs82',e)}try{rail82();gbar82()}catch(e){}return r})(mapSum);
-function gbar82(){const g=$('gbar'),m=$('gMap');if(!g||!m||$('gRes82'))return;m.insertAdjacentHTML('afterend','<button id="gRes82" title="일사 자원·발전·전기 사용·판매 단가"><b>☀</b>자원</button><button id="gMkt82" title="마켓(준비 중)"><b>🛒</b>마켓</button>')}
+function gbar82(){const g=$('gbar'),m=$('gMap');if(!g||!m||$('gRes82'))return;m.insertAdjacentHTML('afterend','<button id="gRes82" title="자원 — 주변 발전소·인구·전력망·일사 등 받은 자료 모아 보기"><b>☀</b>자원</button><button id="gMkt82" title="마켓 — 금융·기자재·시공·보험·운영 서비스(가상 화면)"><b>🛒</b>마켓</button>')}
 window.addEventListener('click',e=>{const t=e.target;if(!t.closest||MV.busy82)return;
-  if(t.closest('#gRes82')){e.stopImmediatePropagation();e.preventDefault();if(!MV.sel.length){toast('필지를 먼저 고르세요',1500);return}res81Open();return}
-  if(t.closest('#gMkt82')){e.stopImmediatePropagation();e.preventDefault();wd78('🛒 마켓','<div class="mk82"><b>준비 중인 기능입니다</b><p>부지·발전소 거래, 자재·시공 견적 등 마켓 기능은 다음 버전에서 추가할 예정입니다.</p></div>');return}},true);
+  if(t.closest('#gRes82')){e.stopImmediatePropagation();e.preventDefault();rsOpen83();return}
+  if(t.closest('#gMkt82')){e.stopImmediatePropagation();e.preventDefault();mkOpen83();return}},true);
 // 검토 결과 = 분석 + 체크 통합: 검토 상태 → 설치 가능성 판정 → 업무 순서별 상세(기존 분석) → 주변 인구
 function rs82Inject(){const el=$('mvB');if(!el||MV.tab!=='sum'||!MV.sel.length)return;if(isPC()&&MV.lpv!=='tab')return;const old=el.querySelector('.rs82');if(old)old.remove();
   const lp=MV.last&&MV.par.get(MV.last);const d=document.createElement('div');d.className='rs82';let jd='';
@@ -9031,6 +9088,128 @@ slgOf=(f=>async function(){try{if(flatAll9()){const k=MV.sel.slice().sort().join
 // 평탄화로 건너뛴 경사 격자는 「조회 실패」로 세지 않음
 rvFails=(f=>function(){const r=f.apply(this,arguments);return Array.isArray(r)?r.filter(x=>!/평탄화/.test(JSON.stringify(x))):r})(rvFails);
 
+// ===== V8.3 =====
+// (V8.3-1) 지도 이동 중 조회 줄이기: 손을 떼고 0.6초 멈춘 뒤에만 조회 · 받은 범위는 다시 안 받음 · 건물 윤곽도 멈춘 뒤
+MV.md83=0;MV.bb83=[];
+mapDraw=(f=>function(){const k=MV.lat.toFixed(6)+','+MV.lon.toFixed(6)+','+MV.z;if(k!==MV.mk83){MV.mk83=k;MV.md83=performance.now()}return f.apply(this,arguments)})(mapDraw);
+function idle83(){return !MV.pd68&&!MV.drag&&!MV.pin&&performance.now()-MV.md83>=600}
+function vb83(){const[w,h]=mapSize(),c=wpx(MV.lat,MV.lon,MV.z),a=unw(c[0]-w/2,c[1]-h/2,MV.z),b=unw(c[0]+w/2,c[1]+h/2,MV.z);return[Math.min(a[1],b[1]),Math.min(a[0],b[0]),Math.max(a[1],b[1]),Math.max(a[0],b[0])]}
+function in83(v){return MV.bb83.some(B=>v[0]>=B[0]&&v[1]>=B[1]&&v[2]<=B[2]&&v[3]<=B[3])}
+mapLoad=(f=>function(){const self=this,args=arguments;clearTimeout(MV.ml83);
+  const run=()=>{if(!MV.on)return;if(!idle83()){MV.ml83=setTimeout(run,250);return}
+    if(MV.par.size<(MV.pz83||0)){MV.bb83=[];MV.pz83=0}if(MV.z>=17&&st.vwKey&&!LAND.demo){const v=vb83();if(in83(v)){MV.msg='';try{osmLoad()}catch(e){}if(MV.pc82){clearTimeout(MV.pcT82);MV.pcT82=setTimeout(pc82Load,100)}return}
+      const r=f.apply(self,args);setTimeout(()=>{if(!/실패|오류|못/.test(MV.msg||'')){MV.bb83.push(v);if(MV.bb83.length>40)MV.bb83.shift()}MV.pz83=MV.par.size},2500);return r}
+    return f.apply(self,args)};
+  MV.ml83=setTimeout(run,250)})(mapLoad);
+bvLoad=(f=>function(){if(!idle83()){clearTimeout(MV.bvTm);MV.bvTm=setTimeout(bvLoad,300);return}return f.apply(this,arguments)})(bvLoad);
+
+// (V8.3-9) 필지 번호·면적 표시를 모듈보다 위에: 필지 그림에서는 빼고, 지도를 다 그린 뒤 맨 위에 그림
+drawSel=(f=>function(g,S){st.lgOff=st.lgOff||{};const had=Object.prototype.hasOwnProperty.call(st.lgOff,'lbl'),o=st.lgOff.lbl;st.lgOff.lbl=true;try{return f.apply(this,arguments)}finally{if(had)st.lgOff.lbl=o;else delete st.lgOff.lbl;MV.lb83={g,S}}})(drawSel);
+function lbl83(){const o=MV.lb83;MV.lb83=null;if(!o||!MV.sel.length||MV.z<15||!lgOn('lbl'))return;const{g,S}=o,u=st.unit||'py',SS=MV.sel.map(k=>MV.par.get(k)).filter(Boolean);g.save();
+  SS.forEach((q,i)=>{const[a,b]=S(lblPt(q)),t=u==='py'?fk(py(q.area))+'평':fk(q.area)+'m²';g.font='600 12px sans-serif';const w=g.measureText(t).width+30,hh=22,x0=a-w/2,y0=b-hh/2;
+    g.fillStyle='#fff';g.strokeStyle='#2563eb';g.lineWidth=1.2;g.beginPath();g.roundRect?g.roundRect(x0,y0,w,hh,11):g.rect(x0,y0,w,hh);g.fill();g.stroke();
+    g.beginPath();g.arc(x0+11,b,8,0,7);g.fillStyle='#2563eb';g.fill();g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font='700 11px sans-serif';g.fillText(String(i+1),x0+11,b+0.5);
+    g.fillStyle='#1e293b';g.font='600 12px sans-serif';g.textAlign='left';g.fillText(t,x0+23,b+0.5);g.textBaseline='alphabetic'});g.restore()}
+mapDraw=(f=>function(){MV.lb83=null;const r=f.apply(this,arguments);try{lbl83()}catch(e){}return r})(mapDraw);
+
+// (V8.3-5) 첫 지번에서 500 m 넘는 지번 → 묻고 새로 시작
+function dist83(p,q){const a=cen(p.rings[0]),b=cen(q.rings[0]),k=111320;return Math.hypot((a[0]-b[0])*k*Math.cos(a[1]*R),(a[1]-b[1])*k)}
+function hit83(cx,cy){const[w,h]=mapSize(),c=wpx(MV.lat,MV.lon,MV.z),ll=unw(c[0]-w/2+cx,c[1]-h/2+cy,MV.z),pt=[ll[1],ll[0]];return[...MV.par.values()].find(q=>q.rings.some(rg=>pip(pt,rg)))||null}
+mapTap=(f=>function(cx,cy){try{if(MV.on&&MV.sel.length&&!MV.le9&&!MV.busy82&&!(MV.rg82&&MV.rg82.on)&&!(MV.mtool&&$('msBar')&&!$('msBar').hidden)){const x=hit83(cx,cy),f0=MV.par.get(MV.sel[0]);
+  if(x&&f0&&!MV.sel.includes(x.pnu)){const d=dist83(f0,x);if(d>500){far83(cx,cy,x,d);return}}}}catch(e){console.warn('far83',e)}return f.apply(this,arguments)})(mapTap);
+function far83(cx,cy,x,d){let o=$('fd83');if(!o){o=document.createElement('div');o.id='fd83';document.body.appendChild(o)}const done=cfOk()||rvOk();
+  o.innerHTML=`<div class="fd83b" role="dialog" aria-modal="true"><b>첫 지번에서 500 m를 넘습니다</b><p>${esc(x.no)}은(는) 첫 지번 ${esc((MV.par.get(MV.sel[0])||{}).no||'')}에서 약 ${fk(Math.round(d))} m 떨어져 있습니다.<br>선택을 지우고 이 지번부터 다시 시작할까요?${done?'<br><em>확정·검토 결과와 배치도 처음 상태로 돌아갑니다.</em>':''}</p><div class="fd83a"><button data-fd83="x">취소</button><button data-fd83="ok" class="p">새로 시작</button></div></div>`;o.hidden=false;
+  o.onclick=e=>{const b=e.target.closest('[data-fd83]');if(!b&&e.target!==o)return;o.hidden=true;if(!b||b.dataset.fd83!=='ok')return;
+    MV.sel=[];MV.last=null;MV.cf82=null;MV.rvKey=null;MV.rptAf82=null;try{rg82Close()}catch(er){}mapTap(cx,cy);toast('새로 시작했습니다',1400)}}
+rg82Apply=(f=>async function(P){const before=MV.sel.slice(),r=await f.apply(this,arguments);try{const add=MV.sel.filter(k=>!before.includes(k));if(!add.length)return r;
+  let a0=before.length?MV.par.get(before[0]):null;if(!a0){const c=P.reduce((s,p)=>[s[0]+p[0]/P.length,s[1]+p[1]/P.length],[0,0]);a0=add.map(k=>MV.par.get(k)).filter(Boolean).sort((p,q)=>dist83({rings:[[c,c,c]]},p)-dist83({rings:[[c,c,c]]},q))[0]}
+  if(!a0)return r;const far=add.filter(k=>{const q=MV.par.get(k);return q&&q!==a0&&dist83(a0,q)>500});if(far.length){MV.sel=MV.sel.filter(k=>!far.includes(k));if(!MV.sel.includes(MV.last))MV.last=MV.sel.at(-1)||null;mapDraw();mapSum();toast(`${far.length}필지 제외 — 첫 지번에서 500 m 초과`,2600)}}catch(e){console.warn('rg83',e)}return r})(rg82Apply);
+
+// (V8.3-2) 확정 전에는 지도 도구(내 위치·지도·범위 선택·측정·부지 경사)만 — 나머지는 흐리게 + 안내
+const OK83=['me','ly','rg82','ms','sl10','logo','rf','rs'];
+function pre83(){return MV.sel.length>0&&!cfOk()&&!rvOk()}
+function blk83(){toast(MV.sel.length?'먼저 「확정」해 주세요':'필지를 먼저 고르세요',1600);const b=document.querySelector('#bb8 [data-bb8=cf82]');if(b){b.classList.remove('pl83');void b.offsetWidth;b.classList.add('pl83')}}
+lay82=function(k){if(!cfOk()){blk83();return}if(k==='v3')railGo('v3');else if(k==='ed'||k==='lay'){const b=document.querySelector('[data-bb8=ed]');if(b)b.click()}else railGo(k)};
+window.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest||MV.busy82)return;let b;
+  if((b=t.closest('#lpRail [data-rl]'))&&!OK83.includes(b.dataset.rl)&&(pre83()||!MV.sel.length)){e.stopImmediatePropagation();e.preventDefault();blk83();return}
+  if(pre83()&&(b=t.closest('#mvH [data-mt],[data-tb7],[data-rt83],[data-bb8=ed],[data-bb8=rv],#mvRpt'))&&!(b.dataset.mt==='info'||b.dataset.tb7==='q')){e.stopImmediatePropagation();e.preventDefault();blk83();return}},true);
+
+// (V8.3-3·4) 왼쪽 메뉴: 1그룹 내 위치·지도·범위 선택·측정·부지 경사 / 2그룹 2D·3D 배치 / 3그룹 검토 결과·보고서 — 누르면 켜고 다시 누르면 끄고 창 닫기
+const G83=[['지도',['me','ly','rg82','ms','sl10'],'g1'],['배치',['d210','v3'],'g2'],['결과',['sum','rpt'],'g3']];
+function act83(k){try{switch(k){case'ly':{const l=$('mvLy');return !!(l&&!l.hidden)}case'rg82':return !!$('rg82b');case'ms':{const b=$('msBar');return !!(b&&!b.hidden)}
+  case'sl10':{const w=$('sl10');return !!(w&&!w.hidden)}case'd210':return !!MV.le9;case'v3':{const v=$('v3d'),d=$('dwa');return !!(v&&!v.hidden)||!!(d&&!d.hidden&&DWA&&DWA.rt==='3d')}
+  case'sum':return isPC()&&!MV.lpc&&MV.sel.length>0&&!pre83()&&((MV.lpv==='tab'||MV.lpv==='list'&&!!MV.rs83));default:return false}}catch(e){return false}}
+function off83(k){try{switch(k){case'ly':{const l=$('mvLy');if(l)l.hidden=true;lpSync();break}case'rg82':rg82Close();break;case'ms':MV.mtool=null;$('msBar').hidden=true;MV.ms={pts:[]};mapDraw();break;
+  case'sl10':{try{sl76Off()}catch(e){const w=$('sl10');if(w)w.hidden=true}break}case'd210':le9Close();break;case'v3':{const v=$('v3d');if(v)v.hidden=true;const x=document.querySelector('#dwa [data-dwx],#dwaX');break}
+  case'sum':MV.lpc=true;MV.rs83=0;lpSync();setTimeout(()=>{mapDraw();mapLoad()},0);break}}catch(e){console.warn('off83',e)}rl83()}
+function rail83(){const R=$('lpRail');if(!R||!R.querySelector('[data-rl=sum]'))return;if(R.dataset.g83!=='1'){R.dataset.g83='1';
+  const q=k=>R.querySelector(`[data-rl="${k}"]`);R.querySelectorAll('.rg82').forEach(d=>d.classList.add('rg82x'));
+  const lg=R.querySelector('.rlg');let prev=lg;G83.forEach(([nm,L,c],i)=>{let d=R.querySelector('.rg83.'+c);if(!d){d=document.createElement('div');d.className='rg83 '+c+(i===0?' rgrp':'');d.dataset.r10=1;d.innerHTML=`<small class="rgl83">${nm}</small>`;if(prev)prev.after(d);else R.prepend(d)}prev=d;L.forEach(k=>{const b=q(k);if(b)d.appendChild(b)})});
+  const sl=q('sl10');if(sl){const sp=sl.querySelector('span');if(sp)sp.textContent='부지 경사'}const sm=q('sum');if(sm){const sp=sm.querySelector('span');if(sp)sp.textContent='검토 결과'}
+  ['q','list','info','sol','grid','chk','res81'].forEach(k=>{const b=q(k);if(b)b.classList.add('hid83')});R.querySelectorAll('.rg82x').forEach(d=>{if(!d.querySelector('[data-rl]:not(.hid83)'))d.classList.add('hid83')})}
+  rl83()}
+function rl83(){const pre=pre83(),ns=!MV.sel.length;document.body.classList.toggle('pre83',pre);const R=$('lpRail');if(!R)return;R.querySelectorAll('.rg83 [data-rl]').forEach(b=>{const k=b.dataset.rl;b.classList.toggle('on83',act83(k));b.classList.toggle('dis83',!OK83.includes(k)&&(pre||ns))})}
+window.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('#lpRail .rg83 [data-rl]');if(!b||MV.busy82)return;const k=b.dataset.rl;if(act83(k)){e.stopImmediatePropagation();e.preventDefault();off83(k);return}
+  if(k==='sum'&&isPC()&&MV.sel.length){e.stopImmediatePropagation();e.preventDefault();MV.lpc=false;MV.rs83=1;MV.lpv='tab';MV.tab='sum';MV.tab6=null;lpSync();mapSum();setTimeout(()=>{mapDraw();mapLoad()},0)}setTimeout(rl83,60);setTimeout(rl83,400)},true);
+railBuild=(f=>function(){const r=f.apply(this,arguments);try{rail83()}catch(e){console.warn('rail83',e)}return r})(railBuild);
+lpSync=(f=>function(){const r=f.apply(this,arguments);try{rl83()}catch(e){}return r})(lpSync);
+setInterval(()=>{try{if(MV.on)rl83()}catch(e){}},500);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tb7]');if(b&&!pre83())MV.rs83=1;else if(e.target.closest&&e.target.closest('#lpRail [data-rl=me],#lpRail [data-rl=ly]'))MV.rs83=0},true);
+// 검토 결과 창 안 탭(패널 위 탭 줄에 「검토 결과」 추가 · 「검색」→「필지」): 확정 전에는 「필지」만
+// (V8.3-7) 마켓 — 가상 화면(예시)
+const MK83={tab:'home',fin:'bank',eq:'all',tk:'std'};
+const MKT83=[['home','마켓 홈'],['fin','금융'],['eq','기자재'],['con','시공'],['tk','턴키 패키지'],['ins','보험'],['op','운영 서비스']];
+const MKB83=[['상품명','○○○','○○○','○○○'],['지역','해당 발전소 취급지점 소재 시·도에 위치','대표이사·회사 본점 소재가 취급지점 소재 도 내','지역별 취급 기준'],['조건','REC 계약 체결 선조건','준공 후 취급(시공사 평가에 따라 기성)','준공 조건부, 준공 후 RPS 입찰 선정'],['대출금액','공사비의 70%(취급 대출 한도액)','공사비의 80%(감평액 토지 + 공사비)','공사비의 90%'],['대출금리','4.4~4.9%(6개월 변동, 감평액, 대출 만기, 신용도)','4.1~4.5%(1년 변동, 감평액, 신용도)','4.5~4.9%(1년 변동금리, 신용도)'],['대출기간','10~15년(거치기간 포함)','8~10년','15~20년'],['상환방식','원금균등분할상환','원금균등분할상환','원금균등분할상환'],['거치기간','6개월~36개월','3~12개월','3~12개월'],['기성조건','50%, 30%, 20%','30%, 50%, 20%','기성 불가'],['담보','토지·건물·시설물 후취 담보권 취득','토지·건물 후취 담보권 취득','근저당 / 신탁'],['보증서','대표이사 및 대주주 보증','대표이사 및 대주주 보증','대표이사 및 대주주 보증, 신보 또는 기보 보증서(보증료 별도)'],['보험','화재 및 재산종합(기관기계)보험','화재 및 재산종합(기관기계)보험','화재 및 재산종합(기관기계)보험'],['취급수수료','1%(신용우수·개인법인 0.7%)','1%(신용우수·개인법인 0.7%)','1%(신용우수·개인법인 0.7%)'],['중도상환수수료','3년 이내 1.4~1.5%(잔여일수) / 3년 이후 없음','3년 이내 1.3~1.5%(잔여일수) / 3년 이후 없음','3년 이내 1.4~1.5%(잔여일수) / 3년 이후 없음'],['특이사항','발전량 보증, 시공사 자금보충확약 또는 근보증','하자 보증, 효율 보증','하자 보증, 효율 보증'],['지급방법','원금 및 이자 제외 후 지급','원금 및 이자 제외 후 지급','원금 및 이자 제외 후 지급']];
+const MKP83=[['상품명','○○○','○○○'],['지역','지역 무관','지역 무관'],['조건','REC 계약 선 체결 / 시공사 적격 심사','REC 계약 선 체결, 준공 후 1년 내 REC 계약 / 시공사 적격 심사'],['대출금액','현금 흐름 고려 공사비의 90%','현금 흐름 고려 공사비의 90%'],['대출금리','만기 15년 4.7, 15년 초과 4.9% / 고정금리','만기 15년 4.7, 15년 초과 4.9% / 고정금리'],['대출기간','10~15년','8~10년'],['상환방식','원리금 불균등 분할상환','원리금 불균등 분할상환'],['거치기간','3~12개월 / 거치기간 포함 상환기간 18년 내','3~12개월 / 거치기간 포함 상환기간 18년 내'],['기성조건','50%, 30%, 20%','30%, 50%, 20%'],['담보','토지, 발전소 근저당 / 임대 시 토지 선순위 지상권 설정','토지, 발전소 근저당 / 임대 시 토지 선순위 지상권 설정'],['보증서','대표자 보증','대표자 보증'],['보험','화재 및 재산종합(기관기계)보험','화재 및 재산종합(기관기계)보험'],['보험료','건설보험, 운영보험(CMI)','100 kW당 30만 원 정도'],['취급수수료','1%(신용우수·개인법인 0.7%)','1%(신용우수·개인법인 0.7%)'],['중도상환수수료','3년 이내 2% / 3년 이후 1%','3년 이내 2% / 3년 이후 1%'],['자문 수수료','회계, 법률, 근저당, 기술실사, 금융 수수료 1~2%','회계, 법률, 근저당, 기술실사, 금융 수수료 1~2%'],['DSRA(적립금)','1분기 원금, 이자','1분기 원금, 이자'],['배당조건','약정서 배당조건, DSCR 1.4배','약정서 배당조건, DSCR 1.4배'],['특이사항','발전량 보증, 시공사 자금보충확약 또는 근보증','발전량 보증, 효율 보증, 유지보수업체 위탁, 상환적립금']];
+const MKR83=[['투자대상','태양광 및 ESS 설비를 설치하고 운영하는 회사의 자본 및 대출채권'],['EPC(시공사)','국내외 10 MW 이상 태양광발전소·ESS 시공 실적 · BBB 이상 신용등급 또는 동등 조건'],['O&M(관리운영사)','BBB 이상 신용등급 또는 동등 조건 · 국내외 10 MW 이상 시공·관리운영 실적 · 기존 관리운영사 연임 가능'],['REC(공급인증서)','기간 내 공급인증서 매매계약 체결 조건'],['주요 계약 필수조건','EPC·O&M: 발전시간 또는 시스템 종합효율 보장 · REC: 단일가(SMP+REC) 또는 REC 고정가 계약 · 시공사 자금보충 약정']];
+const MKV83=[['사업주 개인','대출 주체·책임','프로젝트 회사'],['사업주 개인 신용·재산 담보','담보','발전 사업의 현금흐름 담보'],['사업주 단독 리스크','사업주 리스크','사업 참여자들과 리스크 분산'],['사업비의 60~70%','대출 규모','사업비의 80~90%'],['준공 후 발전소 운영 중에 지급','대출금 지급 시기','착공 준비가 완료된 후 지급'],['변동 금리','금리 조건','고정 금리'],['토지 매입 필수','대출 조건','토지 매입·임대 모두 가능']];
+const MKE83=[['mod','모듈','단결정 양면 모듈 (예시 M-1)','출력 550~600 W급 · 효율 21~22%급 · 제품 보증 12년 · 출력 보증 25~30년'],['mod','모듈','단결정 단면 모듈 (예시 M-2)','출력 450~550 W급 · KS 인증 · 지붕형 적합'],['inv','인버터','3상 계통연계형 50 kW (예시 I-1)','최대 효율 98%대 · MPPT 다수 · 원격 감시 통신'],['inv','인버터','3상 계통연계형 100 kW (예시 I-2)','중규모 지상형 · 옥외형 외함 · KS 인증'],['str','구조물','고정식 지상 구조물 (예시 S-1)','용융아연도금 강재 · 경사 고정 · 구조 계산서 제공'],['str','구조물','경사 가변식 구조물 (예시 S-2)','계절별 경사 조정 · 수동 조정형'],['str','구조물','지붕 부착형 구조물 (예시 S-3)','샌드위치 패널·금속 지붕용 · 방수 처리 포함'],['ess','ESS','PCS + 배터리 패키지 (예시 E-1)','PV 연계형 · 충방전 관리 · 소방 안전 기준 확인 필요']];
+function kwS83(){try{const k=kw9();return k>0?kwmw8(k):''}catch(e){return''}}
+function site83(){const s=MV.sel.map(k=>MV.par.get(k)).filter(Boolean);if(!s.length)return'확정 부지 없음 — 지도에서 필지를 고르고 「확정」하면 견적·대출 한도에 자동 반영';const A=s.reduce((a,q)=>a+q.area,0);return`${esc(s[0].no)}${s.length>1?` 외 ${s.length-1}필지`:''} · ${fk(A)} m²${kwS83()?' · 개략 '+kwS83():''}${cfOk()?'':' · 확정 전'}`}
+function tb83(h,R,w){return`<div class="sx83"><table class="t83"${w?` style="min-width:${w}px"`:''}><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${R.map(r=>`<tr><th>${r[0]}</th>${r.slice(1).map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
+function pl83(L,cur,key){return`<div class="pl83w">${L.map(([k,n])=>`<button data-mk83="${key}:${k}" class="${cur===k?'on':''}">${n}</button>`).join('')}</div>`}
+function mkHtml83(){const T=MK83.tab;let h=`<div class="mk83"><p class="mk83n"><span>가상 화면(예시)</span> 실제 금융사·업체·상품이 아닙니다 · 확정 부지: ${site83()}</p>${pl83(MKT83,T,'tab')}`;
+  if(T==='home')h+=`<div class="cg83">${[['fin','금융','태양광 대출 · PF 대출','은행·금융사별 시설자금 대출과 PF 대출 조건 비교'],['eq','기자재','모듈 · 인버터 · 구조물 · ESS','사양·인증으로 고르고 견적에 담기'],['con','시공','시공 마켓','인허가·토목·전기·계통 연계 공정별 시공사 비교'],['tk','턴키 패키지','전체 시공·준공 상품','용량별 표준 패키지 · 맞춤형 견적'],['ins','보험','보험 비교','조립·재산종합·날씨·성능보증보험'],['op','운영 서비스','안전관리 · 통신 · 유지보수','준공 후 안전관리대행·모니터링·O&M']].map(([k,t,n,d])=>`<button class="cd83" data-mk83="tab:${k}"><small>${t}</small><b>${n}</b><span>${d}</span></button>`).join('')}</div>`;
+  if(T==='fin'){h+=pl83([['bank','태양광 대출 · 금융사별'],['pf','PF 대출 비교'],['vs','금융권 vs PF']],MK83.fin,'fin')+`<p class="wn83">모든 대출 상품은 발전사업자의 책임이므로 신중히 결정하셔야 합니다. 아래 조건은 예시이며 실제 조건은 금융사 심사로 정해집니다.</p>`;
+    if(MK83.fin==='bank')h+=tb83(['구분','A 금융사(예시)','B 금융사(예시)','C 금융사(예시)'],MKB83,760);
+    if(MK83.fin==='pf')h+=tb83(['구분','A 금융사(예시)','B 금융사(예시)'],MKP83,560)+`<h4>PF 참여 요건</h4>`+tb83(['구분','내용'],MKR83);
+    if(MK83.fin==='vs')h+=`<div class="sx83"><table class="t83"><thead><tr><th>금융권 대출</th><th>항목</th><th>PF 대출</th></tr></thead><tbody>${MKV83.map(r=>`<tr><td>${r[0]}</td><th>${r[1]}</th><td class="b83">${r[2]}</td></tr>`).join('')}</tbody></table></div><p class="src">PF 흐름: 토지 확보 → 타당성 검토 → 인허가(자기자본) → 착공 시 PF 지급 → 준공·상업운전 후 시설자금 대출 · 필요 시 단기 브리지론</p>`;
+    h+=`<p class="ac83"><button data-mk83="cs:1" class="p">금융 상담 신청</button></p>`}
+  if(T==='eq'){h+=pl83([['all','전체'],['mod','모듈'],['inv','인버터'],['str','구조물'],['ess','ESS']],MK83.eq,'eq')+`<div class="cg83">${MKE83.filter(e=>MK83.eq==='all'||e[0]===MK83.eq).map(e=>`<div class="pd83 ${e[0]}"><small>${e[1]}</small><b>${e[2]}</b><span>${e[3]}</span><p><em>[가격]</em><button>견적에 담기</button></p></div>`).join('')}</div><p class="src">공급사·가격은 입점 후 표시 — 지금은 예시 사양</p>`}
+  if(T==='con')h+=`<div class="cg83">${[['A','인허가 대행 · 토목 · 전기 · 계통 연계'],['B','전기 · 구조물 설치 · 계통 연계'],['C','지붕형 전문 · 방수 · 구조 보강']].map(([a,s])=>`<div class="pd83"><b>${a} 시공사(예시)</b><span>지역 [지역] · 시공 실적 [MW] · 평가 [평점]</span><span>공정: ${s}</span><p><button class="p" data-mk83="cs:1">견적 요청</button></p></div>`).join('')}</div><p class="src">공정별 찾기: 인허가 대행 · 토목·부지 정지 · 구조물 설치 · 전기 공사 · 계통 연계 · 사용 전 검사 · 등록 기준(예시): 시공 실적·전기공사업 면허·하자 보증</p>`;
+  if(T==='tk'){h+=pl83([['std','표준 견적 · 패키지'],['cus','맞춤형 견적']],MK83.tk,'tk');
+    if(MK83.tk==='std')h+=`<div class="cg83">${[['100 kW 패키지','지붕·소규모 지상형','설계·측량 · 발전사업 허가 · 한전 계통 연계 신청 · 개발행위 허가 · 모듈·인버터·구조물 · 설비 공사 · 사용 전 검사 · 준공'],['500 kW 패키지','지상형 일반','100 kW 패키지 전 항목 · 수배전반 · 전기실 · 모니터링 접속반 · 1년 무상 유지보수'],['1 MW 패키지','지상형 · PF 연계','500 kW 패키지 전 항목 · PF 금융 자문 · 보험 가입 연계 · 안전관리대행 1년']].map(([a,b,c])=>`<div class="pd83"><b>${a}</b><small>${b}</small><span>${c}</span><p><em>[견적 금액]</em><button class="p" data-mk83="cs:1">상담 신청</button></p></div>`).join('')}</div>`;
+    else h+=`<div class="cu83"><p>설비 용량 · 검토 용량 <b>${kwS83()||'[kW]'}</b> · 선택 설치 용량 <b>[kW]</b></p>${[['모듈',['모듈 선택','단결정 양면 (예시 M-1)','단결정 단면 (예시 M-2)']],['인버터',['인버터 선택','50 kW (예시 I-1)','100 kW (예시 I-2)']],['구조물',['고정식','고정 가변식','맞춤 구조물','지붕 부착']],['수배전반',['분산','통합']],['전기실',['면적 선택']],['접속반',['모니터링 포함','모니터링 미포함']],['설비 공사',['태양광 설비 공사','태양광 + ESS 설비 공사']]].map(([k,o])=>`<label><b>${k}</b><select>${o.map(x=>`<option>${x}</option>`).join('')}</select><em>[금액]</em></label>`).join('')}<p class="sm83">합계 금액 <b>[합계 금액]</b></p><p class="ac83"><button>견적 저장</button><button data-mk83="cs:1">상담 신청</button><button class="p">주문 진행하기</button></p></div>`}
+  if(T==='ins')h+=tb83(['보험 종류','사업 단계','가입 원인'],[['조립보험','준비(공사 중)','공사 목적물에 발생한 사고로 인한 재물 손해'],['재산종합보험 / CMI','운영','천재지변·화재·풍수해 등 위험으로 인한 손해, 그 사고로 인한 기업 휴지(영업이익·고정비)'],['날씨보험','운영','일사량 부족으로 인한 매출 손실'],['성능보증보험(INT E&O)','운영','태양광 모듈 성능 부족으로 인한 매출 손실']])+`<h4>보험사별 비교(예시)</h4>`+tb83(['항목','A 보험사(예시)','B 보험사(예시)','C 보험사(예시)'],['연 보험료(100 kW 기준)','재물 손해 보상 한도','기업 휴지 보상 기간','자기부담금','특약(날씨·성능보증)'].map(k=>[k,'[조건]','[조건]','[조건]']),560)+`<p class="src">담보 목적물: 재물 손해(인도된 발전 설비·부속 장비) · 기업 휴지(사고로 멈춘 동안 이익 상실, 보상 기간 예: 6개월) · 보장 조건: 자기부담금·잔존물 제거·임시 철거·소규모 공사 확장·소방비용·전문가 비용·연속 사고·지진 위험 등</p><p class="ac83"><button class="p" data-mk83="cs:1">보험 견적 요청</button></p>`;
+  if(T==='op')h+=`<div class="cg83">${[['안전관리대행','전기안전관리자 선임 대행','월 정기 점검 · 점검 기록 제출 · 사고 시 긴급 출동 · 법정 검사 대응','월 요금'],['통신 · 모니터링','발전량 실시간 감시','인버터 원격 감시 · 이상 알림 · 월간 발전 보고서 · 통신 회선','월 요금'],['유지보수','O&M 정기 관리','모듈 세척 · 제초 · 정기 점검 · 하자·부품 교체 · 효율 보증 옵션','연 계약'],['에너지 절감 컨설팅','건물 에너지 분석','전력 사용 분석 · 운영 가이드 · 자가소비·ESS 연계 검토','건별']].map(([a,b,c,d])=>`<div class="pd83"><b>${a}</b><small>${b}</small><span>${c}</span><p><em>${d} [요금]</em><button data-mk83="cs:1">신청·문의</button></p></div>`).join('')}</div>`;
+  if(MK83.cs)h+=`<div class="cs83"><b>상담 신청</b>${MK83.sent?'<p class="ok83">신청을 받았습니다(가상 화면 — 실제로 보내지지 않습니다).</p>':''}<label>관심 분야<select>${MKT83.slice(1).map(t=>`<option>${t[1]}</option>`).join('')}</select></label><label>연락처<input type="tel" placeholder="010-0000-0000"></label><label>부지<input type="text" value="${esc(site83()).replace(/"/g,'&quot;')}" readonly></label><label>문의 내용<textarea rows="3" placeholder="예: 1 MW 지상형, 준공 후 대출 조건 상담"></textarea></label><p class="ac83"><button data-mk83="cs:0">닫기</button><button class="p" data-mk83="sent:1">신청하기</button></p></div>`;
+  return h+`<p class="src">모든 금융·보험 상품은 예시이며 실제 금리·한도·보험료는 금융사·보험사 심사로 정해집니다. 대출·보험 결정은 발전사업자 책임입니다.</p></div>`}
+function mkOpen83(){wd78('🛒 마켓',`<div id="mkw83">${mkHtml83()}</div>`);const o=$('cmp73');if(o)o.querySelector('.cw73').classList.add('w83')}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mk83]');if(!b)return;e.stopPropagation();e.preventDefault();const[k,v]=b.dataset.mk83.split(':');
+  if(k==='cs'){MK83.cs=v==='1';MK83.sent=false}else if(k==='sent')MK83.sent=true;else MK83[k]=v;const w=$('mkw83');if(w){w.innerHTML=mkHtml83();if(k==='cs'&&v==='1'){const c=w.querySelector('.cs83');if(c)c.scrollIntoView({block:'nearest'})}}},true);
+
+// (V8.3-8) 자원 — 앱이 받는 자료를 한곳에(가상 화면, 받은 자료만 보여 주고 새로 조회하지 않음)
+function rs83Html(){const s=site(),x=MV.last&&MV.par.get(MV.last),sel=MV.sel.length>0,ok=rvOk(),cf=cfOk();
+  const st83=(v,need)=>v?'<i class="s82 ok">받음</i>':need==='rv'?(ok?'<i class="s82 run">받는 중</i>':'<i class="s82 pre">검토 후</i>'):need==='cf'?(cf?'<i class="s82 none">없음 — 다시 열기</i>':'<i class="s82 pre">확정 후</i>'):'<i class="s82 off">준비 중</i>';
+  const P=s&&MV.pop82&&MV.pop82[s.pnu],N=s&&MV.npv&&MV.npv[s.pnu],K=x&&MV.kep&&MV.kep[x.pnu.slice(0,5)],H=s&&MV.her&&MV.her[s.pnu],E=s&&MV.eco&&MV.eco[s.pnu],T=x&&MV.trade&&Object.entries(MV.trade).filter(([k])=>k.startsWith(x.pnu.slice(0,5)+'|')).map(e=>e[1])[0],SL=x&&MV.slope&&(MV.slope[(()=>{try{return pobj(x).pnu}catch(e){return x.pnu}})()]||MV.slope[x.pnu]);
+  const C=[['pv','주변 발전소','반경 3 km 태양광 발전소 위치·용량',N&&N.list?`${N.list.length}곳`:'',st83(N&&N.list,'rv'),'검토 결과 › 선로'],
+    ['eg','건물 에너지 등급','건축물 에너지효율 등급·제로에너지 인증','',st83(null,'x'),'공공데이터 연결 준비 중'],
+    ['pop','인구','마을(통·리)·읍면동 인구·세대, 반경 추정, 지도 인구 색칠',P&&P.v&&P.v.pop?`${fk(P.v.pop)}명 · ${fk(P.v.hh||0)}세대`:'',st83(P&&P.v,'rv'),'지도 색칠 켜기'],
+    ['grid','한전 전력망','변전소·주변압기·배전선로 여유용량, 지도 전력선',K&&K.list?`선로 ${K.list.length}건`:'',st83(K&&K.list,'rv'),'지도 전력선 켜기'],
+    ['sun','일사 · 발전','월별 일사량·일조율·방위별 발전, 판매 단가','',sel?'<i class="s82 ok">계산</i>':'<i class="s82 pre">필지 선택 후</i>','자원 분석 열기'],
+    ['sl','지형 · 경사','부지 평균·최대 경사, 경사 격자',SL&&!SL.err&&SL.avg!=null?`평균 ${f1(SL.avg)}°`:'',st83(SL&&!SL.err,'cf'),'부지 경사 열기'],
+    ['eco','생태 · 환경성','생태자연도·국토환경성평가 등급',E&&!E.err?'받음':'',st83(E&&!E.err,'rv'),'검토 결과'],
+    ['her','국가유산','반경 안 국가유산·보존지역',H&&H.list?`${H.list.length}건`:'',st83(H&&H.list,'rv'),'검토 결과 › 조례'],
+    ['trade','토지 실거래가','주변 토지 거래 사례',T&&T.list?`${T.list.length}건`:'',st83(T&&T.list,'rv'),'검토 결과']];
+  return`<div class="rs83"><p class="mk83n"><span>가상 화면(예시)</span> 앱이 이미 받는 자료를 한곳에 모았습니다 · 여기서는 새로 조회하지 않습니다 · ${sel?esc((x||{}).no||'')+(MV.sel.length>1?` 외 ${MV.sel.length-1}필지`:''):'필지 미선택'}</p><div class="cg83">${C.map(([k,t,d,v,sb,a])=>`<div class="pd83 r83"><p class="h83"><b>${t}</b>${sb}</p><span>${d}</span>${v?`<strong>${v}</strong>`:''}<p><button data-rs83="${k}"${k==='eg'?' disabled':''}>${a}</button></p></div>`).join('')}</div><p class="src">「검토 후」 자료는 「확정」 → 「검토」를 하면 채워집니다. 건물 에너지 등급은 받을 수 있는 공공데이터를 확인한 뒤 연결합니다.</p></div>`}
+function rsOpen83(){wd78('☀ 자원',`<div id="rsw83">${rs83Html()}</div>`);const o=$('cmp73');if(o)o.querySelector('.cw73').classList.add('w83')}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rs83]');if(!b)return;e.stopPropagation();e.preventDefault();const k=b.dataset.rs83,cl=()=>{const o=$('cmp73');if(o)o.hidden=true};
+  if(k==='sun'){if(!MV.sel.length){toast('필지를 먼저 고르세요',1500);return}res81Open();return}
+  if(k==='pop'){MV.pc82='pop';MV.pcK82='';cl();try{pc82Load()}catch(er){}mapDraw();toast('지도에 인구 색칠을 켰습니다',1500);return}
+  if(k==='grid'){st.mapLy=st.mapLy||{};st.mapLy.pw=true;try{save()}catch(er){}cl();osmLoad();mapDraw();toast('지도에 전력선을 켰습니다(멈춘 뒤 표시)',1600);return}
+  if(k==='sl'){if(!MV.sel.length){toast('필지를 먼저 고르세요',1500);return}cl();slope10();return}
+  if(!MV.sel.length){toast('필지를 먼저 고르세요',1500);return}if(!cfOk()){cl();blk83();return}cl();MV.lpc=false;MV.lpv='tab';MV.tab=k==='pv'?'grid':k==='her'?'sol':'sum';lpSync();mapSum()},true);
+
 // ---------- V2.6 전력 시설(오픈스트리트맵, 참고용) ----------
 const OVP=window.__OVP||'https://overpass-api.de/api/interpreter';
 async function ovp(q){const r=await fetch(OVP,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q)});if(!r.ok)throw new Error('오픈스트리트맵 응답 오류 '+r.status);return r.json()}
@@ -9169,7 +9348,7 @@ function showHelp(){openSet('h')}
 const ICO={map:'<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>',cam:'<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
   search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/>',loc:'<circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',layer:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',photo:'<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/>'};
 const ico=(k,sz=20)=>`<svg class="ic" width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]}</svg>`;
-$('gMap').innerHTML=ico('map',22)+'지도';$('gShade').innerHTML=ico('cam',22)+'음영 분석';$('gSet').innerHTML=ico('gear',22)+'설정·도움말<small class="gver">V8.2</small>';$('bCam').innerHTML=ico('photo',18);
+$('gMap').innerHTML=ico('map',22)+'지도';$('gShade').innerHTML=ico('cam',22)+'음영 분석';$('gSet').innerHTML=ico('gear',22)+'설정·도움말<small class="gver">V8.3</small>';$('bCam').innerHTML=ico('photo',18);
 // D12 홈 화면 앱 설치
 let instP=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instP=e});
 function installHtml(){return isApp?'<p class="src">홈 화면 앱으로 실행 중입니다(전체 화면).</p>':`<p>${instP?'<button id="bInst" style="min-height:40px;font-weight:700">⬇ 홈 화면에 앱 설치 (전체 화면으로 사용)</button>':'크롬 오른쪽 위 <b>⋮ → 홈 화면에 추가</b>(또는 앱 설치)를 누르면 주소창 없이 전체 화면으로 쓸 수 있습니다.'}</p>`}
