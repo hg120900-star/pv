@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>태양광 현장 검토 V8.4</title>
+<title>태양광 현장 검토 V8.5</title>
 <style>
 :root{--hi:#ffe600;--sun:#ffd400;--win:#ff9f43;--sum:#6fd0ff;--obs:#ff5252}
 *{box-sizing:border-box}
@@ -1879,6 +1879,38 @@ html body.pc #lpRail .rg83 button[data-rl=rpt]:hover{background:rgba(194,65,12,.
 #cmp73 .t83 thead th{color:#fff!important;background:#16324F!important}
 #cmp73 .ct84 b,#cmp73 .ct84>p>span{color:#fff!important}
 
+
+/* ===== V8.5 ===== */
+/* V8.5-2 초대 링크 */
+.iv85s{margin:14px 0;padding:12px;border:1px solid #334155;border-radius:12px}.iv85s h3{margin:0 0 6px}.iv85s .iv85w{color:#fbbf24;font-size:12.5px;line-height:1.55}
+#iv85{position:fixed;inset:0;z-index:4000;background:rgba(15,23,42,.5);display:flex;align-items:center;justify-content:center}#iv85[hidden]{display:none}
+#iv85 .fd83b{background:#fff;border-radius:14px;padding:20px 22px;max-width:420px;width:calc(100% - 40px);color:#0f172a}#iv85 b{font-size:16px;color:#16324F}#iv85 p{font-size:13.5px;line-height:1.6;margin:10px 0 14px}
+#iv85 .fd83a{display:flex;justify-content:flex-end;gap:8px}#iv85 button{min-height:40px;padding:0 16px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;font-weight:700;cursor:pointer}#iv85 button.p{background:#16324F;color:#fff;border-color:#16324F}
+/* V8.5-1 현장 음영분석 표시 · 현장 도구 */
+#fb85{display:none;position:fixed;right:10px;top:calc(env(safe-area-inset-top,0px) + 54px);z-index:30;background:rgba(245,158,11,.92);color:#1f1300;font-weight:800;font-size:11.5px;border-radius:999px;padding:3px 12px;pointer-events:none}
+body[data-g=shade]:not(.pc) #fb85{display:block}
+#bTool85{background:#f59e0b!important;color:#1f1300!important;font-weight:800}
+#ft85{position:fixed;inset:0;z-index:3500;background:rgba(2,6,23,.6);display:flex;align-items:flex-end;justify-content:center}#ft85[hidden]{display:none}
+.ft85w{background:#0f172a;color:#e2e8f0;width:min(640px,100%);max-height:92vh;border-radius:18px 18px 0 0;display:flex;flex-direction:column;box-shadow:0 -10px 40px rgba(0,0,0,.4)}
+.ft85h{display:flex;align-items:center;gap:8px;padding:12px 14px 6px}.ft85h b{font-size:16px}.ft85h span{font-size:11px;font-weight:700;background:#f59e0b;color:#1f1300;border-radius:999px;padding:2px 8px}.ft85h button{margin-left:auto;border:1px solid #475569;background:transparent;color:#e2e8f0;border-radius:10px;padding:6px 12px;font-weight:700;min-height:38px}
+.ft85n{display:flex;gap:4px;overflow-x:auto;padding:4px 10px 8px;scrollbar-width:none}.ft85n button{flex:none;border:1px solid #334155;background:#1e293b;color:#cbd5e1;border-radius:999px;padding:8px 12px;font-weight:700;font-size:13px;min-height:40px}.ft85n button.on{background:#f59e0b;border-color:#f59e0b;color:#1f1300}
+.ft85b{overflow-y:auto;padding:4px 14px calc(16px + env(safe-area-inset-bottom,0px));font-size:13.5px}
+.ft85b .src{color:#94a3b8;font-size:12px;line-height:1.55}.h85{margin:14px 0 6px;font-size:14px}
+.cp85,.lv85{display:flex;gap:14px;align-items:center;margin:6px 0 10px}.rose85{width:150px;height:150px;flex:none}.rose85 #rose85{transition:transform .1s linear}
+.cv85{display:flex;flex-direction:column;gap:6px;flex:1}.cv85 p{margin:0;display:flex;flex-direction:column}.cv85 small{color:#94a3b8;font-size:11.5px}.cv85 b{font-size:20px;color:#fff;font-variant-numeric:tabular-nums}
+.bub85{width:120px;height:120px;flex:none;border-radius:50%;border:3px solid #334155;position:relative;background:radial-gradient(circle,#1e293b 0 18%,transparent 19%),#0b1220;display:flex;align-items:center;justify-content:center}.bub85::before,.bub85::after{content:'';position:absolute;background:#334155}.bub85::before{width:1px;height:100%}.bub85::after{height:1px;width:100%}
+.bub85 i{width:22px;height:22px;border-radius:50%;background:#f59e0b;box-shadow:0 0 0 3px rgba(255,255,255,.25);transition:transform .1s linear;z-index:1}
+.sg85{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.sg85 button{border:1px solid #334155;background:#1e293b;color:#cbd5e1;border-radius:10px;padding:8px 12px;font-weight:700;min-height:40px}.sg85 button.on{background:#e2e8f0;color:#0f172a}
+.fg85{display:grid;grid-template-columns:1fr;gap:6px;margin:6px 0}.fi85{display:grid;grid-template-columns:minmax(0,1fr) 110px 44px;gap:8px;align-items:center}.fi85 span{color:#cbd5e1;font-size:13px}.fi85 em{font-style:normal;color:#94a3b8;font-size:12px}
+.fi85 input,.fi85 select{background:#0b1220;color:#fff;border:1px solid #334155;border-radius:9px;padding:8px;font:inherit;min-height:40px;width:100%;box-sizing:border-box}.fi85 select{grid-column:2/4}
+.out85{margin:10px 0}.kp85o{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.kp85o p{margin:0;background:#1e293b;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column}.kp85o small{color:#94a3b8;font-size:11.5px}.kp85o b{font-size:18px;color:#fde68a;font-variant-numeric:tabular-nums}
+.out85 .t83{color:#0f172a;background:#fff;border-radius:8px;overflow:hidden}.out85 .t83 thead th{background:#16324F;color:#fff}
+.out85 button,.ft85b>p>button{border:1px solid #f59e0b;background:transparent;color:#fde68a;border-radius:10px;padding:8px 12px;font-weight:700;min-height:40px}.bad85{color:#fca5a5}
+.ca85 input{width:100%;box-sizing:border-box;background:#0b1220;color:#fff;border:1px solid #334155;border-radius:10px;padding:12px;font-size:22px;text-align:right;font-variant-numeric:tabular-nums}.cr85{text-align:right;color:#fde68a;font-size:18px;min-height:26px;margin:4px 2px}
+.kp85{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.kp85 button{min-height:48px;border-radius:12px;border:1px solid #334155;background:#1e293b;color:#fff;font-size:18px;font-weight:700}.kp85 button.op{background:#334155;color:#fde68a}
+.at85{border:1px solid #f59e0b;border-radius:12px;padding:8px 10px;margin:0 0 10px}.at85 p{margin:4px 0}.at85 button{min-height:38px}
+.rsh85{margin:14px 0;padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px}.rsh85 h3{margin:0 0 6px}.rsh85 table{width:100%;border-collapse:collapse}.rsh85 th,.rsh85 td{border:1px solid #cbd5e1;padding:5px 6px;font-size:12px;text-align:center}
+
 </style>
 </head>
 <body>
@@ -1909,7 +1941,7 @@ html body.pc #lpRail .rg83 button[data-rl=rpt]:hover{background:rgba(194,65,12,.
 
 <button id="barTog" hidden>메뉴 접기 ▼</button>
 <div id="panel" class="glass"></div>
-<nav id="gbar"><button data-g="map" id="gMap"><b>🗺</b>지도</button><button data-g="shade" id="gShade"><b>📷</b>음영 분석</button><button id="gSet"><b>⚙</b>설정·도움말<small class="gver">V8.4</small></button></nav>
+<nav id="gbar"><button data-g="map" id="gMap"><b>🗺</b>지도</button><button data-g="shade" id="gShade"><b>📷</b>음영 분석</button><button id="gSet"><b>⚙</b>설정·도움말<small class="gver">V8.5</small></button></nav>
 <div id="toast" class="glass"></div>
 
 <div id="start"><div class="in" id="help"></div></div>
@@ -2747,7 +2779,7 @@ function estHtml(x){const y=st.mapLy||{};let h=`<details open><summary>추정 �
   h+=`<table class="ft wr"><tr><th>구분</th><th>필지에서</th><th>이름</th><th>신뢰도</th></tr>${row('main','간선도로 (추정 간선)','낮음')}${row('sub','이면도로 (추정 분기)','낮음')}${row('osm','등록된 전력선(오픈스트리트맵)','중간')}${row('pole','등록된 전주(오픈스트리트맵)','중간')}</table>
   <p class="src">거리는 지금 지도 화면 주변에 불러온 자료 기준 필지 경계에서의 최단 직선거리입니다. 도로에 배전선이 없거나, 도로가 아닌 곳으로 선이 지나는 경우가 많아 <b>실제와 다를 수 있습니다</b>. 실제 접속 선로·거리는 현장 전주 확인(전주 번호표)과 한전 사업소 상담으로 확인하세요.</p></details>`;
   return h}
-const APPV='V8.4';
+const APPV='V8.5';
 // ================= V3.0~V3.1 PC 전용: 밝은 디자인 · 필지 목록 · 체크리스트 · 설치 가능 면적 · 검토 보고서 =================
 const isPC=()=>document.body.classList.contains('pc');
 const EDGE=()=>+st.edge>=0&&st.edge!==''&&st.edge!=null?+st.edge:3, ANNEX=()=>+st.annex>=0&&st.annex!=null?+st.annex:20;
@@ -9388,6 +9420,88 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   const w=$('mkw84');if(w){const y=w.parentElement?w.parentElement.scrollTop:0;w.innerHTML=mkHtml84();if(w.parentElement)w.parentElement.scrollTop=y;const f=k==='cs'&&v==='1'?w.querySelector('.cs83'):k==='det'&&MK84.det?w.querySelector('.dt84'):k==='cmpo'&&MK84.cmpOpen?w.querySelector('.cv84'):null;if(f)f.scrollIntoView({block:'nearest'})}},true);
 document.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const b=e.target.closest&&e.target.closest('.lc84[data-m84]');if(b){e.preventDefault();b.click()}},true);
 
+// ===== V8.5 =====
+// (V8.5-2) 시험용 초대 링크: 설정 화면에서 링크 만들기 → 받은 사람이 열면 중계 서버 주소·브이월드 키 자동 저장(# 뒤 값은 서버로 가지 않음, 코드·GitHub에 키 없음)
+function b64e85(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function b64d85(t){t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';return JSON.parse(decodeURIComponent(escape(atob(t))))}
+function invLink85(){return location.origin+location.pathname+'#inv='+b64e85({v:1,api:st.landApi||'',vw:st.vwKey||''})}
+function invApply85(o){st.landApi=String(o.api||'').trim().replace(/\/+$/,'');st.vwKey=String(o.vw||'').trim();try{LAND.list=null;LAND.det={}}catch(e){}save();try{localStorage.setItem('pv-inv85','1')}catch(e){}}
+(function inv85(){const m=/[#&]inv=([A-Za-z0-9_-]+)/.exec(location.hash||'');if(!m)return;let o=null;try{o=b64d85(m[1])}catch(e){}try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+  if(!o||o.v!==1||(!o.api&&!o.vw)){setTimeout(()=>toast('초대 링크가 올바르지 않습니다. 받은 링크 전체를 다시 열어 주세요.',5000),800);return}
+  const same=(st.landApi||'')===(o.api||'')&&(st.vwKey||'')===(o.vw||''),had=!!(st.landApi||st.vwKey);
+  if(same){setTimeout(()=>toast('시험용 설정이 이미 적용되어 있습니다',2500),800);return}
+  if(!had){invApply85(o);setTimeout(()=>toast('시험용 설정이 적용되었습니다 — 지도에서 바로 사용하세요',4000),800);return}
+  const show=()=>{let d=$('iv85');if(!d){d=document.createElement('div');d.id='iv85';document.body.appendChild(d)}d.innerHTML=`<div class="fd83b" role="dialog" aria-modal="true"><b>이미 설정이 있습니다</b><p>시험용 설정(중계 서버 주소·브이월드 인증키)으로 바꿀까요?<br>지금 쓰는 설정은 바뀝니다.</p><div class="fd83a"><button data-iv85="x">그대로</button><button data-iv85="ok" class="p">바꾸기</button></div></div>`;d.hidden=false;
+    d.onclick=e=>{const b=e.target.closest('[data-iv85]');if(!b&&e.target!==d)return;d.hidden=true;if(b&&b.dataset.iv85==='ok'){invApply85(o);toast('시험용 설정으로 바꿨습니다',1500);setTimeout(()=>location.reload(),900)}}};
+  if(document.readyState==='complete')setTimeout(show,600);else addEventListener('load',()=>setTimeout(show,600))})();
+bindSet=(f=>function(p){const r=f.apply(this,arguments);try{const L=p.querySelector('#sLand');if(L&&!p.querySelector('.iv85s')){const sc=document.createElement('div');sc.className='iv85s';
+  sc.innerHTML=`<h3>여러 명 시험 — 초대 링크</h3><p>지금 저장된 중계 서버 주소와 브이월드 인증키를 담은 링크를 만듭니다. 받은 사람이 링크를 열면 설정이 자동으로 들어가 바로 쓸 수 있습니다.</p><p><button id="iv85b">🔗 초대 링크 만들기·복사</button></p><p><input id="iv85t" readonly placeholder="여기에 링크가 표시됩니다" style="width:100%"></p><p class="iv85w">⚠ 링크를 받은 사람은 누구나 쓸 수 있으니 테스터에게만 보내세요. 시험이 끝나면 브이월드 인증키를 다시 발급받아 바꾸면 이전 링크는 지도가 열리지 않습니다. 링크의 「#」 뒤 값은 서버로 보내지지 않고 앱 코드·GitHub에도 들어가지 않습니다.</p>`;
+  (L.closest('p')||L).after(sc);sc.querySelector('#iv85b').onclick=async()=>{if(!st.landApi&&!st.vwKey){toast('먼저 중계 서버 주소와 브이월드 인증키를 저장하세요',2500);return}const u=invLink85(),t=sc.querySelector('#iv85t');t.value=u;t.select();try{await navigator.clipboard.writeText(u);toast('초대 링크를 복사했습니다 — 메신저로 테스터에게 보내세요',3000)}catch(e){toast('위 칸의 링크를 길게 눌러 복사하세요',3000)}}}}catch(e){console.warn('iv85',e)}return r})(bindSet);
+
+// (V8.5-1) 음영 분석 = 휴대폰 현장 전용(PC는 QR 안내 창만, 「그래도 PC에서 열기」 없앰) + 최초 기획 현장 도구
+// 현장 도구: 나침반·각도기·수평자 / 그림자 길이·이격거리 / 면적·모듈 직병렬 / 계산기·단위환산
+const FT85={t:'cmp',sh:{mode:'h',h:2,L:2.3,th:30,ss:'ws',m:12},ar:{W:4,Lr:4.6,th:30,g:0.5,n:10,d:''},st:{W:640,Voc:49.5,Vmp:41.5,bv:-0.26,tmin:-15,tmax:40,vmax:1000,vmin:200,vmx:850,inv:50},cal:'',u:{k:'py',v:''}};
+function ftOpen85(t){if(t)FT85.t=t;let o=$('ft85');if(!o){o=document.createElement('div');o.id='ft85';document.body.appendChild(o);
+  o.addEventListener('click',e=>{const b=e.target.closest('[data-ft85]');if(!b)return;const[k,v]=b.dataset.ft85.split(':');if(k==='x'){o.hidden=true;clearInterval(FT85.iv);return}if(k==='t'){FT85.t=v;ftR85();return}if(k==='cal'){ftCal85(v);return}if(k==='ss'){FT85.sh.ss=v;ftR85();return}if(k==='md'){FT85.sh.mode=v;ftR85();return}if(k==='useD'){FT85.ar.d=FT85.lastD||'';if(FT85.sh.mode==='l'){FT85.ar.Lr=FT85.sh.L;FT85.ar.th=FT85.sh.th}FT85.t='ar';ftR85();return}});
+  o.addEventListener('input',e=>{const i=e.target;if(!i.dataset.f85)return;const[g,k]=i.dataset.f85.split('.');FT85[g][k]=i.type==='number'?(i.value===''?'':+i.value):i.value;ftOut85()})}
+  o.hidden=false;ftR85();clearInterval(FT85.iv);FT85.iv=setInterval(()=>{if(o.hidden||FT85.t!=='cmp'){return}ftLive85()},120)}
+function ftR85(){const o=$('ft85');if(!o)return;const T=FT85.t,tab=(k,n)=>`<button data-ft85="t:${k}" class="${T===k?'on':''}">${n}</button>`;
+  o.innerHTML=`<div class="ft85w"><div class="ft85h"><b>🧰 현장 도구</b><span>휴대폰 전용</span><button data-ft85="x" aria-label="닫기">닫기 ✕</button></div><nav class="ft85n">${tab('cmp','나침반·수평')}${tab('sh','그림자')}${tab('ar','면적')}${tab('st','직병렬')}${tab('cal','계산기')}</nav><div class="ft85b">${ftBody85()}</div></div>`;ftOut85();if(T==='cmp')ftLive85()}
+const num85=(g,k,lab,u,st1)=>`<label class="fi85"><span>${lab}</span><input type="number" inputmode="decimal" step="${st1||'any'}" data-f85="${g}.${k}" value="${FT85[g][k]}">${u?`<em>${u}</em>`:''}</label>`;
+function ftBody85(){const T=FT85.t;
+  if(T==='cmp')return`<div class="cp85"><svg viewBox="0 0 200 200" class="rose85" aria-hidden="true"><circle cx="100" cy="100" r="92" fill="none" stroke="#334155" stroke-width="3"/><g id="rose85">${[...Array(72)].map((_,i)=>`<line x1="100" y1="${i%18===0?10:i%2===0?14:16}" x2="100" y2="22" stroke="#94a3b8" stroke-width="${i%18===0?3:1}" transform="rotate(${i*5} 100 100)"/>`).join('')}${[['N',0,'#ef4444'],['E',90,'#e2e8f0'],['S',180,'#e2e8f0'],['W',270,'#e2e8f0']].map(([t,a,c])=>`<text x="100" y="40" text-anchor="middle" font-size="16" font-weight="800" fill="${c}" transform="rotate(${a} 100 100)">${t}</text>`).join('')}</g><path d="M100 6 L92 24 L108 24 Z" fill="#f59e0b"/></svg>
+    <div class="cv85"><p><small>방위(카메라 방향)</small><b id="hd85">—</b></p><p><small>올려본 각(고도)</small><b id="el85">—</b></p><p><small>좌우 기울기</small><b id="rl85">—</b></p></div></div>
+    <div class="lv85"><div class="bub85"><i id="bub85"></i></div><div class="cv85"><p><small>바닥에 놓고 잰 경사(각도기)</small><b id="sl85">—</b></p><p><small>앞뒤 β · 좌우 γ</small><b id="bg85">—</b></p><p><small>경사 비율</small><b id="pc85">—</b></p></div></div>
+    <p class="src">나침반은 설정의 자편각(${st.decl}°)·보정값을 반영합니다. 쇠붙이·차량 가까이에서는 방위가 틀어질 수 있습니다. 경사는 휴대폰을 지붕·모듈 면에 눕혀 재세요.</p>`;
+  if(T==='sh'){const S=FT85.sh;return`<div class="sg85"><button data-ft85="md:h" class="${S.mode==='h'?'on':''}">높이 알 때</button><button data-ft85="md:l" class="${S.mode==='l'?'on':''}">모듈 길이·경사로</button></div>
+    <div class="fg85">${S.mode==='h'?num85('sh','h','설치물 높이','m','0.1'):num85('sh','L','경사면 길이(모듈 길이)','m','0.1')+num85('sh','th','설치 각도(경사각)','°','1')}</div>
+    <div class="sg85">${[['ws','동지'],['eq','춘·추분'],['ss','하지'],['m','월 선택']].map(([k,n])=>`<button data-ft85="ss:${k}" class="${S.ss===k?'on':''}">${n}</button>`).join('')}</div>${S.ss==='m'?`<div class="fg85"><label class="fi85"><span>월</span><input type="range" min="1" max="12" step="1" data-f85="sh.m" value="${S.m}"><em id="m85">${S.m}월</em></label></div>`:''}
+    <div id="sho85" class="out85"></div><p class="src">위치 ${st.lat.toFixed(3)}°N(GPS) 기준 · 그림자 길이는 정북 방향 투영 길이(앞줄 모듈이 뒷줄에 드리우는 길이) · 이격거리 = 모듈 바닥 투영 길이 + 그림자 길이</p>`}
+  if(T==='ar')return`<div class="fg85">${num85('ar','W','구조물 가로(1열 폭)','m','0.1')}${num85('ar','Lr','구조물 세로(경사면 길이)','m','0.1')}${num85('ar','th','설치 각도','°','1')}${num85('ar','g','구조물 좌우 이격','m','0.1')}${num85('ar','n','구조물 수량(열 수)','개','1')}${num85('ar','d','앞뒤 이격거리(비우면 동지 9~15시 자동)','m','0.1')}</div><div id="aro85" class="out85"></div>`;
+  if(T==='st')return`<div class="fg85">${num85('st','W','모듈 용량','W','5')}${num85('st','Voc','모듈 개방전압 Voc','V','0.1')}${num85('st','Vmp','모듈 정격전압 Vmp','V','0.1')}${num85('st','bv','전압 온도계수','%/°C','0.01')}${num85('st','tmin','겨울 최저 온도','°C','1')}${num85('st','tmax','여름 최고 온도','°C','1')}${num85('st','vmax','인버터 최대 입력전압','V','10')}${num85('st','vmin','인버터 MPPT 최저 전압','V','10')}${num85('st','vmx','인버터 MPPT 최고 전압','V','10')}${num85('st','inv','인버터 용량','kW','1')}</div><div id="sto85" class="out85"></div><p class="src">모듈 셀 온도 = 여름 최고 기온 + 25 °C로 가정(일반 지붕·지상 노출). 실제 설계는 제조사 데이터시트와 인버터 사양서로 다시 확인하세요.</p>`;
+  if(T==='cal')return`<div class="ca85"><input id="cal85" readonly value="${esc(FT85.cal)}" aria-label="계산식"><div class="cr85" id="cr85"></div><div class="kp85">${['C','(',')','÷','7','8','9','×','4','5','6','−','1','2','3','+','0','.','⌫','='].map(k=>`<button data-ft85="cal:${k}" class="${'÷×−+='.includes(k)?'op':''}">${k}</button>`).join('')}</div></div>
+    <h4 class="h85">단위 바꾸기</h4><div class="fg85"><label class="fi85"><span>단위</span><select data-f85="u.k">${[['py','평 → m²'],['m2','m² → 평'],['kw','kW → MW'],['mw','MW → kW'],['kwh','kWh → MWh'],['deg','경사 ° → %'],['pct','경사 % → °'],['ha','m² → ha']].map(([k,n])=>`<option value="${k}"${FT85.u.k===k?' selected':''}>${n}</option>`).join('')}</select></label>${num85('u','v','값','')}</div><div id="uo85" class="out85"></div>`;
+  return''}
+function decl85(doy){return 23.45*Math.sin(2*Math.PI*(284+doy)/365)}
+function ftOut85(){const T=FT85.t;try{
+  if(T==='sh'){const S=FT85.sh,o=$('sho85');if(!o)return;const h=S.mode==='h'?+S.h:(+S.L)*Math.sin((+S.th)*R),base=S.mode==='h'?0:(+S.L)*Math.cos((+S.th)*R);if(!(h>0)){o.innerHTML='<p>값을 넣으세요</p>';return}
+    const dates={ws:[12,22],eq:[3,21],ss:[6,21]},md=S.ss==='m'?[+S.m,21]:dates[S.ss],y=new Date().getFullYear(),noon=sunpos(y,md[0],md[1],12,st.lat,st.lon);let best=null;for(let t=10;t<=14;t+=0.05){const p=sunpos(y,md[0],md[1],t,st.lat,st.lon);if(!best||p.alt>best.alt)best=p}
+    const sh=a=>a.alt>0?h*Math.cos((a.az-180)*R)/Math.tan(a.alt*R):Infinity,ln=sh(best);const rows=[];for(let t=8;t<=16;t++){const p=sunpos(y,md[0],md[1],t,st.lat,st.lon);rows.push([t,p.alt,p.alt>0?Math.max(0,sh(p)):null,p.alt>0?h/Math.tan(p.alt*R):null])}
+    const d915=Math.max(...rows.filter(r=>r[0]>=9&&r[0]<=15&&r[2]!=null).map(r=>r[2]));FT85.lastD=+(base+d915).toFixed(2);
+    o.innerHTML=`<div class="kp85o"><p><small>남중 고도</small><b>${f1(best.alt)}°</b></p><p><small>남중 그림자(정북)</small><b>${ln.toFixed(2)} m</b></p><p><small>이격거리(남중 기준)</small><b>${(base+ln).toFixed(2)} m</b></p><p><small>이격거리(9~15시 그늘 없음)</small><b>${(base+d915).toFixed(2)} m</b></p></div><p class="src">설치물 높이 ${h.toFixed(2)} m${base?` · 모듈 바닥 투영 ${base.toFixed(2)} m`:''} · ${md[0]}월 ${md[1]}일</p>
+      <div class="sx83"><table class="t83"><thead><tr><th>시각</th><th>태양 고도</th><th>정북 그림자</th><th>그림자 전체 길이</th></tr></thead><tbody>${rows.map(r=>`<tr><th>${r[0]}시</th><td>${r[1]>0?f1(r[1])+'°':'해 없음'}</td><td>${r[2]!=null?r[2].toFixed(2)+' m':'-'}</td><td>${r[3]!=null?r[3].toFixed(2)+' m':'-'}</td></tr>`).join('')}</tbody></table></div><p><button data-ft85="useD">9~15시 이격거리를 면적 계산에 쓰기</button></p>`;const mm=$('m85');if(mm)mm.textContent=S.m+'월'}
+  if(T==='ar'){const A=FT85.ar,o=$('aro85');if(!o)return;const W=+A.W,Lr=+A.Lr,th=+A.th,g=+A.g,n=+A.n;if(!(W>0&&Lr>0&&n>0)){o.innerHTML='<p>값을 넣으세요</p>';return}
+    let d=A.d===''?null:+A.d;if(d==null){const y=new Date().getFullYear(),h=Lr*Math.sin(th*R);let mx=0;for(let t=9;t<=15;t+=0.5){const p=sunpos(y,12,22,t,st.lat,st.lon);if(p.alt>0)mx=Math.max(mx,h*Math.cos((p.az-180)*R)/Math.tan(p.alt*R))}d=Lr*Math.cos(th*R)+mx}
+    const fp=Lr*Math.cos(th*R),st1=W*fp*n,pitch=Math.max(d,fp),gapA=(pitch-fp)*W*n+g*pitch*Math.max(0,n-1),tot=st1+gapA;
+    o.innerHTML=`<div class="kp85o"><p><small>구조물 면적(바닥 투영)</small><b>${fk(st1)} m²</b></p><p><small>이격거리 면적</small><b>${fk(gapA)} m²</b></p><p><small>전체 면적</small><b>${fk(tot)} m²</b></p><p><small>평</small><b>${fk(tot/3.3058)}평</b></p></div><p class="src">앞뒤 간격(열 중심 간격) ${pitch.toFixed(2)} m${A.d===''?'(동지 9~15시 그늘 없음 자동)':''} · 바닥 투영 ${fp.toFixed(2)} m × 폭 ${W} m × ${n}열 · 좌우 이격 ${g} m</p>`}
+  if(T==='st'){const S=FT85.st,o=$('sto85');if(!o)return;const b=(+S.bv)/100,vocC=S.Voc*(1+b*(S.tmin-25)),vmpH=S.Vmp*(1+b*((+S.tmax+25)-25)),vmpC=S.Vmp*(1+b*(S.tmin-25));if(!(vocC>0&&vmpH>0)){o.innerHTML='<p>값을 넣으세요</p>';return}
+    const nMax=Math.min(Math.floor(S.vmax/vocC),Math.floor(S.vmx/vmpC)),nMin=Math.ceil(S.vmin/vmpH),ok=nMax>=nMin,nS=ok?nMax:0,np=nS?Math.max(1,Math.round(S.inv*1000/(nS*S.W))):0,cap=nS*np*S.W/1000;
+    o.innerHTML=ok?`<div class="kp85o"><p><small>직렬(1스트링) 범위</small><b>${nMin}~${nMax}장</b></p><p><small>권장 직렬</small><b>${nS}장</b></p><p><small>병렬(스트링 수)</small><b>${np}개</b></p><p><small>설치용량</small><b>${cap.toFixed(2)} kW</b></p></div><p class="src">겨울 Voc ${vocC.toFixed(1)} V × ${nS} = ${(vocC*nS).toFixed(0)} V(최대 ${S.vmax} V 이하) · 여름 Vmp ${vmpH.toFixed(1)} V × ${nS} = ${(vmpH*nS).toFixed(0)} V(MPPT ${S.vmin}~${S.vmx} V) · 인버터 ${S.inv} kW 대비 ${(cap/S.inv*100).toFixed(0)}%</p>`:`<p class="bad85">이 조건으로는 직렬 수를 정할 수 없습니다(최소 ${nMin}장 > 최대 ${nMax}장). 인버터 전압 범위나 모듈 값을 확인하세요.</p>`}
+  if(T==='cal'){const r=$('cr85');if(r){let v='';try{v=calc85(FT85.cal)}catch(e){v=''}r.textContent=v===''?'':'= '+v}
+    const U=FT85.u,o=$('uo85');if(o){const v=+U.v;if(U.v===''||isNaN(v)){o.innerHTML='';return}const X={py:[v*3.3058,'m²'],m2:[v/3.3058,'평'],kw:[v/1000,'MW'],mw:[v*1000,'kW'],kwh:[v/1000,'MWh'],deg:[Math.tan(v*R)*100,'%'],pct:[Math.atan(v/100)/R,'°'],ha:[v/10000,'ha']}[U.k];o.innerHTML=`<div class="kp85o"><p><small>결과</small><b>${(Math.round(X[0]*1000)/1000).toLocaleString()} ${X[1]}</b></p></div>`}}}catch(e){console.warn('ft85',e)}}
+function calc85(s){const e=s.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-');if(!e.trim())return'';if(!/^[0-9+\-*/().\s]+$/.test(e))return'';const v=Function('"use strict";return('+e+')')();return isFinite(v)?String(Math.round(v*1e10)/1e10):''}
+function ftCal85(k){let c=FT85.cal;if(k==='C')c='';else if(k==='⌫')c=c.slice(0,-1);else if(k==='='){const v=calc85(c);c=v===''?c:v}else c+=k;FT85.cal=c;const i=$('cal85');if(i)i.value=c;ftOut85()}
+function ftLive85(){if(st.a===null||st.b===null){const e=$('hd85');if(e)e.textContent='센서 대기';return}try{const v=aim(rot()),dir=['북','북동','동','남동','남','남서','서','북서'][Math.round(v.hd/45)%8];
+  const e=$('hd85');if(e)e.textContent=`${v.hd.toFixed(1)}° ${dir}`;const el=$('el85');if(el)el.textContent=`${v.el.toFixed(1)}°`;const ro=$('rose85');if(ro)ro.setAttribute('transform',`rotate(${(-v.hd).toFixed(1)} 100 100)`);
+  const rl=$('rl85'),rv=$('rl');if(rl)rl.textContent=rv?rv.textContent:'—';const b=st.b||0,g=st.g||0,sl=Math.acos(Math.max(-1,Math.min(1,Math.cos(b*R)*Math.cos(g*R))))/R;
+  const s1=$('sl85');if(s1){s1.textContent=`${sl.toFixed(1)}°`;s1.style.color=sl<1?'#22c55e':''}const bg=$('bg85');if(bg)bg.textContent=`${b.toFixed(1)}° · ${g.toFixed(1)}°`;const pc=$('pc85');if(pc)pc.textContent=`${(Math.tan(Math.min(sl,89)*R)*100).toFixed(1)} %`;
+  const bu=$('bub85');if(bu){const k=3.2,x=Math.max(-46,Math.min(46,g*k)),y=Math.max(-46,Math.min(46,b*k));bu.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;bu.style.background=sl<1?'#22c55e':'#f59e0b'}}catch(e){}}
+// 음영 화면 아래 줄에 「도구」 단추 + 머리 표시(휴대폰 현장 전용)
+(function bt85(){const r2=document.querySelector('#bar .r2');if(!r2){setTimeout(bt85,300);return}if($('bTool85'))return;const b=document.createElement('button');b.id='bTool85';b.innerHTML='<b>🧰</b>도구';b.onclick=()=>ftOpen85();r2.insertBefore(b,r2.firstChild);
+  const t=document.createElement('div');t.id='fb85';t.textContent='현장 음영분석 · 휴대폰 전용';document.body.appendChild(t)})();
+// PC: 「그래도 PC에서 열기」 없앰(안내 창만)
+pcShade=(f=>function(){const r=f.apply(this,arguments);try{const g=$('pcShGo');if(g)g.remove();const h=document.querySelector('#pcSh h2');if(h)h.textContent='음영 분석은 휴대폰 현장 전용 기능입니다';const p=document.querySelector('#pcSh .pcb p');if(p&&!p.dataset.v85){p.dataset.v85=1;p.innerHTML='음영 분석은 휴대폰 카메라·방향 센서로 산과 건물을 비춰 재는 <b>현장 전용 기능</b>입니다. 나침반·수평자·그림자 길이·면적·직병렬·계산기 같은 현장 도구도 휴대폰에서 씁니다. 휴대폰 카메라로 아래 QR 코드를 비추면 같은 앱이 열립니다.'}}catch(e){}return r})(pcShade);
+setGroup=(f=>function(g){if(g==='shade'&&document.body.classList.contains('pc')){MV.pcShadeOk=false;pcShade();return}return f.apply(this,arguments)})(setGroup);
+// 결과 연결: 음영분석은 지번 없이 바로 쓰고, 지도에서 고른 필지가 있으면 결과를 그 필지 보고서에 붙임
+function sk85(){try{return MV.sel.slice().sort().join(',')}catch(e){return''}}
+function shGet85(){try{return JSON.parse(localStorage.getItem('pv-shd85')||'{}')}catch(e){return{}}}
+bindRes=(f=>function(p){const r=f.apply(this,arguments);try{if(!p.querySelector('.at85')){const d=document.createElement('div');d.className='at85';const k=sk85(),H=shGet85(),has=k&&H[k];
+  d.innerHTML=k?`<p><b>지도에서 고른 필지(${MV.sel.length}필지)</b>${has?` — ${new Date(H[k].at).toLocaleString()}에 붙인 결과 있음`:''}</p><p><button id="at85b">📎 이 결과를 필지 보고서에 붙이기</button>${has?' <button id="at85x">붙인 결과 지우기</button>':''}</p>`:'<p class="src">현장 전용 측정입니다. 지도에서 필지를 고른 뒤 이 화면을 열면 결과를 그 필지 보고서에 붙일 수 있습니다.</p>';p.prepend(d);
+  const b=d.querySelector('#at85b');if(b)b.onclick=()=>{const A=analysis(),H2=shGet85();H2[k]={at:Date.now(),lat:st.lat,lon:st.lon,n:st.obs.filter(o=>o.pts.length>=2).length,cap:st.cap,tilt:st.tilt,paz:st.paz,E:A.E,ES:A.ES,lossE:A.lossE,lossP:A.lossP,psh:A.psh,pshS:A.pshS,M:A.M.map(x=>[x.m,+x.loss.toFixed(1)])};try{localStorage.setItem('pv-shd85',JSON.stringify(H2))}catch(e){}toast('필지 보고서에 붙였습니다 — 보고서 「현장 음영 측정」에 표시',2500);d.remove();bindRes(p)};
+  const x=d.querySelector('#at85x');if(x)x.onclick=()=>{const H2=shGet85();delete H2[k];try{localStorage.setItem('pv-shd85',JSON.stringify(H2))}catch(e){}d.remove();bindRes(p)}}}catch(e){console.warn('at85',e)}return r})(bindRes);
+rptRender=(f=>function(){const r=f.apply(this,arguments);try{const R0=rptRoot();if(!R0)return r;const pg=[...R0.querySelectorAll('.rpage')].pop();const S=shGet85()[sk85()];if(!pg||!S||R0.querySelector('.rsh85'))return r;
+  const d=document.createElement('section');d.className='rsh85';d.innerHTML=`<h3>현장 음영 측정(휴대폰 카메라)</h3><p>측정 ${new Date(S.at).toLocaleString()} · 위치 ${S.lat.toFixed(5)}, ${S.lon.toFixed(5)} · 장애물 ${S.n}개 · 설비 ${S.cap} kW · 경사 ${S.tilt}° · 방위 ${S.paz}°</p><table><thead><tr><th>연 발전량(음영 전)</th><th>음영 반영</th><th>손실</th><th>발전시간</th></tr></thead><tbody><tr><td>${fk(S.E)} kWh</td><td>${fk(S.ES)} kWh</td><td>${fk(S.lossE)} kWh (${S.lossP.toFixed(1)}%)</td><td>${S.psh.toFixed(2)} → ${S.pshS.toFixed(2)} 시간/일</td></tr></tbody></table><p>월별 손실률: ${S.M.map(m=>`${m[0]}월 ${m[1]}%`).join(' · ')}</p><p class="rpNote">현장에서 휴대폰으로 잰 값(나침반·센서 오차 있음). 지도 기반 건물 그늘·지형 그림자와 따로 계산한 결과입니다.</p>`;pg.appendChild(d)}catch(e){console.warn('rsh85',e)}return r})(rptRender);
+
 // ---------- V2.6 전력 시설(오픈스트리트맵, 참고용) ----------
 const OVP=window.__OVP||'https://overpass-api.de/api/interpreter';
 async function ovp(q){const r=await fetch(OVP,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q)});if(!r.ok)throw new Error('오픈스트리트맵 응답 오류 '+r.status);return r.json()}
@@ -9526,7 +9640,7 @@ function showHelp(){openSet('h')}
 const ICO={map:'<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>',cam:'<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
   search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/>',loc:'<circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',layer:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',photo:'<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/>'};
 const ico=(k,sz=20)=>`<svg class="ic" width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]}</svg>`;
-$('gMap').innerHTML=ico('map',22)+'지도';$('gShade').innerHTML=ico('cam',22)+'음영 분석';$('gSet').innerHTML=ico('gear',22)+'설정·도움말<small class="gver">V8.4</small>';$('bCam').innerHTML=ico('photo',18);
+$('gMap').innerHTML=ico('map',22)+'지도';$('gShade').innerHTML=ico('cam',22)+'음영 분석';$('gSet').innerHTML=ico('gear',22)+'설정·도움말<small class="gver">V8.5</small>';$('bCam').innerHTML=ico('photo',18);
 // D12 홈 화면 앱 설치
 let instP=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instP=e});
 function installHtml(){return isApp?'<p class="src">홈 화면 앱으로 실행 중입니다(전체 화면).</p>':`<p>${instP?'<button id="bInst" style="min-height:40px;font-weight:700">⬇ 홈 화면에 앱 설치 (전체 화면으로 사용)</button>':'크롬 오른쪽 위 <b>⋮ → 홈 화면에 추가</b>(또는 앱 설치)를 누르면 주소창 없이 전체 화면으로 쓸 수 있습니다.'}</p>`}
