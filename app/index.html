@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>태양광 현장 검토 V8.7</title>
+<title>태양광 현장 검토 V8.8</title>
 <style>
 :root{--hi:#ffe600;--sun:#ffd400;--win:#ff9f43;--sum:#6fd0ff;--obs:#ff5252}
 *{box-sizing:border-box}
@@ -2011,6 +2011,35 @@ body.pc #tbT7 .tb7,body.pc #tbL7 .tb7{margin-top:10px!important}
 /* (V8.7-4) 상세 보기 자세한 내용: 한 줄에 하나씩 위아래로 */
 #dt86b{grid-template-columns:1fr!important;gap:12px!important}
 
+
+/* ===== V8.8 ===== */
+/* (V8.8-1·2) 상세 보기 창 800 px × 화면 86% 고정 · 비교표만 좌우 넘김 · 칸은 내용 폭 · 여백 줄임 */
+#cmp73.d86 .cw73{width:min(800px,96vw)!important;height:86vh!important;max-height:86vh!important}
+#cmp73.d86 .cb73w{flex:1;overflow-y:auto;overflow-x:hidden;padding:10px 12px}
+#cmp73.d86 .ch73{flex-wrap:wrap;row-gap:4px}
+#cmp73.d86 .sx72{overflow-x:auto!important;max-width:100%}
+#cmp73.d86 table.tq76{table-layout:fixed!important}
+#cmp73.d86 table.tq76 tr>th:first-child{width:118px!important;min-width:118px}
+#cmp73.d86 table.tq76 td,#cmp73.d86 table.tq76 th{padding:5px 8px!important;font-size:12.5px;line-height:1.4}
+#cmp73 #dt86b table{width:auto!important;max-width:100%!important;table-layout:auto!important;margin:4px 0!important}
+#cmp73 #dt86b table.w88{width:100%!important}
+#cmp73 #dt86b table.d2{width:100%!important;table-layout:fixed!important}
+#cmp73 #dt86b table.d2 th:first-child,#cmp73 #dt86b table.d2 td:first-child{width:118px}
+#cmp73 #dt86b table.d2 td{text-align:left!important}
+#cmp73 #dt86b table td,#cmp73 #dt86b table th{padding:4px 8px!important;line-height:1.4;font-size:12.5px;vertical-align:top;overflow:visible!important;text-overflow:clip!important}
+#cmp73 #dt86b table th{white-space:nowrap!important;background:#f1f5f9;color:#334155;font-weight:700}
+#cmp73 #dt86b table td.n88{text-align:right!important;white-space:nowrap!important}
+#cmp73 #dt86b details{padding:6px 10px!important}
+#cmp73 #dt86b .h72,#cmp73 #dt86b .lh72,#cmp73 #dt86b h4{margin:6px 0 2px!important}
+#cmp73 #dt86b .wx88{margin-top:4px}
+/* (V8.8-7) 작은 카드는 좌우 2개씩(같은 폭·높이), 나머지는 한 줄 전체 */
+#cmp73 #dt86b{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;align-items:stretch}
+#cmp73 #dt86b>.fw88,#cmp73 #dt86b>.g86,#cmp73 #dt86b>p{grid-column:1/-1}
+#cmp73 #dt86b>.sm88{grid-column:auto}
+@media (max-width:700px){#cmp73 #dt86b{grid-template-columns:1fr!important}#cmp73 #dt86b>*{grid-column:1/-1!important}}
+/* (V8.8-5) 필지 목록 머리 「검색」 글자 숨김 자리 */
+body.pc #mvList .lpt .hq87[hidden]{display:none!important}
+
 </style>
 </head>
 <body>
@@ -2041,7 +2070,7 @@ body.pc #tbT7 .tb7,body.pc #tbL7 .tb7{margin-top:10px!important}
 
 <button id="barTog" hidden>메뉴 접기 ▼</button>
 <div id="panel" class="glass"></div>
-<nav id="gbar"><button data-g="map" id="gMap"><b>🗺</b>지도</button><button data-g="shade" id="gShade"><b>📷</b>음영 분석</button><button id="gSet"><b>⚙</b>설정·도움말<small class="gver">V8.7</small></button></nav>
+<nav id="gbar"><button data-g="map" id="gMap"><b>🗺</b>지도</button><button data-g="shade" id="gShade"><b>📷</b>음영 분석</button><button id="gSet"><b>⚙</b>설정·도움말<small class="gver">V8.8</small></button></nav>
 <div id="toast" class="glass"></div>
 
 <div id="start"><div class="in" id="help"></div></div>
@@ -2877,7 +2906,7 @@ function estHtml(x){const y=st.mapLy||{};let h=`<details open><summary>추정 �
   h+=`<table class="ft wr"><tr><th>구분</th><th>필지에서</th><th>이름</th><th>신뢰도</th></tr>${row('main','간선도로 (추정 간선)','낮음')}${row('sub','이면도로 (추정 분기)','낮음')}${row('osm','등록된 전력선(오픈스트리트맵)','중간')}${row('pole','등록된 전주(오픈스트리트맵)','중간')}</table>
   <p class="src">거리는 지금 지도 화면 주변에 불러온 자료 기준 필지 경계에서의 최단 직선거리입니다. 도로에 배전선이 없거나, 도로가 아닌 곳으로 선이 지나는 경우가 많아 <b>실제와 다를 수 있습니다</b>. 실제 접속 선로·거리는 현장 전주 확인(전주 번호표)과 한전 사업소 상담으로 확인하세요.</p></details>`;
   return h}
-const APPV='V8.7';
+const APPV='V8.8';
 // ================= V3.0~V3.1 PC 전용: 밝은 디자인 · 필지 목록 · 체크리스트 · 설치 가능 면적 · 검토 보고서 =================
 const isPC=()=>document.body.classList.contains('pc');
 const EDGE=()=>+st.edge>=0&&st.edge!==''&&st.edge!=null?+st.edge:3, ANNEX=()=>+st.annex>=0&&st.annex!=null?+st.annex:20;
@@ -8425,7 +8454,7 @@ function pre72(S2,x){try{if(!x)return'';const s=site(),I=MV.ii8[x.pnu]||{st:{}},
 function aft72(){return`<div class="af72"><div class="h72"><b>🔍 「검토 시작」 뒤</b>${tg72('aft')}</div><p>진입로 · 주변 주택 이격 · 먼 산 그늘(3 km 지형) · 전력 시설 · 생태자연도·환경성평가 · 적합 판정·점수 · 보고서 — 조회가 무겁거나 여러 자료를 합쳐야 해서 「검토 시작」을 누르면 받습니다. 위에서 이미 받은 정보는 다시 묻지 않습니다.</p></div>`}
 rvCard=(f=>function(){let h=f.apply(this,arguments);try{const S2=MV.sel.map(k=>MV.par.get(k)).filter(Boolean),x=(MV.last&&MV.par.get(MV.last))||S2[0];if(!S2.length)return h;const i=h.indexOf('<button class="rvBtn big"');if(i<0)return h;h=h.slice(0,i)+li72(S2)+pre72(S2,x)+h.slice(i)}catch(e){console.warn('rvCard72',e)}return h})(rvCard);
 // 받는 대로 화면 갱신: 받는 중인 칸이 있으면 1초마다 다시 그림(검토 전 화면에서만)
-setInterval(()=>{try{if(!MV.on||!MV.sel.length||rvOk())return;const k=selKey();if(k!==MV.k72){MV.k72=k;MV.t72=Date.now()}if(Date.now()-MV.t72>45000)return;const B=$('mvB');if(B&&B.querySelector('.w72'))mapSum()}catch(e){}},1000);
+setInterval(()=>{try{if(!MV.on||!MV.sel.length||rvOk())return;const k=selKey();if(k!==MV.k72){MV.k72=k;MV.t72=Date.now()}if(Date.now()-MV.t72>45000)return;const B=$('mvB'),H=$('dh86');if(B&&(B.querySelector('.w72')||(H&&H.querySelector('.w72')))){const g=sg88();if(g!==MV.sg88){MV.sg88=g;mapSum()}}}catch(e){}},1000);
 // ---- 미리 받기: 고른 다른 필지도 ① 기본 항목(최대 20필지) · 공시지가 · ② 행위제한·실거래가(기본 항목 다음)
 try{[['act','행위제한(태양광 개발행위)','land'],['trade','주변 토지 실거래가','land']].forEach(a=>{if(!II8.some(x=>x[0]===a[0]))II8.push(a)});['act','trade'].forEach(k=>{if(st.ii8[k]==null)st.ii8[k]=1})}catch(e){}
 ii8Go=(f=>function(){const r=f.apply(this,arguments);try{const x=MV.last&&MV.par.get(MV.last);if(!x||LAND.demo)return r;const S2=MV.sel.map(k=>MV.par.get(k)).filter(Boolean),O=st.ii8;
@@ -9831,6 +9860,48 @@ function bbt86(){const t=document.querySelector('#bb8 .bbt8');if(t&&/^\s*검토 
 bb8Sync=(f=>function(){const r=f.apply(this,arguments);try{bbt86()}catch(e){}return r})(bb8Sync);
 mapSum=(f=>function(){const r=f.apply(this,arguments);try{bbt86()}catch(e){}return r})(mapSum);
 
+// ===== V8.8 =====
+// (보류→V8.8) 확정 전 「받는 대로」: 받은 자료가 바뀐 때만 정보창 다시 그리기(1초마다 무조건 다시 그리지 않음)
+function sg88(){try{const n=o=>o?Object.keys(o).length:0;return MV.sel.map(k=>{const I=MV.ii8[k]||{},p=pr72(k),B=bld9(k);return k+':'+JSON.stringify(I.st||{})+(I.lc?1:0)+(I.lu?1:0)+(I.reg?1:0)+(MV.own&&MV.own[k]?1:0)+(p?(p.v?2:1):0)+(B?B.length:'n')}).join('|')+'#'+[MV.slope,MV.trade,MV.her,MV.ord,MV.act,MV.kep,MV.gen,MV.road6,LAND.det].map(n).join(',')}catch(e){return String(Math.random())}}
+
+// (V8.8-4) 탭 위 합계: 토지 탭 = 토지 합계 · 건물 탭 = 건물 합계(동 수 · 건축면적, 대장 없으면 지도 윤곽)
+function bt88(S2){let n=0,a=0,map=false;S2.forEach(q=>{const B=bld9(q.pnu);if(B&&B.length){n+=B.length;a+=B.reduce((s,b)=>s+(+b.arch||0),0)}else{let G=[];try{G=siteBlds([q]).filter(o=>!o.ug&&bArea7(o)>=50)}catch(e){}if(G.length){n+=G.length;a+=G.reduce((s,o)=>s+bArea7(o),0);map=true}}});return{n,a,map}}
+function tot88(S2){const t=tab86();if(t==='bld'){const B=bt88(S2);return B.n?`건물 합계 ${B.n}동 · ${fk(B.a)} m² <small>(${fk(py(B.a))}평)${B.map?' · 지도 기준 포함':''}</small>`:'건물 합계 0동'}const A=S2.reduce((a,q)=>a+ar86(q),0);return`토지 합계 ${fk(A)} m² <small>(${fk(py(A))}평)</small>`}
+chips86=function(S2,x){return`<div class="cp86">${S2.map((q,i)=>`<button data-p86="${q.pnu}" class="${q===x?'on':''}" title="${esc(addr6(q))}"><i>${i+1}</i>${esc(q.no)}</button>`).join('')}<span class="ct86">${tot88(S2)}</span></div>`};
+core86=(f=>function(t,x,S2,H){let h=f.apply(this,arguments);try{h=h.replace(/<div class="h86">([\s\S]*?)<small>[^<]*<\/small><\/div>/,(m,a)=>`<div class="h86">${a}<small>${S2.length}필지 · ${tot88(S2).replace(/<[^>]+>/g,'')}</small></div>`)}catch(e){}return h})(core86);
+
+// (V8.8-5) 머리줄: 고른 필지가 없으면 「📍 검색」, 있으면 「검색」 글자 없이 📍 + 주소만
+tb7Sync=(f=>function(){const r=f.apply(this,arguments);try{if(!isPC()||MV.le8)return r;const on=MV.sel.length>0;
+  const b=$('lpHd'),hq=b&&b.querySelector('.hq86');if(hq)hq.innerHTML=on?bic('pin',16):`${bic('pin',16)} 검색`;
+  const L=document.querySelector('#mvList .lph .lpt');if(L){[...L.childNodes].forEach(n=>{if(n.nodeType===3&&/검색/.test(n.textContent)){const s=document.createElement('span');s.className='hq87';s.textContent=n.textContent;L.replaceChild(s,n)}});const s=L.querySelector('.hq87');if(s)s.hidden=on}
+  requestAnimationFrame(()=>{[b,L].forEach(e=>{if(e&&e.querySelector('.ad86'))hdFit86(e)})})}catch(e){console.warn('hd88',e)}return r})(tb7Sync);
+hdFit86=(f=>function(el){const a=el&&el.querySelector('.ad86');if(a)a.style.maxWidth='';return f.apply(this,arguments)})(hdFit86);
+
+// (V8.8-3) 상세 보기: 넓게 보기 없앰 — 넓게 보기에서만 보이던 내용(조례 이격 원문·조문 원문·행위제한 조건·근거 법령)을 본문에 모두 펼침
+function wcap88(btn){let cap=null;const o=wd78;wd78=(t,b,l)=>{cap={t,b,l}};try{btn.click()}catch(e){}finally{wd78=o}return cap}
+function wide88(root){if(!root)return;try{
+  root.querySelectorAll('button.wv78[data-wd78]').forEach(btn=>{if(btn.dataset.x88)return;btn.dataset.x88=1;const c=wcap88(btn);if(!c||!c.b)return;const box=document.createElement('div');box.className='wx88';box.innerHTML=c.b;
+    const k=btn.dataset.wd78;if(k==='ord'){const hd=btn.closest('.hd78'),nx=hd&&hd.nextElementSibling;if(nx&&nx.tagName==='TABLE')nx.replaceWith(box);else if(hd)hd.after(box)}
+    else{const d=btn.closest('details');if(!d)return;if(k==='act'){const tb=d.querySelector('table.a78,table.ft');if(tb)tb.replaceWith(box);else d.appendChild(box)}else{[...d.children].forEach(ch=>{if(ch.tagName!=='SUMMARY')ch.remove()});d.appendChild(box)}}});
+  root.querySelectorAll('button,a').forEach(b=>{if(/넓게/.test(b.textContent)&&!b.closest('.wx88'))b.remove()});
+  root.querySelectorAll('.src,p,small').forEach(p=>{if(/「넓게 보기」|넓게 ⤢ 를 누르면/.test(p.textContent)){p.innerHTML=p.innerHTML.replace(/\s*·?\s*연면적·높이·구조·사용승인은 「넓게 보기」/,'').replace(/<p class="src zkey">넓게 ⤢ 를 누르면[^<]*<\/p>/,'');if(/넓게/.test(p.textContent)&&p.textContent.length<80)p.remove()}});
+  // 줄여 쓴 용도·이름 → 전체 이름(마우스 올리면 보이던 값)
+  root.querySelectorAll('td[title],td span[title]').forEach(e=>{const t=e.getAttribute('title')||'';if(t&&t.length>e.textContent.trim().length&&!e.querySelector('button,input')&&t.length<60)e.textContent=t});
+  // 한 칸만 차지하는 안내 줄(「대장 건물 없음」 등) → 표 전체 폭으로
+  root.querySelectorAll('table').forEach(tb=>{const nc=Math.max(0,...[...tb.rows].map(r=>[...r.cells].reduce((s,c)=>s+(c.colSpan||1),0)));[...tb.rows].forEach(r=>{if(r.cells.length===1&&nc>1&&(r.cells[0].colSpan||1)<nc)r.cells[0].colSpan=nc})});
+}catch(e){console.warn('wide88',e)}}
+// (V8.8-1·2·7) 상세 보기 칸 정리: 비교표만 좌우 넘김(왼쪽 항목 고정) · 표는 내용 폭 · 2칸 표/여러 칸 표 구분 · 숫자 오른쪽 · 작은 카드는 좌우 2개씩
+function fit88(o){const n=MV.sel.length;o.querySelectorAll('table.tq76').forEach(t=>{t.style.minWidth=(118+n*190)+'px';t.style.width='100%'});
+  const D=$('dt86b');if(!D)return;
+  D.querySelectorAll('table').forEach(t=>{t.classList.remove('d2','w88');const r0=t.rows[0],c=r0?r0.cells.length:0,d2=c===2&&[...t.rows].every(r=>r.cells.length<=2);if(d2){t.classList.add('d2');return}if(c>=5)t.classList.add('w88');
+    [...t.rows].forEach((r,ri)=>[...r.cells].forEach(td=>{const v=td.textContent.trim();if(ri>0&&v.length<14&&/^[\s\d,.\-\/m²%층kWMW()~]+$/.test(v)&&/\d/.test(v))td.classList.add('n88')}))});
+  // 작은 카드 짝짓기
+  const K=[...D.children];K.forEach(c=>c.classList.remove('sm88','fw88'));
+  const small=c=>c.tagName==='DETAILS'&&c.offsetHeight>0&&c.offsetHeight<=170&&![...c.querySelectorAll('table')].some(t=>t.rows[0]&&t.rows[0].cells.length>3);
+  let run=[];const flush=()=>{if(run.length%2===1)run[run.length-1].classList.add('fw88');run=[]};
+  K.forEach(c=>{if(small(c)){c.classList.add('sm88');run.push(c)}else{flush();c.classList.add('fw88')}});flush()}
+dtDeco86=(f=>function(k){const r=f.apply(this,arguments);try{const o=$('cmp73');if(o&&o.classList.contains('d86')){wide88($('dt86b'));tidy86($('dt86b'));fit88(o)}}catch(e){console.warn('dt88',e)}return r})(dtDeco86);
+
 // ---------- V2.6 전력 시설(오픈스트리트맵, 참고용) ----------
 const OVP=window.__OVP||'https://overpass-api.de/api/interpreter';
 async function ovp(q){const r=await fetch(OVP,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q)});if(!r.ok)throw new Error('오픈스트리트맵 응답 오류 '+r.status);return r.json()}
@@ -9969,7 +10040,7 @@ function showHelp(){openSet('h')}
 const ICO={map:'<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>',cam:'<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
   search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/>',loc:'<circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',layer:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',photo:'<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/>'};
 const ico=(k,sz=20)=>`<svg class="ic" width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]}</svg>`;
-$('gMap').innerHTML=ico('map',22)+'지도';$('gShade').innerHTML=ico('cam',22)+'음영 분석';$('gSet').innerHTML=ico('gear',22)+'설정·도움말<small class="gver">V8.7</small>';$('bCam').innerHTML=ico('photo',18);
+$('gMap').innerHTML=ico('map',22)+'지도';$('gShade').innerHTML=ico('cam',22)+'음영 분석';$('gSet').innerHTML=ico('gear',22)+'설정·도움말<small class="gver">V8.8</small>';$('bCam').innerHTML=ico('photo',18);
 // D12 홈 화면 앱 설치
 let instP=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instP=e});
 function installHtml(){return isApp?'<p class="src">홈 화면 앱으로 실행 중입니다(전체 화면).</p>':`<p>${instP?'<button id="bInst" style="min-height:40px;font-weight:700">⬇ 홈 화면에 앱 설치 (전체 화면으로 사용)</button>':'크롬 오른쪽 위 <b>⋮ → 홈 화면에 추가</b>(또는 앱 설치)를 누르면 주소창 없이 전체 화면으로 쓸 수 있습니다.'}</p>`}
