@@ -1,6 +1,6 @@
 // 태양궤도 카메라 — 오프라인 대비 캐시
 // V8.0: 저장본 먼저(앱이 바로 열림) + 뒤에서 새 버전 받기 → 바뀌었으면 화면에 「새 버전 준비됨」 안내(다음 열 때 또는 「지금 적용」)
-const C='pv-cam-v8.5';
+const C='pv-cam-v8.6';
 const SHELL=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)).catch(()=>{}))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
