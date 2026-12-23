@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>태양광 현장 검토 V9.6</title>
+<title>태양광 현장 검토 V9.6.1</title>
 <style>
 :root{--hi:#ffe600;--sun:#ffd400;--win:#ff9f43;--sum:#6fd0ff;--obs:#ff5252}
 *{box-sizing:border-box}
@@ -2381,7 +2381,7 @@ body.rzg94,body.rzg94 *{user-select:none!important}
 
 <button id="barTog" hidden>메뉴 접기 ▼</button>
 <div id="panel" class="glass"></div>
-<nav id="gbar"><button data-g="map" id="gMap"><b>🗺</b>지도</button><button data-g="shade" id="gShade"><b>📷</b>음영 분석</button><button id="gSet"><b>⚙</b>설정·도움말<small class="gver">V9.6</small></button></nav>
+<nav id="gbar"><button data-g="map" id="gMap"><b>🗺</b>지도</button><button data-g="shade" id="gShade"><b>📷</b>음영 분석</button><button id="gSet"><b>⚙</b>설정·도움말<small class="gver">V9.6.1</small></button></nav>
 <div id="toast" class="glass"></div>
 
 <div id="start"><div class="in" id="help"></div></div>
@@ -3219,7 +3219,7 @@ function estHtml(x){const y=st.mapLy||{};let h=`<details open><summary>추정 �
   h+=`<table class="ft wr"><tr><th>구분</th><th>필지에서</th><th>이름</th><th>신뢰도</th></tr>${row('main','간선도로 (추정 간선)','낮음')}${row('sub','이면도로 (추정 분기)','낮음')}${row('osm','등록된 전력선(오픈스트리트맵)','중간')}${row('pole','등록된 전주(오픈스트리트맵)','중간')}</table>
   <p class="src">거리는 지금 지도 화면 주변에 불러온 자료 기준 필지 경계에서의 최단 직선거리입니다. 도로에 배전선이 없거나, 도로가 아닌 곳으로 선이 지나는 경우가 많아 <b>실제와 다를 수 있습니다</b>. 실제 접속 선로·거리는 현장 전주 확인(전주 번호표)과 한전 사업소 상담으로 확인하세요.</p></details>`;
   return h}
-const APPV='V9.6';
+const APPV='V9.6.1';
 // ================= V3.0~V3.1 PC 전용: 밝은 디자인 · 필지 목록 · 체크리스트 · 설치 가능 면적 · 검토 보고서 =================
 const isPC=()=>document.body.classList.contains('pc');
 const EDGE=()=>+st.edge>=0&&st.edge!==''&&st.edge!=null?+st.edge:3, ANNEX=()=>+st.annex>=0&&st.annex!=null?+st.annex:20;
@@ -11285,6 +11285,22 @@ jsonp=(f=>function(){const p=f.apply(this,arguments);if(LD96.arm){const k={};LD9
 bindSet=(f=>function(p){const r=f.apply(this,arguments);try{if(p&&!p.querySelector('#sLd96')){const d=document.createElement('div');d.className='ld96s';d.innerHTML=`<label>로딩 표시 기준 <input id="sLd96" type="number" min="0.1" max="5" step="0.1" value="${LD96.T}"> 초</label><small>누른 뒤 이 시간 안에 결과가 화면에 안 나오면 로딩을 보여줍니다(0.1~5초)</small>`;p.appendChild(d);d.querySelector('#sLd96').onchange=e=>{const v=Math.round(+e.target.value*10)/10;if(v>=0.1&&v<=5){LD96.T=v;try{localStorage.setItem('pv-ld96',String(v))}catch(er){}toast(`로딩 표시 기준 ${v}초`,1400)}else e.target.value=LD96.T}}}catch(e){}return r})(bindSet);
 Object.assign(V96,{rect:rectDecomp96,split:split96,auto:autoSplit96,cut:cut96,unsplit:unsplit96,bt:bt96,nbf:nb96,sideTwo:sideTwo96});
 
+// ===== V9.6.1 (오류 정정) =====
+// (V9.6.1-1) 지붕 2중 배치: 일부만 겹치는 두 건물 윤곽(자료 2종·나눈 뒤 다시 들어온 원래 윤곽 등)이 둘 다 켜져 모듈이 두 번 놓이던 것
+function ovf96(A,B){const xs=A.map(p=>p[0]),ys=A.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),n=16;let a=0,b=0;
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++){const p=[x0+(i+0.5)*(x1-x0)/n,y0+(j+0.5)*(y1-y0)/n];if(!pipXY(p,A))continue;a++;if(pipXY(p,B))b++}return a?b/a:0}
+const ar96=b=>Math.abs(pAreaXY(b.poly));
+// 자동 선택: 많이 겹치면(작은 쪽의 30% 넘게) 큰 건물만 남김
+function ovSel96(){let n=0;try{const keep=[];DWA.blds.filter(b=>b.on&&b.poly&&b.poly.length>2&&!b.ug).sort((a,b)=>ar96(b)-ar96(a)).forEach(b=>{const hit=keep.find(k=>!(k.par96&&k.par96===b.par96)&&ovf96(b.poly,k.poly)>0.3);
+    if(hit){b.on=false;b.ov96=1;if(!/겹침/.test(b.note||''))b.note=(b.note||'')+' · 다른 건물 윤곽과 겹침 — 자동 선택에서 뺌(필요하면 다시 켜기)';n++}else keep.push(b)});if(n)dwaRename()}catch(e){console.warn('ov96',e)}V96.ov=n;return n}
+dwaSelSync=(f=>function(){const r=f.apply(this,arguments);ovSel96();return r})(dwaSelSync);
+dwaFromMap=(f=>function(){const r=f.apply(this,arguments);try{if(r){const n=ovSel96();if(n)setTimeout(()=>toast(`겹친 건물 윤곽 ${n}개는 자동 선택에서 뺐습니다(2중 배치 방지)`,2600),2700)}}catch(e){}return r})(dwaFromMap);
+try{dwaLoadAt=(f=>async function(){const r=await f.apply(this,arguments);try{if(ovSel96())dwaRe()}catch(e){}return r})(dwaLoadAt)}catch(e){}
+// 모듈 단위 안전장치: 켜진 건물끼리 겹치는 곳은 큰 건물(같으면 앞 건물)의 모듈만 둠 — 직접 켜거나 그린 건물도
+dwaRoof=(f=>function(B){const r=f.apply(this,arguments);try{if(B&&DWA.blds.includes(B)&&r&&r.panels&&r.panels.length){const aB=ar96(B),iB=DWA.blds.indexOf(B),O=DWA.blds.filter((o,i)=>o!==B&&o.on&&o.poly&&o.poly.length>2&&!o.ug&&!(o.par96&&o.par96===B.par96)&&(ar96(o)>aB+1e-6||(Math.abs(ar96(o)-aB)<=1e-6&&i<iB)));
+    if(O.length){const c=p=>{const q=p.plan||[];return q.length>=3?[(q[0][0]+q[2][0])/2,(q[0][1]+q[2][1])/2]:null},b0=r.panels.length;r.panels=r.panels.filter(p=>{const m=c(p);return!(m&&O.some(o=>pipXY(m,o.poly)))});if(r.panels.length!==b0){r.ov96=b0-r.panels.length;r.n=r.panels.filter(p=>!p.ex).length}}}}catch(e){console.warn('ovR96',e)}return r})(dwaRoof);
+V96.ovSel=ovSel96;V96.ovf=ovf96;
+
 // ---------- V2.6 전력 시설(오픈스트리트맵, 참고용) ----------
 const OVP=window.__OVP||'https://overpass-api.de/api/interpreter';
 async function ovp(q){const r=await fetch(OVP,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q)});if(!r.ok)throw new Error('오픈스트리트맵 응답 오류 '+r.status);return r.json()}
@@ -11426,7 +11442,7 @@ function showHelp(){openSet('h')}
 const ICO={map:'<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>',cam:'<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
   search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/>',loc:'<circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',layer:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',photo:'<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/>'};
 const ico=(k,sz=20)=>`<svg class="ic" width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]}</svg>`;
-$('gMap').innerHTML=ico('map',22)+'지도';$('gShade').innerHTML=ico('cam',22)+'음영 분석';$('gSet').innerHTML=ico('gear',22)+'설정·도움말<small class="gver">V9.6</small>';$('bCam').innerHTML=ico('photo',18);
+$('gMap').innerHTML=ico('map',22)+'지도';$('gShade').innerHTML=ico('cam',22)+'음영 분석';$('gSet').innerHTML=ico('gear',22)+'설정·도움말<small class="gver">V9.6.1</small>';$('bCam').innerHTML=ico('photo',18);
 // D12 홈 화면 앱 설치
 let instP=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instP=e});
 function installHtml(){return isApp?'<p class="src">홈 화면 앱으로 실행 중입니다(전체 화면).</p>':`<p>${instP?'<button id="bInst" style="min-height:40px;font-weight:700">⬇ 홈 화면에 앱 설치 (전체 화면으로 사용)</button>':'크롬 오른쪽 위 <b>⋮ → 홈 화면에 추가</b>(또는 앱 설치)를 누르면 주소창 없이 전체 화면으로 쓸 수 있습니다.'}</p>`}
