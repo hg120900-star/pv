@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>태양광 현장 검토 V10.0</title>
+<title>태양광 현장 검토 V10.1</title>
 <style>
 :root{--hi:#ffe600;--sun:#ffd400;--win:#ff9f43;--sum:#6fd0ff;--obs:#ff5252}
 *{box-sizing:border-box}
@@ -2428,6 +2428,21 @@ body.rzg94,body.rzg94 *{user-select:none!important}
 #dwaP .rn10{text-align:right;margin:0 0 4px}
 #dwaP .rn10 button{border:1px solid #cbd5e1;background:#fff;border-radius:6px;padding:2px 8px;font-size:11px;color:#475569;cursor:pointer}
 
+/* ===== V10.1 ===== */
+/* (V10.1-1) 정보창을 메뉴 줄 아래에 붙임 */
+.h91 .ri91.t101{border-top-left-radius:0;border-top-right-radius:0}
+.v3k67.b101,#dwaR .r3k.b101{border-bottom-right-radius:0!important}
+/* (V10.1-1) 건물 3D 메뉴 줄 = 토지 3D 양식 */
+#dwaR .r3k{top:2px!important;left:12px;background:rgba(255,255,255,.94)!important;color:#0f172a;border-radius:10px;padding:6px 10px!important;font-size:12px;gap:10px;box-shadow:none!important;flex-wrap:wrap!important}
+#dwaR .r3k label{color:#0f172a}
+#dwaR .r3k i{color:#0f172a;min-width:0!important}
+#dwaR .r3k button{background:#fff!important;color:#0f2338!important;border:1px solid #cbd5e1!important;border-radius:7px!important;padding:4px 8px!important;font-weight:700;font-size:12px}
+#dwaR .r3k button[data-v3o]{opacity:1!important}
+#dwaR .r3k button[data-v3o].on{background:#0f766e!important;border-color:#0f766e!important;color:#fff!important}
+#dwaR .r3c>.hn101{position:absolute;left:352px;bottom:6px;z-index:6;font-size:11.5px;color:#334155;background:rgba(255,255,255,.85);border-radius:8px;padding:2px 8px;pointer-events:none}
+body.pvB3 #dwaR .r3c>.hn101{display:none}
+#dwaR .r3k{min-height:42px;box-sizing:border-box;align-content:center}
+
 </style>
 </head>
 <body>
@@ -2458,7 +2473,7 @@ body.rzg94,body.rzg94 *{user-select:none!important}
 
 <button id="barTog" hidden>메뉴 접기 ▼</button>
 <div id="panel" class="glass"></div>
-<nav id="gbar"><button data-g="map" id="gMap"><b>🗺</b>지도</button><button data-g="shade" id="gShade"><b>📷</b>음영 분석</button><button id="gSet"><b>⚙</b>설정·도움말<small class="gver">V10.0</small></button></nav>
+<nav id="gbar"><button data-g="map" id="gMap"><b>🗺</b>지도</button><button data-g="shade" id="gShade"><b>📷</b>음영 분석</button><button id="gSet"><b>⚙</b>설정·도움말<small class="gver">V10.1</small></button></nav>
 <div id="toast" class="glass"></div>
 
 <div id="start"><div class="in" id="help"></div></div>
@@ -3296,7 +3311,7 @@ function estHtml(x){const y=st.mapLy||{};let h=`<details open><summary>추정 �
   h+=`<table class="ft wr"><tr><th>구분</th><th>필지에서</th><th>이름</th><th>신뢰도</th></tr>${row('main','간선도로 (추정 간선)','낮음')}${row('sub','이면도로 (추정 분기)','낮음')}${row('osm','등록된 전력선(오픈스트리트맵)','중간')}${row('pole','등록된 전주(오픈스트리트맵)','중간')}</table>
   <p class="src">거리는 지금 지도 화면 주변에 불러온 자료 기준 필지 경계에서의 최단 직선거리입니다. 도로에 배전선이 없거나, 도로가 아닌 곳으로 선이 지나는 경우가 많아 <b>실제와 다를 수 있습니다</b>. 실제 접속 선로·거리는 현장 전주 확인(전주 번호표)과 한전 사업소 상담으로 확인하세요.</p></details>`;
   return h}
-const APPV='V10.0';
+const APPV='V10.1';
 // ================= V3.0~V3.1 PC 전용: 밝은 디자인 · 필지 목록 · 체크리스트 · 설치 가능 면적 · 검토 보고서 =================
 const isPC=()=>document.body.classList.contains('pc');
 const EDGE=()=>+st.edge>=0&&st.edge!==''&&st.edge!=null?+st.edge:3, ANNEX=()=>+st.annex>=0&&st.annex!=null?+st.annex:20;
@@ -5938,7 +5953,7 @@ function dwa3d(){const c=$('d3c');if(!c)return;const W=c.clientWidth,H=c.clientH
   const sh=(base,l)=>{const k=0.62+0.38*l;return`rgb(${Math.round(base[0]*k)},${Math.round(base[1]*k)},${Math.round(base[2]*k)})`};
   on.forEach((r,ri)=>{CUR={g:'t'+ri,m:0};const P=r.B.poly,e=r.eave;for(let i=0;i<P.length-1;i++){const a=P[i],d=P[i+1],n=[d[1]-a[1],-(d[0]-a[0]),0];F([[a[0],a[1],0],[d[0],d[1],0],[d[0],d[1],e],[a[0],a[1],e]],sh([226,232,240],lit(n)),'#64748b',0.8)}
     const G2=(u,v,z)=>{const q=r.glob(u,v);return[q[0],q[1],z]},vm=(r.v0+r.v1)/2,zr=v=>roofZ(r,v),rc=[75,96,117];
-    if(r.type==='gable'){const zt=zr(vm),nA=(()=>{const a=r.glob(0,-1);return[a[0]*Math.sin(r.rtilt*R),a[1]*Math.sin(r.rtilt*R),Math.cos(r.rtilt*R)]})(),nB=(()=>{const a=r.glob(0,1);return[a[0]*Math.sin(r.rtilt*R),a[1]*Math.sin(r.rtilt*R),Math.cos(r.rtilt*R)]})();
+    if(r.type==='gable'&&gpoly101(r,F,G2,sh,lit,rc,e,vm,zr)){}else if(r.type==='gable'){const zt=zr(vm),nA=(()=>{const a=r.glob(0,-1);return[a[0]*Math.sin(r.rtilt*R),a[1]*Math.sin(r.rtilt*R),Math.cos(r.rtilt*R)]})(),nB=(()=>{const a=r.glob(0,1);return[a[0]*Math.sin(r.rtilt*R),a[1]*Math.sin(r.rtilt*R),Math.cos(r.rtilt*R)]})();
       F([G2(r.u0,r.v0,e),G2(r.u1,r.v0,e),G2(r.u1,vm,zt),G2(r.u0,vm,zt)],sh(rc,lit(nA)),'#334155',0.8);F([G2(r.u0,vm,zt),G2(r.u1,vm,zt),G2(r.u1,r.v1,e),G2(r.u0,r.v1,e)],sh(rc,lit(nB)),'#334155',0.8);
       [r.u0,r.u1].filter(u=>!jSkip10(r,u)).forEach(u=>F([G2(u,r.v0,e),G2(u,vm,zt),G2(u,r.v1,e)],sh([226,232,240],0.6),'#64748b',0.8))}
     else if(r.type==='mono'){const a=r.glob(0,r.dnM>0?1:-1),n=[a[0]*Math.sin(r.rtilt*R),a[1]*Math.sin(r.rtilt*R),Math.cos(r.rtilt*R)];F([G2(r.u0,r.v0,zr(r.v0)),G2(r.u1,r.v0,zr(r.v0)),G2(r.u1,r.v1,zr(r.v1)),G2(r.u0,r.v1,zr(r.v1))],sh(rc,lit(n)),'#334155',0.8);
@@ -11978,6 +11993,81 @@ dwa3d=(f=>function(){V100._al=null;const r=f.apply(this,arguments);try{const t=V
 // 골 선이 늦게 그려지는 다시 그리기에 덮이지 않게, 골이 있으면 한 번 더 그림
 dwaRe=(f=>function(){const r=f.apply(this,arguments);try{if(DWA.blds.some(b=>b.on&&b.jn10)){clearTimeout(V100.rt);V100.rt=setTimeout(()=>{try{dwaDraw()}catch(e){}},400)}}catch(e){}return r})(dwaRe);
 
+// ===== V10.1 =====
+const V101={};
+// ---------- (V10.1-1) 정보창: 월 메뉴 줄 아래로 · 왼쪽 배치 조정 창과 윗변 같게 · 메뉴 줄은 정보창 오른쪽 끝까지 ----------
+ri98=function(){try{[['#v3d .v3w','#v3m'],['#dwaR .r3c','#dwaR input[type=range]']].forEach(([hs,ms])=>{const host=document.querySelector(hs),W=host&&host.querySelector(':scope>.ri91'),m=document.querySelector(ms);if(!W||!m||!vis97(W)||!vis97(m))return;const bar=bar98(m);if(!bar)return;
+    const hr=host.getBoundingClientRect(),wr0=W.getBoundingClientRect();bar.style.maxWidth='';
+    if(bar.classList.contains('r3k')){bar.style.setProperty('right',Math.max(0,Math.round(hr.right-wr0.right))+'px','important');bar.style.setProperty('left','12px','important')}
+    else{const br0=bar.getBoundingClientRect(),mw=Math.floor(wr0.right-br0.left);if(mw>200)bar.style.maxWidth=mw+'px'}
+    const br=bar.getBoundingClientRect(),top=Math.round(br.bottom-hr.top);if(W.style.top!==top+'px')W.style.top=top+'px';W.classList.add('t98','t101');bar.classList.add('b98','b101')})}catch(e){console.warn('ri101',e)}};
+// 건물 3D 메뉴 줄: 토지와 같은 이름 · 조작 안내 글은 맨 아래 줄로
+function bar101(){try{const k=document.querySelector('#dwaR .r3k');if(!k)return;k.querySelectorAll('button[data-v3o="sat"]').forEach(b=>{if(b.textContent.trim()==='위성사진')b.textContent='위성'});
+    const hint=k.querySelector(':scope>span.src');const c=document.querySelector('#dwaR .r3c');if(hint&&c){let n=c.querySelector(':scope>.hn101');if(!n){n=document.createElement('div');n.className='hn101';c.appendChild(n)}n.textContent=hint.textContent.trim();hint.remove()}}catch(e){}}
+ri91=(f=>function(){bar101();const r=f.apply(this,arguments);try{pos10()}catch(e){}return r})(ri91);
+dwa3d=(f=>function(){const r=f.apply(this,arguments);bar101();return r})(dwa3d);
+
+// ---------- (V10.1-2) 건물 3D 남쪽 화살표: 맨 위 층에 흰 테두리로(건물에 가리지 않게) ----------
+arr10=function(g,pr){const R0=(DWA.parcel&&DWA.parcel.length?DWA.parcel.flat():DWA.blds.filter(b=>b.on).flatMap(b=>b.poly));if(!R0.length)return;const xs=R0.map(p=>p[0]),ys=R0.map(p=>p[1]),cx=(Math.min(...xs)+Math.max(...xs))/2,y0=Math.min(...ys),len=Math.max(12,Math.min(40,(Math.max(...ys)-y0)*0.3));
+  const A=[cx,y0-6],B=[cx,y0-6-len],sw=len*0.07,hw=len*0.2,hl=len*0.34,Q=[[A[0]-sw,A[1]],[A[0]-sw,B[1]+hl],[A[0]-hw,B[1]+hl],[B[0],B[1]],[A[0]+hw,B[1]+hl],[A[0]+sw,B[1]+hl],[A[0]+sw,A[1]]];
+  V101._aq=Q.map(p=>pr(p[0],p[1],0.05));V101._as=Q.map(p=>pr(p[0]+0.6,p[1]+0.6,0.05));V100._al=pr(B[0],B[1]-3,0.05);V100.arr=(V100.arr||0)+1};
+dwa3d=(f=>function(){V101._aq=null;const r=f.apply(this,arguments);try{const c=$('d3c'),Q=V101._aq;if(Q&&c&&DWA.rt==='3d'){const g=c.getContext('2d'),path=P=>{g.beginPath();P.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath()};g.save();
+      path(V101._as);g.fillStyle='rgba(15,23,42,.30)';g.fill();path(Q);g.fillStyle='rgba(220,38,38,.95)';g.fill();g.lineJoin='round';g.strokeStyle='#ffffff';g.lineWidth=2.2;g.stroke();
+      const t=V100._al;if(t){g.font='800 12px sans-serif';const w=g.measureText('남 S').width+12;g.fillStyle='rgba(255,255,255,.95)';g.strokeStyle='#57534e';g.lineWidth=1;g.beginPath();g.roundRect?g.roundRect(t[0]-w/2,t[1]+4,w,20,10):g.rect(t[0]-w/2,t[1]+4,w,20);g.fill();g.stroke();g.fillStyle='#292524';g.textAlign='center';g.textBaseline='middle';g.fillText('남 S',t[0],t[1]+14)}
+      g.restore();V101.arrTop=(V101.arrTop||0)+1}}catch(e){console.warn('arr101',e)}return r})(dwa3d);
+
+// ---------- (V10.1-3) 비스듬히 꺾인 건물: 안쪽 꺾인 꼭짓점에서 긴 날개 변을 연장해 자름 ----------
+function simp101(P){let Q=P.slice();for(let k=0;k<50;k++){let ch=false;for(let i=0;i<Q.length&&Q.length>3;i++){const a=Q[(i+Q.length-1)%Q.length],p=Q[i],b=Q[(i+1)%Q.length];const l1=Math.hypot(p[0]-a[0],p[1]-a[1]),l2=Math.hypot(b[0]-p[0],b[1]-p[1]);
+      if(l1<0.8||dS10(p,a,b)<0.4){Q.splice(i,1);ch=true;break}}if(!ch)break}return Q}
+const sArea101=P=>{let a=0;for(let i=0;i<P.length;i++){const p=P[i],q=P[(i+1)%P.length];a+=p[0]*q[1]-q[0]*p[1]}return a/2};
+function reflex101(P){const R=[];for(let i=0;i<P.length;i++){const a=P[(i+P.length-1)%P.length],p=P[i],b=P[(i+1)%P.length],u=[p[0]-a[0],p[1]-a[1]],v=[b[0]-p[0],b[1]-p[1]],cr=u[0]*v[1]-u[1]*v[0],ang=Math.abs(Math.atan2(cr,u[0]*v[0]+u[1]*v[1]))*180/Math.PI;if(cr<0&&ang>20)R.push(i)}return R}
+function ray101(P,r,d){let best=null;const R0=P[r],n=P.length;for(let i=0;i<n;i++){const j=(i+1)%n;if(i===r||j===r)continue;const a=P[i],b=P[j],ex=b[0]-a[0],ey=b[1]-a[1],den=d[0]*ey-d[1]*ex;if(Math.abs(den)<1e-9)continue;
+    const t=((a[0]-R0[0])*ey-(a[1]-R0[1])*ex)/den,s=((a[0]-R0[0])*d[1]-(a[1]-R0[1])*d[0])/den;if(t>1e-6&&s>=-1e-6&&s<=1+1e-6&&(!best||t<best.t))best={t,i,X:[R0[0]+d[0]*t,R0[1]+d[1]*t]}}return best}
+function cutAt101(P,r,ext){// ext: 'prev' = (r-1→r) 변을 연장, 'next' = (r+1→r) 변을 연장
+  const n=P.length,a=P[(r+n-1)%n],b=P[(r+1)%n],R0=P[r],d0=ext==='prev'?[R0[0]-a[0],R0[1]-a[1]]:[R0[0]-b[0],R0[1]-b[1]],l=Math.hypot(...d0);if(l<1e-6)return null;const d=[d0[0]/l,d0[1]/l],h=ray101(P,r,d);if(!h)return null;
+  const p1=[R0],p2=[h.X];for(let k=(r+1)%n;;k=(k+1)%n){p1.push(P[k]);if(k===h.i)break}p1.push(h.X);for(let k=(h.i+1)%n;;k=(k+1)%n){p2.push(P[k]);if(k===(r+n-1)%n)break}p2.push(R0);
+  const whole=ext==='prev'?p2:p1,other=ext==='prev'?p1:p2;return{whole:simp101(whole),other:simp101(other)}}
+function obl101(poly){let P=simp101(open10(poly));if(P.length<5)return null;if(sArea101(P)<0)P=P.reverse();const tot=area10(P);if(!(tot>0))return null;const R=reflex101(P);if(!R.length||R.length>3)return null;
+  const out=[],go=(Q,dep)=>{if(dep>4)return false;const rf=reflex101(Q);if(!rf.length){out.push(Q);return true}let best=null;
+      for(const r of rf)for(const ext of['prev','next']){const c=cutAt101(Q,r,ext);if(!c||c.whole.length<3||c.other.length<3)continue;const aw=area10(c.whole),ao=area10(c.other);if(aw<tot*0.08||ao<tot*0.08)continue;if(!best||aw>best.aw)best={c,aw}}
+      if(!best)return false;return go(best.c.whole,dep+1)&&go(best.c.other,dep+1)};
+  if(!go(P,0))return null;if(out.length<2||out.length>4)return null;
+  // 날개마다 볼록·꼭짓점 4~6개·짧은 쪽 폭 3 m 이상
+  for(const Q of out){if(Q.length<4||Q.length>6||reflex101(Q).length)return null;const an=axis10(Q),c=Math.cos(an),s=Math.sin(an),vs=Q.map(p=>-p[0]*s+p[1]*c);if(Math.max(...vs)-Math.min(...vs)<3)return null}
+  const sum=out.reduce((t,Q)=>t+area10(Q),0);if(Math.abs(sum-tot)/tot>0.03)return null;return out.map(Q=>Q.concat([Q[0]]))}
+V101.obl=obl101;
+rectDecomp96=(f=>function(poly){const r=f.apply(this,arguments);if(r||!V101.on)return r;try{const o=obl101(poly);if(o){V101.last=o.length;return o}}catch(e){console.warn('obl101',e)}return null})(rectDecomp96);
+// 지도 윤곽은 「모양」에서 고를 때만, 직접 그린·합친 건물은 자동으로 비스듬한 나눔도 시도
+split96=(f=>function(b){if(b&&b.man&&!b.par96&&!b.ns96&&!b.ug&&!b.sp96c&&!ortho10(b.poly)){const p0=b.poly;b.man=0;V101.on=1;let r=null;try{r=f.call(this,b)}finally{V101.on=0;b.man=1;b.poly=p0}if(r)r.forEach(w=>{w.man=1;w.src=w.src||'직접 그림'});return r}return f.apply(this,arguments)})(split96);
+window.addEventListener('change',e=>{const s=e.target;if(s&&s.matches&&s.matches('select[data-sh10]')&&s.value==='bent'&&!s.dataset.root)V101.on=1;setTimeout(()=>{V101.on=0},0)},true);
+
+// ---------- (V10.1-3) 비스듬한 골: 짧은 날개 용마루가 긴 날개 처마 선을 비스듬히 건너도 골 계산 ----------
+jn10=function(){const T=Math.tan,Rd=Math.PI/180;DWA.blds.forEach(b=>{delete b.jn10;delete b.vx10});const G=new Map();DWA.blds.forEach(b=>{if(b.on&&b.par96&&gab10(b)){if(!G.has(b.par96))G.set(b.par96,[]);G.get(b.par96).push(b)}});
+  G.forEach(L=>{if(L.length<2)return;const F=new Map(L.map(b=>[b,fr10(b)]));
+    L.forEach(A=>L.forEach(B=>{if(A===B)return;const fa=F.get(A),fb=F.get(B),cs=Math.abs(fa.d[0]*fb.d[0]+fa.d[1]*fb.d[1]);if(cs>0.94)return;// 용마루가 20° 넘게 어긋날 때
+      const P=fb.P;for(let i=0;i<P.length;i++){const p=P[i],q=P[(i+1)%P.length],el=Math.hypot(q[0]-p[0],q[1]-p[1]);if(el<1)continue;
+        const lp=fa.loc(p),lq=fa.loc(q);let side=null;for(const sv of[fa.v0,fa.v1])if(Math.abs(lp[1]-sv)<0.35&&Math.abs(lq[1]-sv)<0.35)side=sv;if(side==null)continue;
+        const ua=Math.max(fa.u0,Math.min(lp[0],lq[0])),ub=Math.min(fa.u1,Math.max(lp[0],lq[0]));if(ub-ua<1)continue;
+        // B 용마루 선(B 좌표 v=가운데)과 이 변(A 처마 선)의 만남
+        const vm=(fb.v0+fb.v1)/2,o=fb.glob(0,vm),dB=fb.d,ex=q[0]-p[0],ey=q[1]-p[1],den=dB[0]*ey-dB[1]*ex;if(Math.abs(den)<1e-6)continue;const t=((p[0]-o[0])*ey-(p[1]-o[1])*ex)/den,Pr=[o[0]+dB[0]*t,o[1]+dB[1]*t];
+        const ur=fa.loc(Pr)[0];if(ur<ua-0.3||ur>ub+0.3)continue;
+        const wA=fa.v1-fa.v0,wB=fb.v1-fb.v0,tA=+A.cfg.tilt||0,tB=+B.cfg.tilt||0,hB=(wB/2)*T(tB*Rd);let d=tA>0.5?hB/T(tA*Rd):wA/2;d=Math.min(d,wA/2);
+        const sg=side===fa.v0?1:-1,nIn=(()=>{const a=fa.glob(0,sg),z=fa.glob(0,0);return[a[0]-z[0],a[1]-z[1]]})(),dot=dB[0]*nIn[0]+dB[1]*nIn[1];if(Math.abs(dot)<0.2)continue;const k=d/Math.abs(dot)*(dot>0?1:-1),Pa=[Pr[0]+dB[0]*k,Pr[1]+dB[1]*k];
+        const P1=fa.glob(ua,side),P2=fa.glob(ub,side);
+        (B.jn10=B.jn10||[]).push({P1,P2,Pr,Pa,hB,A:A.id,ob:cs>0.26?1:0});(A.vx10=A.vx10||[]).push([P1,P2,Pa])}}))});V100.jn=[...G.values()].flat().filter(b=>b.jn10).length};
+
+// ---------- (V10.1-3) 사각형이 아닌 날개: 지붕면을 날개 모양으로 잘라 그리고 박공 벽도 날개 변을 따라 ----------
+function clipV101(L,vm,keepLow){const out=[],inS=p=>keepLow?p[1]<=vm+1e-9:p[1]>=vm-1e-9;for(let i=0;i<L.length;i++){const a=L[i],b=L[(i+1)%L.length],ia=inS(a),ib=inS(b);if(ia)out.push(a);if(ia!==ib){const t=(vm-a[1])/(b[1]-a[1]);out.push([a[0]+(b[0]-a[0])*t,vm])}}return out}
+function gpoly101(r,F,G2,sh,lit,rc,e,vm,zr){try{const P=open10(r.B.poly);if(P.length<3)return false;const L=P.map(p=>r.loc(p)),bb=(r.u1-r.u0)*(r.v1-r.v0);if(!bb||area10(L)/bb>0.97)return false;// 거의 사각형이면 원래대로
+    const Rr=Math.PI/180,nrm=s=>{const a=r.glob(0,s);return[a[0]*Math.sin(r.rtilt*Rr),a[1]*Math.sin(r.rtilt*Rr),Math.cos(r.rtilt*Rr)]},nA=nrm(-1),nB=nrm(1);
+    [[true,nA],[false,nB]].forEach(([lo,n])=>{const C=clipV101(L,vm,lo);if(C.length>=3)F(C.map(p=>G2(p[0],p[1],zr(p[1]))),sh(rc,lit(n)),'#334155',0.8)});
+    const J=(r.B.jn10||[]);for(let i=0;i<L.length;i++){const a=L[i],b=L[(i+1)%L.length],za=zr(a[1]),zb=zr(b[1]);const W=[G2(a[0],a[1],e),G2(b[0],b[1],e),G2(b[0],b[1],zb)];
+      if((a[1]-vm)*(b[1]-vm)<0){const t=(vm-a[1])/(b[1]-a[1]);W.push(G2(a[0]+(b[0]-a[0])*t,vm,zr(vm)))}W.push(G2(a[0],a[1],za));if(Math.max(za,zb,W.length>4?zr(vm):0)-e<0.05)continue;
+      const mg=r.glob((a[0]+b[0])/2,(a[1]+b[1])/2);if(J.some(j=>dS10(mg,j.P1,j.P2)<0.6))continue;F(W,sh([226,232,240],0.6),'#64748b',0.8)}
+    V101.gp=(V101.gp||0)+1;return true}catch(e){console.warn('gp101',e);return false}}
+
+Object.assign(V101,{ri:()=>ri98(),bar:()=>bar101(),DWA:()=>DWA,df:()=>dwaDrawFinish()});
+
 // ---------- V2.6 전력 시설(오픈스트리트맵, 참고용) ----------
 const OVP=window.__OVP||'https://overpass-api.de/api/interpreter';
 async function ovp(q){const r=await fetch(OVP,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q)});if(!r.ok)throw new Error('오픈스트리트맵 응답 오류 '+r.status);return r.json()}
@@ -12119,7 +12209,7 @@ function showHelp(){openSet('h')}
 const ICO={map:'<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>',cam:'<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
   search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/>',loc:'<circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',layer:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',photo:'<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/>'};
 const ico=(k,sz=20)=>`<svg class="ic" width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]}</svg>`;
-$('gMap').innerHTML=ico('map',22)+'지도';$('gShade').innerHTML=ico('cam',22)+'음영 분석';$('gSet').innerHTML=ico('gear',22)+'설정·도움말<small class="gver">V10.0</small>';$('bCam').innerHTML=ico('photo',18);
+$('gMap').innerHTML=ico('map',22)+'지도';$('gShade').innerHTML=ico('cam',22)+'음영 분석';$('gSet').innerHTML=ico('gear',22)+'설정·도움말<small class="gver">V10.1</small>';$('bCam').innerHTML=ico('photo',18);
 // D12 홈 화면 앱 설치
 let instP=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instP=e});
 function installHtml(){return isApp?'<p class="src">홈 화면 앱으로 실행 중입니다(전체 화면).</p>':`<p>${instP?'<button id="bInst" style="min-height:40px;font-weight:700">⬇ 홈 화면에 앱 설치 (전체 화면으로 사용)</button>':'크롬 오른쪽 위 <b>⋮ → 홈 화면에 추가</b>(또는 앱 설치)를 누르면 주소창 없이 전체 화면으로 쓸 수 있습니다.'}</p>`}
