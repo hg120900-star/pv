@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>태양광 현장 검토 V10.3</title>
+<title>태양광 현장 검토 V10.4</title>
 <style>
 :root{--hi:#ffe600;--sun:#ffd400;--win:#ff9f43;--sum:#6fd0ff;--obs:#ff5252}
 *{box-sizing:border-box}
@@ -2520,6 +2520,84 @@ body.pc #le9 .l9w.lf91>.lh91,body.pc #dwa .dwaW.lf91>.lh91{left:0!important;top:
 #le9 .l9h .mn9 .g68 button.on:not(.home8),#dwa .dwaH .mn9 .g68 button.on:not(.home8){background:#f59e0b!important;border-color:#f59e0b!important;color:#0f2338!important}
 #le9 .l9h .mn9 .g68.gx button:last-child:not(.home8),#dwa .dwaH .mn9 .g68.gx button:last-child:not(.home8){background:#f59e0b!important;border-color:#f59e0b!important;color:#0f2338!important}
 
+
+/* ===== V10.4 ===== */
+/* (V10.4-4) 진행 창: 3줄 고정 · 끝난 항목은 개수 한 줄 · 위 정보 한 줄 · 창 위 마우스는 창이 받음 */
+#pg97 .ld82c,#ld82 .ld82c,#ld82.dn98 .ld82c{pointer-events:auto!important}
+#pg97 .ld82c,#ld82 .ld82c{height:318px!important}
+#pg97 .ld82l,#ld82 .ld82l{overflow:hidden!important}
+#pg97 .ld82l>[data-h104],#ld82 .ld82l>[data-h104]{display:none!important}
+#pg97 .ld82c>.dn104,#ld82 .ld82c>.dn104{flex:none}
+#pg97 .ld82h small,#ld82 .ld82h small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pg97 .ld82h>div,#ld82 .ld82h>div{min-width:0;flex:1}
+.dn104{display:flex;align-items:center;gap:8px;padding:5px 2px 6px;margin-bottom:2px;border-bottom:1px dashed #e2e8f0;font-size:12.5px;font-weight:700;color:#15803d;white-space:nowrap;overflow:hidden}
+.dn104>em{flex:none;width:18px;height:18px;border-radius:50%;background:#16a34a;color:#fff;font-style:normal;font-size:11px;display:inline-flex;align-items:center;justify-content:center}
+.dn104.z104{color:#64748b}.dn104.z104>em{background:#e2e8f0}
+.dn104 small{color:#64748b;font-weight:600}
+.dn104>span{overflow:hidden;text-overflow:ellipsis;min-width:0}
+#pg97 .ld82f>span,#ld82 .ld82f>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* (V10.4-7) 머리줄 「🏢 건물 ▾」 없앰 → 왼쪽 「✏ 직접 그리기」 안 */
+#dwa .dwaH .g96{display:none!important}
+.dr104{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 2px;grid-column:1/-1}
+.dr104 button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:6px 9px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#0f2338;font-weight:700;font-size:12.5px;cursor:pointer;text-align:left}
+.dr104 button small{font-weight:500;color:#64748b;font-size:11px}
+.dr104 button.on{background:#f59e0b;border-color:#f59e0b;color:#0f2338}.dr104 button.on small{color:#0f2338}
+/* (V10.4-6) 한 건물(용마루 고정) 설정 줄 */
+#dwaP .sh10.o104 select{max-width:100%}
+/* (V10.4-8·11) 머리줄 같은 순서·같은 자리: 묶음은 왼쪽부터 차례로, 닫기만 오른쪽 끝 */
+.hd104 .mn9{margin-left:0!important;flex:1 1 auto;display:flex!important;align-items:center;justify-content:flex-end;gap:12px;min-width:0}
+.hd104 .mn9>.cx103,.hd104>.cx104{margin-left:0!important;order:99}
+#v3d .v3h.hd104>[data-g="보기"],#dwaR .rh.hd104>[data-g="보기"]{margin-left:auto!important}
+.hd104 .g68{display:inline-flex;align-items:center}
+.hd104 [data-s104=pan]{min-width:118px;justify-content:center}
+.hd104 [data-s104=pan]>button{width:100%}
+.hd104 [data-s104=fit]{min-width:100px}
+.hd104 [data-s104=dwg]{min-width:76px}
+.hd104 .vw9{border-left:0!important;padding-left:0!important;margin-left:0!important}
+#le9 .hd104 button.ph104,#v3d .hd104 button.ph104,#dwa .hd104 button.ph104,#dwaR .hd104 button.ph104,#le9 .hd104 .mn9 .g68.gx button.ph104:last-child,#dwa .hd104 .mn9 .g68.gx button.ph104:last-child{opacity:.38;cursor:not-allowed;background:transparent!important;border:1px dashed rgba(255,255,255,.45)!important;color:#fff!important}
+#le9 .hd104 [data-s104=dwg] button,#dwa .hd104 [data-s104=dwg] button,#v3d .hd104 button[data-s104=dwg],#dwaR .hd104 button[data-s104=dwg]{background:#f59e0b!important;border-color:#f59e0b!important;color:#0f2338!important}
+.hd104 .e104{display:none!important}
+.hd104 .prj10{display:none!important}
+#v3d .v3h.hd104>.v3s{display:none!important}
+#v3d .v3h.hd104 .v3r>.cx104{display:none}
+.hd104>.cx104{height:30px;padding:0 12px;border-radius:8px!important;font-weight:700;font-size:12.5px;background:transparent!important;border:1px solid rgba(255,255,255,.45)!important;color:#fff!important;cursor:pointer;flex:none}
+.hd104>[data-home8]{order:-3!important}.hd104>b{order:-2!important}.hd104>.dd10{order:-1!important}
+.hd104>[data-g="편집"]{order:10!important}.hd104>[data-g="범위지정"]{order:20!important}.hd104>[data-g="보기"],.hd104>.mn9{order:30!important}.hd104>[data-g="내보내기"]{order:40!important}
+.hd104>.v3k67{order:100!important;flex:0 0 100%}
+#le9 .l9h.hd104,#v3d .v3h.hd104,#dwa .dwaH.hd104,#dwaR .rh.hd104{padding-left:16px!important;padding-right:12px!important;column-gap:12px!important}
+.hd104>[data-home8]{margin-left:0!important}
+.hd104>.g68,.hd104>.mn9,.hd104 .mn9>.g68{margin-left:0!important;margin-right:0!important}
+.hd104 .pn10{margin:0!important;padding:0!important}.hd104 [data-s104=pan]{margin:0!important}
+.hd104 [data-s104]{justify-content:center;text-align:center;box-sizing:border-box}
+.hd104 [data-s104=undo],.hd104 [data-s104=redo]{min-width:34px}.hd104 [data-s104=reset]{min-width:60px}.hd104 [data-s104=pv]{min-width:86px}.hd104 [data-s104=sat],.hd104 [data-s104=cad],.hd104 [data-s104=ter]{min-width:48px}
+.hd104 [data-s104=agri]{min-width:60px}.hd104 [data-s104=save],.hd104 [data-s104=load]{min-width:66px}.hd104 [data-s104=str]{min-width:74px}
+.hd104>[data-g="내보내기"]{margin-left:0!important}
+@media (max-width:1600px){#le9 .l9h.hd104,#v3d .v3h.hd104,#dwa .dwaH.hd104,#dwaR .rh.hd104{column-gap:9px!important}.hd104 .g68::before{display:none!important}.hd104{column-gap:5px!important}.hd104 .g68{gap:3px!important;padding:2px 3px!important}.hd104 .mn9{gap:9px!important}
+ .hd104 button{padding-left:7px!important;padding-right:7px!important;font-size:12px!important}.hd104 [data-s104=pan]{min-width:112px}.hd104 [data-s104=fit]{min-width:78px}.hd104 [data-s104=dwg]{min-width:66px}.hd104 [data-s104=reset]{min-width:52px}.hd104 [data-s104=pv]{min-width:76px}.hd104 [data-s104=sat],.hd104 [data-s104=cad],.hd104 [data-s104=ter]{min-width:42px}.hd104 [data-s104=agri]{min-width:52px}.hd104 [data-s104=save],.hd104 [data-s104=load]{min-width:58px}.hd104 [data-s104=str]{min-width:64px}.hd104>b{font-size:14px!important}#le9 .l9h.hd104>[data-home8],#v3d .v3h.hd104>[data-home8],#dwa .dwaH.hd104>[data-home8],#dwaR .rh.hd104>[data-home8]{font-size:0!important;padding:0 10px!important}.hd104>[data-home8]::before{content:'🏠';font-size:14px}#v3d .v3h.hd104>button.cx104,#dwaR .rh.hd104>button.cx104{font-size:0!important;padding:0 10px!important;min-width:32px}#v3d .v3h.hd104>button.cx104::after,#dwaR .rh.hd104>button.cx104::after{content:'✕';font-size:13px;font-weight:700}}
+/* (V10.4-9) 사업명: ⚙ [도면] 탭 맨 위 한 곳 */
+#le9P tr:has(input[data-l9prj]){display:none!important}
+#dwaP label.wide:has(input[data-sk=prj]){display:none!important}
+.prj104{display:flex;flex-direction:column;gap:3px;margin:0 0 8px;font-size:12px;color:#475569}
+.prj104>span{font-weight:800;color:#0f2338}
+.prj104 input{width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:7px;padding:5px 8px;font-size:12.5px;color:#0f2338;background:#fff}
+.prj104 small{color:#64748b}
+/* (V10.4-10) 3D 흰 줄 오른쪽 끝 「❓ 조작 안내」(2D와 같은 자리·모양) */
+#v3d .v3k67>.gd104,#dwaR .r3k>.gd104{margin-left:auto!important;order:99;height:30px}
+#v3d .v3k67,#dwaR .r3k{display:flex!important;align-items:center}
+
+/* (선장 확인) 3D 배치 조정 접기 = 창 머리 단추(정보 창과 같은 방식) · 옆 막대 없앰 */
+#v3d .lh92,#dwaR .lh92{display:none!important}
+#v3adj.lp92>.v3t,#dwaR .b3p10.lp92>.b3h{display:flex!important;align-items:center;justify-content:space-between}
+.af104{border:1px solid rgba(255,255,255,.55);background:transparent;color:#fff;border-radius:7px;padding:2px 9px;font-size:12px;font-weight:700;cursor:pointer;margin-left:auto}
+#v3adj.lp92.lf92,#dwaR .b3p10.lp92.lf92{transform:none!important;pointer-events:auto!important;overflow:hidden!important;min-width:170px;padding-bottom:0!important}
+#v3adj.lp92.lf92>:not(.v3t),#dwaR .b3p10.lp92.lf92>:not(.b3h){display:none!important}
+
+/* 폭 1800 px 이하: 묶음 이름(편집·범위지정·보기·내보내기) 숨김 */
+@media (max-width:1800px){.hd104 .g68::before{display:none!important}}
+@media (max-width:1600px){#le9 .l9h.hd104,#v3d .v3h.hd104,#dwa .dwaH.hd104,#dwaR .rh.hd104{column-gap:8px!important}.hd104 .mn9{gap:8px!important}
+ .hd104 button{padding-left:6px!important;padding-right:6px!important}
+ .hd104 [data-s104=pan]{min-width:100px}.hd104 [data-s104=fit]{min-width:70px}.hd104 [data-s104=save],.hd104 [data-s104=load]{min-width:54px}.hd104 [data-s104=sat],.hd104 [data-s104=cad],.hd104 [data-s104=ter]{min-width:40px}
+ .hd104 [data-s104=agri]{min-width:48px}.hd104 [data-s104=str]{min-width:60px}.hd104 [data-s104=dwg]{min-width:62px}.hd104 [data-s104=pv]{min-width:70px}.hd104 [data-s104=reset]{min-width:48px}}
 </style>
 </head>
 <body>
@@ -2550,7 +2628,7 @@ body.pc #le9 .l9w.lf91>.lh91,body.pc #dwa .dwaW.lf91>.lh91{left:0!important;top:
 
 <button id="barTog" hidden>메뉴 접기 ▼</button>
 <div id="panel" class="glass"></div>
-<nav id="gbar"><button data-g="map" id="gMap"><b>🗺</b>지도</button><button data-g="shade" id="gShade"><b>📷</b>음영 분석</button><button id="gSet"><b>⚙</b>설정·도움말<small class="gver">V10.3</small></button></nav>
+<nav id="gbar"><button data-g="map" id="gMap"><b>🗺</b>지도</button><button data-g="shade" id="gShade"><b>📷</b>음영 분석</button><button id="gSet"><b>⚙</b>설정·도움말<small class="gver">V10.4</small></button></nav>
 <div id="toast" class="glass"></div>
 
 <div id="start"><div class="in" id="help"></div></div>
@@ -3388,7 +3466,7 @@ function estHtml(x){const y=st.mapLy||{};let h=`<details open><summary>추정 �
   h+=`<table class="ft wr"><tr><th>구분</th><th>필지에서</th><th>이름</th><th>신뢰도</th></tr>${row('main','간선도로 (추정 간선)','낮음')}${row('sub','이면도로 (추정 분기)','낮음')}${row('osm','등록된 전력선(오픈스트리트맵)','중간')}${row('pole','등록된 전주(오픈스트리트맵)','중간')}</table>
   <p class="src">거리는 지금 지도 화면 주변에 불러온 자료 기준 필지 경계에서의 최단 직선거리입니다. 도로에 배전선이 없거나, 도로가 아닌 곳으로 선이 지나는 경우가 많아 <b>실제와 다를 수 있습니다</b>. 실제 접속 선로·거리는 현장 전주 확인(전주 번호표)과 한전 사업소 상담으로 확인하세요.</p></details>`;
   return h}
-const APPV='V10.3';
+const APPV='V10.4';
 // ================= V3.0~V3.1 PC 전용: 밝은 디자인 · 필지 목록 · 체크리스트 · 설치 가능 면적 · 검토 보고서 =================
 const isPC=()=>document.body.classList.contains('pc');
 const EDGE=()=>+st.edge>=0&&st.edge!==''&&st.edge!=null?+st.edge:3, ANNEX=()=>+st.annex>=0&&st.annex!=null?+st.annex:20;
@@ -5689,7 +5767,7 @@ function dwaRoof(B,M,O){// B:{poly,cfg:{type,tilt,ridge,eave,north,ftilt}} M:{L,
   const cu=Math.cos(ang),su=Math.sin(ang),loc=p=>[p[0]*cu+p[1]*su,-p[0]*su+p[1]*cu],glob=(u,v)=>[u*cu-v*su,u*su+v*cu],q=rp.map(loc),us=q.map(p=>p[0]),vs=q.map(p=>p[1]),u0=Math.min(...us),u1=Math.max(...us),v0=B.vb102&&B.ax102!=null&&cf.ridge!=='short'?B.vb102[0]:Math.min(...vs),v1=B.vb102&&B.ax102!=null&&cf.ridge!=='short'?B.vb102[1]:Math.max(...vs);
   const nAz=dv=>{const g=glob(0,dv);return(Math.atan2(g[0],g[1])*180/Math.PI+360)%360},sth=az=>Math.abs(((az-180+540)%360)-180),t=(cf.type==='flat'?0:cf.tilt)*Math.PI/180,e=O.edge,gp=O.gap;
   const P=O.ori==='L'?{s:M.B,w:M.L}:{s:M.L,w:M.B},inside=(pts)=>pts.every(p=>pipXY(p,rp)),faces=[];
-  if(cf.type==='gable'){const vm=(v0+v1)/2;faces.push({va:v0,vb:vm,dn:-1},{va:vm,vb:v1,dn:1})}else if(cf.type==='mono'){faces.push({va:v0,vb:v1,dn:sth(nAz(1))<sth(nAz(-1))?1:-1})}else faces.push({va:v0,vb:v1,dn:0});
+  if(cf.type==='gable'){const vm=(B.vm104!=null?B.vm104:(v0+v1)/2);faces.push({va:v0,vb:vm,dn:-1},{va:vm,vb:v1,dn:1})}else if(cf.type==='mono'){faces.push({va:v0,vb:v1,dn:sth(nAz(1))<sth(nAz(-1))?1:-1})}else faces.push({va:v0,vb:v1,dn:0});
   const panels=[];let k=0;
   for(const F of faces){const az=F.dn?nAz(F.dn):180,keep=F.dn===0||cf.type==='mono'||sth(az)<=90||cf.north;F.az=az;F.keep=keep;if(!keep)continue;
     if(F.dn!==0){const run=F.vb-F.va,sl=run/Math.cos(t);for(let sa=e+(cf.type==='gable'?(+(dwaSt().rgap)||0):0);sa+P.s<=sl-e+1e-6;sa+=P.s+gp){const a=F.dn>0?F.va+sa*Math.cos(t):F.vb-(sa+P.s)*Math.cos(t),b=a+P.s*Math.cos(t);
@@ -5713,8 +5791,8 @@ function dwaTbl(d,x,y,cw,rows,o={}){const rh=o.rh||6;rows.forEach((r,i)=>{let xx
   const W=cw.reduce((a,b)=>a+b),H=rows.length*rh;d.L(x,y+H,x+W,y+H,{lw:0.3});let xx=x;cw.forEach((w,j)=>{d.L(xx,y,xx,y+H,{lw:j?0.15:0.3});xx+=w});d.L(x+W,y,x+W,y+H,{lw:0.3});return y+H}
 // 단면 그리기(앱 지붕 배치와 공유): S={name,type,tilt(지붕),eave,u0,u1,v0,v1,dnM,panels[{ua,ub,va,vb,flat,h,rise}]}
 const SECBX={1:[[14,36,392,220]],2:[[14,36,392,110],[14,150,392,108]],3:[[14,36,193,112],[213,36,193,112],[14,150,193,108]],4:[[14,36,193,112],[213,36,193,112],[14,150,193,108],[213,150,193,108]]};
-function roofZ(S,v){const t=Math.tan((S.rtilt!=null?S.rtilt:S.tilt)*Math.PI/180);if(S.type==='gable'){const vm=(S.v0+S.v1)/2;return S.eave+((S.v1-S.v0)/2-Math.abs(v-vm))*t}if(S.type==='mono')return S.dnM>0?S.eave+(S.v1-v)*t:S.eave+(v-S.v0)*t;return S.eave}
-function roofSec(d,S,bx){const[x,y,w,h]=bx,P=(S.panels||[]).filter(p=>!p.ex),zr=Math.max(roofZ(S,S.v0),roofZ(S,S.v1),roofZ(S,(S.v0+S.v1)/2))+(P.some(p=>p.flat)?Math.max(...P.filter(p=>p.flat).map(p=>p.h))+0.5:0.4),W1=S.v1-S.v0+3,W2=S.u1-S.u0+3,Hz=zr+2.5,
+function roofZ(S,v){const t=Math.tan((S.rtilt!=null?S.rtilt:S.tilt)*Math.PI/180);if(S.type==='gable'){const vm=(S.vm104!=null?S.vm104:(S.vm104!=null?S.vm104:(S.v0+S.v1)/2));return S.eave+((S.hw104!=null?S.hw104:(S.v1-S.v0)/2)-Math.abs(v-vm))*t}if(S.type==='mono')return S.dnM>0?S.eave+(S.v1-v)*t:S.eave+(v-S.v0)*t;return S.eave}
+function roofSec(d,S,bx){const[x,y,w,h]=bx,P=(S.panels||[]).filter(p=>!p.ex),zr=Math.max(roofZ(S,S.v0),roofZ(S,S.v1),roofZ(S,(S.vm104!=null?S.vm104:(S.v0+S.v1)/2)))+(P.some(p=>p.flat)?Math.max(...P.filter(p=>p.flat).map(p=>p.h))+0.5:0.4),W1=S.v1-S.v0+3,W2=S.u1-S.u0+3,Hz=zr+2.5,
     fa=W1/(W1+W2),wa=(w-30)*fa,sc=SCALES.find(s=>W1*1000/s<=wa&&W2*1000/s<=(w-30)-wa&&Hz*1000/s<=h-24)||SCALES[SCALES.length-1],k=1000/sc,gy=y+Math.min(h-12,26+Hz*k),ly2=Math.max(y+10,gy-Hz*k-2);
   d.T(x+2,y+5,`${S.name} 지붕 단면  (S = 1/${fk(sc)})`,{h:3.2,bold:1});
   // A-A: 용마루 직각(경사 방향)
@@ -5722,12 +5800,12 @@ function roofSec(d,S,bx){const[x,y,w,h]=bx,P=(S.panels||[]).filter(p=>!p.ex),zr=
   const ns=24,prof=[];for(let i=0;i<=ns;i++){const v=S.v0+(S.v1-S.v0)*i/ns;prof.push([X(v),Z(roofZ(S,v))])}d.P([[X(S.v0),Z(0)],...prof,[X(S.v1),Z(0)]],{lw:0.5,fill:'#f1f5f9'});
   const uc=P.length?P.map(p=>(p.ua+p.ub)/2).sort((a,b)=>a-b)[Math.floor(P.length/2)]:(S.u0+S.u1)/2,cut=P.filter(p=>p.ua<=uc&&p.ub>=uc);
   cut.forEach(p=>{if(p.flat){const lo=p.rise>0?p.va:p.vb,hi=p.rise>0?p.vb:p.va,z0=S.eave+0.4;d.L(X(lo),Z(z0),X(hi),Z(z0+p.h),{lw:0.7,col:'#1d4ed8'});d.L(X(hi),Z(S.eave),X(hi),Z(z0+p.h),{lw:0.2});d.L(X(lo),Z(S.eave),X(lo),Z(z0),{lw:0.2})}else d.L(X(p.va),Z(roofZ(S,p.va)+0.12),X(p.vb),Z(roofZ(S,p.vb)+0.12),{lw:0.7,col:'#1d4ed8'})});
-  d.T(X((S.v0+S.v1)/2),gy+4.5,`폭 ${f2(S.v1-S.v0)} m`,{h:2.4,al:'c'});d.L(X(S.v0)-3,Z(0),X(S.v0)-3,Z(S.eave),{lw:0.15});d.T(X(S.v0)-4,Z(S.eave/2),`처마 ${f1(S.eave)} m`,{h:2.2,al:'r'});
-  if(S.type!=='flat'){const zt=Math.max(roofZ(S,S.v0),roofZ(S,S.v1),roofZ(S,(S.v0+S.v1)/2));d.T(X(S.type==='gable'?(S.v0+S.v1)/2:(S.dnM>0?S.v0:S.v1)),Z(zt)-2.5,`최고 ${f1(zt)} m`,{h:2.2,al:'c'});d.L(X(S.v1)+3,Z(0),X(S.v1)+3,Z(zt),{lw:0.15});d.T(X(S.v0+(S.v1-S.v0)*0.25),Z(roofZ(S,S.v0+(S.v1-S.v0)*0.25))+4.5,`지붕 ${(S.rtilt!=null?S.rtilt:S.tilt)}°`,{h:2.4,al:'c',col:'#b45309'})}
-  else if(cut.length)d.T(X((S.v0+S.v1)/2),Z(S.eave+cut[0].h+0.8)-1,`받침대 ${S.tilt}°`,{h:2.4,al:'c',col:'#b45309'});
+  d.T(X((S.vm104!=null?S.vm104:(S.v0+S.v1)/2)),gy+4.5,`폭 ${f2(S.v1-S.v0)} m`,{h:2.4,al:'c'});d.L(X(S.v0)-3,Z(0),X(S.v0)-3,Z(S.eave),{lw:0.15});d.T(X(S.v0)-4,Z(S.eave/2),`처마 ${f1(S.eave)} m`,{h:2.2,al:'r'});
+  if(S.type!=='flat'){const zt=Math.max(roofZ(S,S.v0),roofZ(S,S.v1),roofZ(S,(S.vm104!=null?S.vm104:(S.v0+S.v1)/2)));d.T(X(S.type==='gable'?(S.vm104!=null?S.vm104:(S.v0+S.v1)/2):(S.dnM>0?S.v0:S.v1)),Z(zt)-2.5,`최고 ${f1(zt)} m`,{h:2.2,al:'c'});d.L(X(S.v1)+3,Z(0),X(S.v1)+3,Z(zt),{lw:0.15});d.T(X(S.v0+(S.v1-S.v0)*0.25),Z(roofZ(S,S.v0+(S.v1-S.v0)*0.25))+4.5,`지붕 ${(S.rtilt!=null?S.rtilt:S.tilt)}°`,{h:2.4,al:'c',col:'#b45309'})}
+  else if(cut.length)d.T(X((S.vm104!=null?S.vm104:(S.v0+S.v1)/2)),Z(S.eave+cut[0].h+0.8)-1,`받침대 ${S.tilt}°`,{h:2.4,al:'c',col:'#b45309'});
   d.T(ax,ly2,`A-A (용마루 직각) · 모듈 ${cut.length}줄`,{h:2.4,col:'#475569'});
   // B-B: 용마루 방향
-  const bx2=x+16+W1*k+10+Math.max(0,((w-30)-W1*k-W2*k)/2),U=u=>bx2+(u-S.u0+1.5)*k;d.L(bx2,gy,bx2+W2*k,gy,{lw:0.45});const ze=S.eave,zt2=S.type==='gable'?roofZ(S,(S.v0+S.v1)/2):roofZ(S,S.dnM>0?S.v0:S.v1);
+  const bx2=x+16+W1*k+10+Math.max(0,((w-30)-W1*k-W2*k)/2),U=u=>bx2+(u-S.u0+1.5)*k;d.L(bx2,gy,bx2+W2*k,gy,{lw:0.45});const ze=S.eave,zt2=S.type==='gable'?roofZ(S,(S.vm104!=null?S.vm104:(S.v0+S.v1)/2)):roofZ(S,S.dnM>0?S.v0:S.v1);
   d.P([[U(S.u0),Z(0)],[U(S.u0),Z(ze)],[U(S.u1),Z(ze)],[U(S.u1),Z(0)]],{lw:0.45,fill:'#f1f5f9'});if(S.type!=='flat'){d.P([[U(S.u0),Z(ze)],[U(S.u0),Z(zt2)],[U(S.u1),Z(zt2)],[U(S.u1),Z(ze)]],{lw:0.35,fill:'#e2e8f0'})}
   const fr=P.filter(p=>!p.flat),vc=fr.length?(fr[0].va+fr[0].vb)/2:P.length?(P[0].va+P[0].vb)/2:0,row=P.filter(p=>p.va<=vc&&p.vb>=vc);row.forEach(p=>{const z=p.flat?S.eave+0.4+p.h/2:roofZ(S,vc)+0.12;d.L(U(p.ua)+0.15,Z(z),U(p.ub)-0.15,Z(z),{lw:0.7,col:'#1d4ed8'})});
   d.T(U((S.u0+S.u1)/2),gy+4.5,`길이 ${f2(S.u1-S.u0)} m`,{h:2.4,al:'c'});d.T(bx2,ly2,`B-B (용마루 방향) · 한 줄 ${row.length}장`,{h:2.4,col:'#475569'});return sc}
@@ -5766,7 +5844,7 @@ function dwaSheets51(){const Q=DWA.res||dwaCalc(),S=dwaSt(),I=dwaInfo(),R=Q.R,E=
   // 1. 모듈배치 평면도
   {const d=DW('모듈배치 평면도','R-01','');const pts=R.flatMap(r=>r.B.poly).concat((DWA.parcel||[]).flat()),xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),pad=4,b=[Math.min(...xs)-pad,Math.min(...ys)-pad,Math.max(...xs)+pad,Math.max(...ys)+pad],W=b[2]-b[0],H=b[3]-b[1],ar=[12,14,236,252],sc=SCALES.find(s=>W*1000/s<=ar[2]&&H*1000/s<=ar[3])||SCALES[SCALES.length-1],k=1000/sc,ox=ar[0]+(ar[2]-W*k)/2,oy=ar[1]+(ar[3]-H*k)/2,XY=p=>[ox+(p[0]-b[0])*k,oy+(b[3]-p[1])*k];d.sc=`SCALE = 1 / ${fk(sc)}`;dwaFrame(d,I);
     (DWA.parcel||[]).forEach(r=>d.P(r.map(XY),{close:1,lw:0.25,dash:[3,1.5],col:'#64748b',ly:'BOUNDARY'}));
-    R.forEach(r=>{d.P(r.B.poly.map(XY),{close:1,lw:0.5,ly:'BUILDING'});if(r.type==='gable'){const vm=(r.v0+r.v1)/2;d.L(...XY(r.glob(r.ru0??r.u0,vm)),...XY(r.glob(r.ru1??r.u1,vm)),{lw:0.2,dash:[4,1,1,1],col:'#475569',ly:'RIDGE'})}
+    R.forEach(r=>{d.P(r.B.poly.map(XY),{close:1,lw:0.5,ly:'BUILDING'});if(r.type==='gable'){const vm=(r.vm104!=null?r.vm104:(r.v0+r.v1)/2);d.L(...XY(r.glob(r.ru0??r.u0,vm)),...XY(r.glob(r.ru1??r.u1,vm)),{lw:0.2,dash:[4,1,1,1],col:'#475569',ly:'RIDGE'})}
       r.panels.filter(p=>!p.ex).forEach(p=>d.P(p.plan.map(XY),{close:1,lw:0.13,col:'#1d4ed8',ly:'MODULE'}));});{const its=R.filter(r=>r.B.on&&r.n>0).map(r=>({bb:bbOfP(r.B.poly.map(XY)),pg:r.B.poly.map(XY),t:`${r.name} ${(r.n*dwaSt().W/1000).toFixed(1)} kW`})),ob=its.map(o=>o.bb);dwaLabels(its,ob,t=>[t.length*2.5+5,6]).forEach(L=>{const px=Math.max(ar[0]+12,Math.min(ar[0]+ar[2]-12,L.p[0])),py=Math.max(ar[1]+4,Math.min(ar[1]+ar[3]-4,L.p[1]));d.L(L.a[0],L.a[1],px,py,{lw:0.2,ly:'TEXT'});d.C(L.a[0],L.a[1],0.6,{lw:0.2,fill:'#111',ly:'TEXT'});d.T(px,py+1.1,L.t,{h:3,al:'c',bold:1,bg:'#ffffff',ly:'TEXT'})})}
     dwaNorth(d,238,26);const x0=256;d.L(x0-4,12,x0-4,270,{lw:0.25});let y=20;const T=(s,o={})=>{d.T(x0,y,s,Object.assign({h:2.35},o));y+=o.gap||6};
     T('설비 개요',{h:3.4,bold:1,gap:8});T(`총 용량 : ${fk(Q.N)}장 X ${S.W}Wp = ${(Math.round(Q.kw*1000)/1000).toLocaleString()}kW`,{bold:1});R.filter(r=>r.n).forEach(r=>T(`${r.name} : ${fk(r.n)}장 X ${S.W}Wp = ${(Math.round(r.n*S.W)/1000).toLocaleString()}kW`));y+=2;
@@ -5881,7 +5959,7 @@ function dwaDraw51(){const c=$('dwaC');if(!c||$('dwa').hidden)return;const W=c.c
   const path=P=>{g.beginPath();P.forEach((p,i)=>{const q=S(p);i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])});g.closePath()};
   g.setLineDash([6,4]);g.strokeStyle='#64748b';g.lineWidth=1.2;(DWA.parcel||[]).forEach(r=>{path(r);g.stroke()});g.setLineDash([]);
   DWA.blds.forEach(b=>{path(b.poly);if(b.on){g.fillStyle='#e2e8f0';g.fill();g.strokeStyle='#334155';g.lineWidth=1.6;g.stroke()}else{g.setLineDash([4,3]);g.strokeStyle='#94a3b8';g.lineWidth=1.2;g.stroke();g.setLineDash([])}});
-  Q.R.forEach(r=>{if(r.type==='gable'){const vm=(r.v0+r.v1)/2,a=S(r.glob(r.ru0??r.u0,vm)),b=S(r.glob(r.ru1??r.u1,vm));g.setLineDash([8,3,2,3]);g.strokeStyle='#475569';g.lineWidth=1;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();g.setLineDash([])}
+  Q.R.forEach(r=>{if(r.type==='gable'){const vm=(r.vm104!=null?r.vm104:(r.v0+r.v1)/2),a=S(r.glob(r.ru0??r.u0,vm)),b=S(r.glob(r.ru1??r.u1,vm));g.setLineDash([8,3,2,3]);g.strokeStyle='#475569';g.lineWidth=1;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();g.setLineDash([])}
     r.panels.forEach(p=>{path(p.plan);if(p.ex){g.setLineDash([3,3]);g.strokeStyle='#94a3b8';g.lineWidth=1;g.stroke();g.setLineDash([])}else{g.fillStyle='rgba(29,78,216,.85)';g.fill();if(V.s>6){g.strokeStyle='#fff';g.lineWidth=0.6;g.stroke()}}})});
   g.font='700 13px sans-serif';g.textAlign='center';DWA.blds.forEach(b=>{const c=b.poly.reduce((a,p)=>[a[0]+p[0]/b.poly.length,a[1]+p[1]/b.poly.length],[0,0]),q=S(c),r=Q.R.find(x=>x.B===b),t=`${b.name}${r?` · ${fk(r.n)}장`:''}`,tw=g.measureText(t).width+12;g.fillStyle=b.on?'rgba(255,255,255,.92)':'rgba(255,255,255,.7)';g.fillRect(q[0]-tw/2,q[1]-10,tw,20);g.fillStyle=b.on?'#0f172a':'#94a3b8';g.fillText(t,q[0],q[1]+5)});g.textAlign='left';
   // 방위·축척
@@ -5952,7 +6030,7 @@ function dwaDraw(){const c=$('dwaC');if(!c||!$('dwa')||$('dwa').hidden)return;if
   if(V.s>2.2){g.font='11px sans-serif';g.fillStyle=sat?'rgba(255,255,255,.85)':'#94a3b8';g.textAlign='center';DWA.pars.forEach(q=>{if(DWA.selP.has(q.pnu))return;const r=q.rings[0],c2=r.reduce((a,p)=>[a[0]+p[0]/r.length,a[1]+p[1]/r.length],[0,0]),s=S(c2);if(s[0]>0&&s[0]<W&&s[1]>0&&s[1]<H)g.fillText((q.jibun||'').replace(/^.*\s/,''),s[0],s[1])})}
   DWA.selP.forEach(k=>{const q=DWA.pars.get(k);if(!q)return;q.rings.forEach(r=>{path(r);g.fillStyle='rgba(249,115,22,.16)';g.fill();g.strokeStyle='#f97316';g.lineWidth=3;g.stroke()})});
   DWA.blds.forEach(b=>{path(b.poly);if(b.on){g.fillStyle=sat?'rgba(226,232,240,.75)':'#e2e8f0';g.fill();g.strokeStyle='#0f172a';g.lineWidth=1.8;g.stroke()}else{g.setLineDash([4,3]);g.strokeStyle=sat?'rgba(255,255,255,.9)':'#94a3b8';g.lineWidth=1.2;g.stroke();g.setLineDash([])}});
-  Q.R.forEach(r=>{if(r.type==='gable'&&!r.noRidge){const vm=(r.v0+r.v1)/2,a=S(r.glob(r.ru0??r.u0,vm)),b=S(r.glob(r.ru1??r.u1,vm));g.setLineDash([8,3,2,3]);g.strokeStyle='#475569';g.lineWidth=1;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();g.setLineDash([])}
+  Q.R.forEach(r=>{if(r.type==='gable'&&!r.noRidge){const vm=(r.vm104!=null?r.vm104:(r.v0+r.v1)/2),a=S(r.glob(r.ru0??r.u0,vm)),b=S(r.glob(r.ru1??r.u1,vm));g.setLineDash([8,3,2,3]);g.strokeStyle='#475569';g.lineWidth=1;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();g.setLineDash([])}
     r.panels.forEach(p=>{path(p.plan);if(p.ex){g.setLineDash([3,3]);g.strokeStyle='#94a3b8';g.lineWidth=1;g.stroke();g.setLineDash([])}else{g.fillStyle='rgba(29,78,216,.88)';g.fill();if(V.s>6){g.strokeStyle='#fff';g.lineWidth=0.6;g.stroke()}}})});
   // 이름표(건물 밖, 겹침 없이)
   g.font='700 12.5px sans-serif';const items=DWA.blds.filter(b=>b.on).map(b=>{const r=Q.R.find(x=>x.B===b);if(!r||!r.n)return null;return{bb:bbOfP(b.poly),pg:b.poly,t:`${b.name}${r?` ${(r.n*dwaSt().W/1000).toFixed(1)} kW`:''}`,on:1}}).filter(Boolean),obst=DWA.blds.filter(b=>b.on).map(b=>bbOfP(b.poly));
@@ -6025,7 +6103,7 @@ function dwa3d(){const c=$('d3c');if(!c)return;const W=c.clientWidth,H=c.clientH
   (DWA.parcel||[]).forEach(r=>{const q=r.map(p=>pr(p[0],p[1],0.02));g.fillStyle='rgba(249,115,22,.14)';g.strokeStyle='#f97316';g.lineWidth=2;g.beginPath();q.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fill();g.stroke()});try{arr10(g,pr)}catch(er){}
   // 그림자(땅)
   const hull=P=>{P=P.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),lo=[],up=[];for(const p of P){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}for(const p of P.slice().reverse()){while(up.length>=2&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}return lo.slice(0,-1).concat(up.slice(0,-1))};
-  const tops=[];on.forEach(r=>{const zt=Math.max(roofZ(r,r.v0),roofZ(r,r.v1),roofZ(r,(r.v0+r.v1)/2));tops.push({base:r.B.poly,top:r.B.poly.map(p=>[p[0],p[1],r.eave]).concat([[...r.glob(r.ru0??r.u0,(r.v0+r.v1)/2),zt],[...r.glob(r.ru1??r.u1,(r.v0+r.v1)/2),zt]])})});
+  const tops=[];on.forEach(r=>{const zt=Math.max(roofZ(r,r.v0),roofZ(r,r.v1),roofZ(r,(r.vm104!=null?r.vm104:(r.v0+r.v1)/2)));tops.push({base:r.B.poly,top:r.B.poly.map(p=>[p[0],p[1],r.eave]).concat([[...r.glob(r.ru0??r.u0,(r.vm104!=null?r.vm104:(r.v0+r.v1)/2)),zt],[...r.glob(r.ru1??r.u1,(r.vm104!=null?r.vm104:(r.v0+r.v1)/2)),zt]])})});
   DWA.blds.filter(b=>!b.on).forEach(b=>{const h=b.cfg.eave||6;tops.push({base:b.poly,top:b.poly.map(p=>[p[0],p[1],h]),ctx:1})});
   if(SN.alt>2&&DWA.v3o.sh){g.fillStyle='rgba(30,41,59,.28)';tops.filter(T=>DWA.v3o.ctx||!T.ctx).forEach(T=>{const pj=T.top.map(p=>[p[0]-p[2]*sx/sz,p[1]-p[2]*sy/sz]),hl=hull(T.base.concat(pj)).map(p=>pr(p[0],p[1],0.03));g.beginPath();hl.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fill()})}
   // 주변 건물(연하게)
@@ -6033,7 +6111,7 @@ function dwa3d(){const c=$('d3c');if(!c)return;const W=c.clientWidth,H=c.clientH
   // 대상 건물: 벽·지붕·모듈
   const sh=(base,l)=>{const k=0.62+0.38*l;return`rgb(${Math.round(base[0]*k)},${Math.round(base[1]*k)},${Math.round(base[2]*k)})`};
   on.forEach((r,ri)=>{CUR={g:'t'+ri,m:0};const P=r.B.poly,e=r.eave;for(let i=0;i<P.length-1;i++){const a=P[i],d=P[i+1],n=[d[1]-a[1],-(d[0]-a[0]),0];F([[a[0],a[1],0],[d[0],d[1],0],[d[0],d[1],e],[a[0],a[1],e]],sh([226,232,240],lit(n)),'#64748b',0.8)}
-    const G2=(u,v,z)=>{const q=r.glob(u,v);return[q[0],q[1],z]},vm=(r.v0+r.v1)/2,zr=v=>roofZ(r,v),rc=[75,96,117];
+    const G2=(u,v,z)=>{const q=r.glob(u,v);return[q[0],q[1],z]},vm=(r.vm104!=null?r.vm104:(r.v0+r.v1)/2),zr=v=>roofZ(r,v),rc=[75,96,117];
     if(r.type==='gable'&&gpoly101(r,F,G2,sh,lit,rc,e,vm,zr)){}else if(r.type==='gable'){const zt=zr(vm),nA=(()=>{const a=r.glob(0,-1);return[a[0]*Math.sin(r.rtilt*R),a[1]*Math.sin(r.rtilt*R),Math.cos(r.rtilt*R)]})(),nB=(()=>{const a=r.glob(0,1);return[a[0]*Math.sin(r.rtilt*R),a[1]*Math.sin(r.rtilt*R),Math.cos(r.rtilt*R)]})();
       F([G2(r.u0,r.v0,e),G2(r.u1,r.v0,e),G2(r.u1,vm,zt),G2(r.u0,vm,zt)],sh(rc,lit(nA)),'#334155',0.8);F([G2(r.u0,vm,zt),G2(r.u1,vm,zt),G2(r.u1,r.v1,e),G2(r.u0,r.v1,e)],sh(rc,lit(nB)),'#334155',0.8);
       [r.u0,r.u1].filter(u=>!jSkip10(r,u)).forEach(u=>F([G2(u,r.v0,e),G2(u,vm,zt),G2(u,r.v1,e)],sh([226,232,240],0.6),'#64748b',0.8))}
@@ -6098,7 +6176,7 @@ const SIDO=[['서울',26,0.5],['부산',38,0.5],['대구',26,0.5],['인천',28,0
 const ROOFK={sand:{n:'샌드위치 패널 + 철골 중도리',dead:0.15,purS:1.2,purL:6,purZ:44,purF:165,brkA:1.5},metal:{n:'금속 골강판 + 철골 중도리',dead:0.12,purS:1.5,purL:6,purZ:60,purF:165,brkA:2.0},rc:{n:'철근콘크리트 슬래브',dead:0,purS:0,purL:0,purZ:0,purF:0,brkA:4.0,allow:2.0}};
 function dwaReg(){const a=DWA.addr||'';const h=SIDO.find(([k])=>a.startsWith(k)||a.includes(k+'특별')||a.includes(k+'광역')||a.split(' ')[0].startsWith(k));return h?{nm:h[0],V0:h[1],Sg:h[2]}:{nm:'미확인',V0:30,Sg:0.8}}
 function dwaStr(){const S=dwaSt(),Q=DWA.res||dwaCalc(),rg=dwaReg(),K=ROOFK[S.roofK]||ROOFK.sand,V0=S.V0!=null?+S.V0:rg.V0,Sg=S.Sg!=null?+S.Sg:rg.Sg,Am=S.L*S.B/1e6,R2=Q.R.filter(r=>r.n);
-  const h=Math.max(3,...R2.map(r=>Math.max(roofZ(r,r.v0),roofZ(r,r.v1),roofZ(r,(r.v0+r.v1)/2)))),al={B:0.22,C:0.15,D:0.10}[S.expo]||0.15,kb={B:0.81,C:1,D:1.13}[S.expo]||1,Kzr=kb*Math.pow(Math.max(h,5)/10,al),qh=0.5*1.22*Math.pow(V0*Kzr,2)/1000;
+  const h=Math.max(3,...R2.map(r=>Math.max(roofZ(r,r.v0),roofZ(r,r.v1),roofZ(r,(r.vm104!=null?r.vm104:(r.v0+r.v1)/2))))),al={B:0.22,C:0.15,D:0.10}[S.expo]||0.15,kb={B:0.81,C:1,D:1.13}[S.expo]||1,Kzr=kb*Math.pow(Math.max(h,5)/10,al),qh=0.5*1.22*Math.pow(V0*Kzr,2)/1000;
   const Dpv=(S.kg/Am+(+S.mnt))*9.81/1000,tilt=Math.max(0,...R2.map(r=>r.tilt)),Cs=tilt<=30?1:Math.max(0,1-(tilt-30)/40),Sr=0.7*Sg*Cs,pUp=qh*S.cpUp,pDn=qh*S.cpDn,down=Dpv+Math.max(Sr,0)+Math.max(pDn*0.6,0),up=Math.max(0,-pUp-0.6*Dpv);
   const roofA=R2.reduce((a,r)=>a+Math.abs(pAreaXY(r.B.poly)),0)||1,cov=Math.min(1,Q.N*Am/roofA),dAvg=Dpv*cov;const J=r=>r<=1?'ok':'bad',out={V0,Sg,rg,K,h,Kzr,qh,Dpv,Cs,Sr,pUp,pDn,down,up,cov,dAvg,Am,t:[]};
   if(S.sT1){const inc=dAvg/(+S.dsgL||1),col=dAvg*S.colX*S.colY;out.t.push({k:'① 건물 하부 구조 (기둥·보·기초)',rows:[['태양광 고정하중(지붕 평균)',`${Dpv.toFixed(3)} kN/m² × 설치율 ${(cov*100).toFixed(0)}% = ${dAvg.toFixed(3)} kN/m²`],['기둥 1개 추가 하중',`${dAvg.toFixed(3)} × ${S.colX}×${S.colY} m = ${col.toFixed(2)} kN`],['기존 설계 지붕하중 대비',`${dAvg.toFixed(3)} ÷ ${(+S.dsgL).toFixed(2)} = ${(inc*100).toFixed(1)}%`]],st:inc<=0.05?'ok':inc<=0.15?'chk':'bad',res:inc<=0.05?'증가 5% 이하 — 영향 작음(추정)':inc<=0.15?'증가 5~15% — 구조도면·대장 확인 필요':'증가 15% 초과 — 보강 검토 필요'})}
@@ -6279,10 +6357,10 @@ function dwaGeo(B){const rp=B.poly.slice();if(rp.length&&(rp[0][0]!==rp[rp.lengt
   let best=0,ang=0;for(let i=0;i<rp.length-1;i++){const dx=rp[i+1][0]-rp[i][0],dy=rp[i+1][1]-rp[i][1],l=Math.hypot(dx,dy);if(l>best){best=l;ang=Math.atan2(dy,dx)}}if(B.ax102!=null)ang=B.ax102;if(cf.ridge==='short')ang+=Math.PI/2;
   const cu=Math.cos(ang),su=Math.sin(ang),loc=p=>[p[0]*cu+p[1]*su,-p[0]*su+p[1]*cu],glob=(u,v)=>[u*cu-v*su,u*su+v*cu],q=rp.map(loc),us=q.map(p=>p[0]),vs=q.map(p=>p[1]);
   const u0=Math.min(...us),u1=Math.max(...us),v0=B.vb102&&B.ax102!=null&&cf.ridge!=='short'?B.vb102[0]:Math.min(...vs),v1=B.vb102&&B.ax102!=null&&cf.ridge!=='short'?B.vb102[1]:Math.max(...vs),nAz=(du,dv)=>{const g=glob(du,dv);return(Math.atan2(g[0],g[1])*180/Math.PI+360)%360};
-  return{rp,ang,loc,glob,u0,u1,v0,v1,vm:(v0+v1)/2,nAz}}
+  return{rp,ang,loc,glob,u0,u1,v0,v1,vm:(B.vm104!=null?B.vm104:(v0+v1)/2),hw:(B.hw104!=null?B.hw104:(v1-v0)/2),nAz}}
 const sthAz=az=>Math.abs(((az-180+540)%360)-180);
 // 지붕 높이(하단·상단·경사) 동기화: 마지막으로 고친 값 우선
-function dwaHSync(b,k){const cf=b.cfg,G=dwaGeo(b),half=cf.type==='gable'&&cf.ridge!=='none'?(G.v1-G.v0)/2:(G.v1-G.v0),flat=cf.type==='flat';cf.h0=+(cf.h0??cf.eave??6);
+function dwaHSync(b,k){const cf=b.cfg,G=dwaGeo(b),half=cf.type==='gable'&&cf.ridge!=='none'?(G.hw!=null?G.hw:(G.v1-G.v0)/2):(G.v1-G.v0),flat=cf.type==='flat';cf.h0=+(cf.h0??cf.eave??6);
   if(flat){cf.h1=cf.h0}else if(k==='h1'){const d=Math.max(0,+cf.h1-cf.h0);cf.tilt=+(Math.atan2(d,Math.max(0.1,half))*180/Math.PI).toFixed(1)}else cf.h1=+(cf.h0+half*Math.tan((+cf.tilt||0)*Math.PI/180)).toFixed(2);cf.eave=cf.h0;return cf}
 // 구간 자동 나누기(지붕면별)
 function dwaFaceZones(b){const G=dwaGeo(b),cf=b.cfg,P=(a,c)=>[G.glob(G.u0,a),G.glob(G.u1,a),G.glob(G.u1,c),G.glob(G.u0,c),G.glob(G.u0,a)],dir=az=>['북','북동','동','남동','남','남서','서','북서'][Math.round(((az%360)+360)%360/45)%8];
@@ -6545,13 +6623,13 @@ function dwaPlanXf(r,box){const[x,y,w,h]=box,L=r.u1-r.u0,W=r.v1-r.v0,sc=SCALES.f
 function dwaNorthAt(d,r,x,y){const g=r.loc([0,1]),a=Math.atan2(g[1],g[0]),ux=Math.cos(a),uy=-Math.sin(a);d.C(x,y,5.5,{lw:0.3});d.P([[x+ux*8,y+uy*8],[x-uy*3-ux*2,y+ux*3-uy*2],[x+ux*0.5,y+uy*0.5],[x+uy*3-ux*2,y-ux*3-uy*2]],{close:1,fill:'#111',lw:0.2});d.T(x+ux*11,y+uy*11+1.2,'N',{h:3,al:'c',bold:1})}
 // 모듈 배치도(동별) — 첨부 기준 도면 형식: 2단 치수·이격 치수·설비사양 표
 function dwaR01(r,I,no,Q,S,E){const d=DW(`모듈 배치도 (${r.name})`,no,'');const T=dwaPlanXf(r,[46,58,196,170]);d.sc=`SCALE = 1 / ${fk(T.sc)}`;dwaFrame(d,I);const{X,XW,k}=T;
-  d.P(r.B.poly.map(XW),{close:1,lw:0.55,ly:'BUILDING'});if(r.type==='gable'&&!r.noRidge){const vm=(r.v0+r.v1)/2;d.L(...X(r.ru0??r.u0,vm),...X(r.ru1??r.u1,vm),{lw:0.2,dash:[4,1,1,1],col:'#475569',ly:'RIDGE'});if(r.rg>0)[vm-r.rg,vm+r.rg].forEach(v=>d.L(...X(r.ru0??r.u0,v),...X(r.ru1??r.u1,v),{lw:0.13,dash:[1.5,1],col:'#94a3b8',ly:'RIDGE'}))}
+  d.P(r.B.poly.map(XW),{close:1,lw:0.55,ly:'BUILDING'});if(r.type==='gable'&&!r.noRidge){const vm=(r.vm104!=null?r.vm104:(r.v0+r.v1)/2);d.L(...X(r.ru0??r.u0,vm),...X(r.ru1??r.u1,vm),{lw:0.2,dash:[4,1,1,1],col:'#475569',ly:'RIDGE'});if(r.rg>0)[vm-r.rg,vm+r.rg].forEach(v=>d.L(...X(r.ru0??r.u0,v),...X(r.ru1??r.u1,v),{lw:0.13,dash:[1.5,1],col:'#94a3b8',ly:'RIDGE'}))}
   (r.B.obs||[]).forEach(o=>{const q=o.map(XW);d.P(q,{close:1,lw:0.25,col:'#7c3aed',ly:'OBSTACLE'});d.L(...q[0],...q[2],{lw:0.12,col:'#7c3aed',ly:'OBSTACLE'})});
   const P=r.panels.filter(p=>!p.ex);P.forEach(p=>d.P(p.plan.map(XW),{close:1,lw:0.13,col:'#15803d',ly:'MODULE'}));
   // 바깥: 전체 길이·폭 / 안쪽: 이격·배열 범위
   const top=X(r.u0,r.v1)[1],lef=X(r.u0,r.v1)[0],us=P.flatMap(p=>[p.ua,p.ub]),u0m=us.length?Math.min(...us):r.u0,u1m=us.length?Math.max(...us):r.u1;
   dwDim(d,X(r.u0,r.v1),X(r.u1,r.v1),16,mmF(r.u1-r.u0),{h:2.2});dwDimChain(d,[r.u0,u0m,u1m,r.u1].map(u=>X(u,r.v1)),8,{len:i=>[u0m-r.u0,u1m-u0m,r.u1-u1m][i]});
-  const vm=(r.v0+r.v1)/2,vb=[r.v0,r.v1];if(r.type==='gable'&&!r.noRidge){vb.push(vm-r.rg,vm+r.rg);const lo=P.filter(p=>p.vb<=vm+1e-6),hi=P.filter(p=>p.va>=vm-1e-6);if(lo.length)vb.push(Math.min(...lo.map(p=>p.va)),Math.max(...lo.map(p=>p.vb)));if(hi.length)vb.push(Math.min(...hi.map(p=>p.va)),Math.max(...hi.map(p=>p.vb)))}else if(P.length)vb.push(Math.min(...P.map(p=>p.va)),Math.max(...P.map(p=>p.vb)));
+  const vm=(r.vm104!=null?r.vm104:(r.v0+r.v1)/2),vb=[r.v0,r.v1];if(r.type==='gable'&&!r.noRidge){vb.push(vm-r.rg,vm+r.rg);const lo=P.filter(p=>p.vb<=vm+1e-6),hi=P.filter(p=>p.va>=vm-1e-6);if(lo.length)vb.push(Math.min(...lo.map(p=>p.va)),Math.max(...lo.map(p=>p.vb)));if(hi.length)vb.push(Math.min(...hi.map(p=>p.va)),Math.max(...hi.map(p=>p.vb)))}else if(P.length)vb.push(Math.min(...P.map(p=>p.va)),Math.max(...P.map(p=>p.vb)));
   const V=[...new Set(vb.map(v=>+v.toFixed(3)))].sort((a,b)=>b-a);dwDim(d,X(r.u0,r.v1),X(r.u0,r.v0),-16,mmF(r.v1-r.v0),{h:2.2});dwDimChain(d,V.map(v=>X(r.u0,v)),-8,{len:i=>V[i]-V[i+1]});
   // 가대 열: 첫 열 깊이·열 간격
   if(r.rk&&r.rk.dAx&&P.length>1){const rows=[...new Set(P.filter(p=>p.row!=null).map(p=>+p.row.toFixed(3)))].sort((a,b)=>a-b);if(rows.length>1){const rk=r.rk,a=rows[0],b=a+rk.dep,c=rows[1];const pa=rk.dAx==='u'?[a,b,c].map(u=>X(u,r.v0)):[a,b,c].map(v=>[X(r.u1,0)[0],X(0,v)[1]]),sg=rk.dAx==='u'?-1:-1;dwDim(d,pa[0],pa[1],sg*7,mmF(rk.dep),{h:1.9});dwDim(d,pa[1],pa[2],sg*13,mmF(c-b),{h:1.9})}}
@@ -6563,7 +6641,7 @@ function dwaR01(r,I,no,Q,S,E){const d=DW(`모듈 배치도 (${r.name})`,no,'');c
   d.T(x0,y+2,'범례',{h:3,bold:1});y+=7;d.R(x0,y-3,8,4,{lw:0.13,col:'#15803d'});d.T(x0+11,y,'모듈',{h:2.3});y+=6;d.L(x0,y-1,x0+8,y-1,{lw:0.55});d.T(x0+11,y,'건물 외곽',{h:2.3});y+=6;d.L(x0,y-1,x0+8,y-1,{lw:0.2,dash:[4,1,1,1],col:'#475569'});d.T(x0+11,y,'용마루',{h:2.3});y+=6;if((r.B.obs||[]).length){d.R(x0,y-3,8,4,{lw:0.25,col:'#7c3aed'});d.T(x0+11,y,'옥탑·장비(배치 제외)',{h:2.3});y+=6}d.L(x0,y-1,x0+8,y-1,{lw:0.15,col:DIMC});d.T(x0+11,y,'치수(mm)',{h:2.3});
   d.T(14,266,`※ ${DWA.src==='dxf'?'첨부 도면 외곽':'GIS 건물 외곽'} 기준 개략 배치 — 실측 후 확정 · 치수 단위 mm`,{h:2.1,col:'#64748b'});return d}
 // 단면 한 개(가로축 a=v 또는 u, 세로 z) — 자체 축척
-function dwaSecView(d,r,ax,box,ttl){const[x,y,w,h]=box,P=r.panels.filter(p=>!p.ex),vm=(r.v0+r.v1)/2,z1=Math.max(r.h1||0,...P.flatMap(p=>(p.q3||[]).map(q=>q[2]))),zr=v=>roofZ(r,v);
+function dwaSecView(d,r,ax,box,ttl){const[x,y,w,h]=box,P=r.panels.filter(p=>!p.ex),vm=(r.vm104!=null?r.vm104:(r.v0+r.v1)/2),z1=Math.max(r.h1||0,...P.flatMap(p=>(p.q3||[]).map(q=>q[2]))),zr=v=>roofZ(r,v);
   const a0=ax==='v'?r.v0:r.u0,a1=ax==='v'?r.v1:r.u1,Lh=a1-a0+2,Lz=z1+1.5,sc=SCALES.find(s=>Lh*1000/s<=w-22&&Lz*1000/s<=h-20)||SCALES[SCALES.length-1],k=1000/sc,ox=x+16+(w-22-Lh*k)/2+k,gy=Math.min(y+h-10,y+14+(h-24-Lz*k)/2+Lz*k),X=a=>ox+(a-a0)*k,Z=z=>gy-z*k;
   d.T(x+2,y+4,`${ttl}  S = 1/${fk(sc)}`,{h:2.5,bold:1});d.L(X(a0)-6,gy,X(a1)+6,gy,{lw:0.4});for(let t=X(a0)-6;t<X(a1)+4;t+=2.2)d.L(t,gy,t-1.4,gy+1.6,{lw:0.12});
   if(ax==='v'){const pf=r.type==='gable'&&!r.noRidge?[[r.v0,r.eave],[vm,zr(vm)],[r.v1,r.eave]]:r.type==='mono'?[[r.v0,zr(r.v0)],[r.v1,zr(r.v1)]]:[[r.v0,r.eave],[r.v1,r.eave]];
@@ -6598,7 +6676,7 @@ function dwaS04(r,I,S){const d=DW('태양광 구조물도 (1)','S-04','');const 
 function dwaS05(r,I,S){const d=DW('태양광 구조물도 (2)','S-05','S = 표기');dwaFrame(d,I);const rk=r.rk||{tilt:r.tilt,stack:1,gap:0,dep:S.L/1000,H:0};
   // 입면도(용마루 방향)
   {const x=14,y=16,w=318,h=104,L=r.u1-r.u0,zt=Math.max(r.h1||r.eave,...r.panels.flatMap(p=>(p.q3||[]).map(q=>q[2]))),sc=SCALES.find(s=>(L+4)*1000/s<=w-30&&(zt+3)*1000/s<=h-34)||SCALES[SCALES.length-1],k=1000/sc,ox=x+20+(w-30-L*k)/2,gy=Math.min(y+h-14,y+34+(h-48-(zt+1)*k)/2+(zt+1)*k),X=u=>ox+(u-r.u0)*k,Z=z=>gy-z*k,gyT=Math.max(y+12,Z(zt)-22);
-    d.T(x,y+4,`[ 입 면 도 ]  S = 1/${fk(sc)}`,{h:2.8,bold:1});d.L(X(r.u0)-8,gy,X(r.u1)+8,gy,{lw:0.5});d.P([[X(r.u0),gy],[X(r.u0),Z(r.eave)],[X(r.u1),Z(r.eave)],[X(r.u1),gy]],{lw:0.45});const zr0=Math.max(roofZ(r,r.v0),roofZ(r,r.v1),roofZ(r,(r.v0+r.v1)/2));if(zr0>r.eave+0.05)d.P([[X(r.u0),Z(r.eave)],[X(r.u0),Z(zr0)],[X(r.u1),Z(zr0)],[X(r.u1),Z(r.eave)]],{lw:0.3});
+    d.T(x,y+4,`[ 입 면 도 ]  S = 1/${fk(sc)}`,{h:2.8,bold:1});d.L(X(r.u0)-8,gy,X(r.u1)+8,gy,{lw:0.5});d.P([[X(r.u0),gy],[X(r.u0),Z(r.eave)],[X(r.u1),Z(r.eave)],[X(r.u1),gy]],{lw:0.45});const zr0=Math.max(roofZ(r,r.v0),roofZ(r,r.v1),roofZ(r,(r.vm104!=null?r.vm104:(r.v0+r.v1)/2)));if(zr0>r.eave+0.05)d.P([[X(r.u0),Z(r.eave)],[X(r.u0),Z(zr0)],[X(r.u1),Z(zr0)],[X(r.u1),Z(r.eave)]],{lw:0.3});
     const nb=Math.max(1,Math.round(L/7)),bw=L/nb,gx=[];for(let i=0;i<=nb;i++)gx.push(r.u0+i*bw);gx.forEach((u,i)=>{d.L(X(u),Z(r.eave),X(u),gy,{lw:0.12,col:'#94a3b8',dash:[2,1]});d.C(X(u),gyT,2.6,{lw:0.2});d.T(X(u),gyT+0.8,`X${i+1}`,{h:1.7,al:'c'})});
     dwDimChain(d,gx.map(u=>[X(u),gyT+8]),0,{len:()=>bw});dwDim(d,[X(r.u0),gyT+8],[X(r.u1),gyT+8],5,mmF(L),{h:2});
     const seen=new Set();r.panels.filter(p=>!p.ex).forEach(p=>{const q=(p.q3||[]).map(a=>{const l=r.loc(a);return[X(l[0]),Z(a[2])]});if(q.length<4)return;const kk=q.map(t=>t[0].toFixed(0)).join();if(seen.has(kk))return;seen.add(kk);const lo=q.reduce((m,t)=>t[1]>m[1]?t:m,q[0]),hi=q.reduce((m,t)=>t[1]<m[1]?t:m,q[0]);d.L(lo[0],lo[1],hi[0],hi[1],{lw:0.6,col:'#15803d'})});
@@ -6644,8 +6722,8 @@ dwaSheets=(f=>function(){const L=f.apply(this,arguments);if(!L)return L;const Q=
   const res=out.concat(keepAll);const si=res.map(d=>d.no).lastIndexOf('S-03');res.splice(si>=0?si+1:res.length,0,...stL);return res})(dwaSheets);
 // 3D 이름표: 건물 옆에 두고 화살표 지시선(겹치면 다른 쪽으로)
 function dwa3dLabels(g,pr,on){const W=g.canvas.clientWidth||g.canvas.width,H=g.canvas.clientHeight||g.canvas.height;g.font='700 12px sans-serif';g.textAlign='center';const boxes=[],placed=[],hit=(a,b)=>!(a[2]<b[0]||a[0]>b[2]||a[3]<b[1]||a[1]>b[3]);
-  on.forEach(r=>{const zt=Math.max(roofZ(r,r.v0),roofZ(r,r.v1),roofZ(r,(r.v0+r.v1)/2)),q=r.B.poly.flatMap(p=>[pr(p[0],p[1],0),pr(p[0],p[1],zt)]);boxes.push([Math.min(...q.map(t=>t[0])),Math.min(...q.map(t=>t[1])),Math.max(...q.map(t=>t[0])),Math.max(...q.map(t=>t[1]))])});
-  on.forEach((r,i)=>{const bb=boxes[i],zt=Math.max(roofZ(r,r.v0),roofZ(r,r.v1),roofZ(r,(r.v0+r.v1)/2)),c2=r.B.poly.reduce((a,p)=>[a[0]+p[0]/r.B.poly.length,a[1]+p[1]/r.B.poly.length],[0,0]),an=pr(c2[0],c2[1],zt),t=`${r.name} ${(r.n*dwaSt().W/1000).toFixed(1)} kW`,w=g.measureText(t).width+14,h=20,cx=(bb[0]+bb[2])/2,cy=(bb[1]+bb[3])/2;
+  on.forEach(r=>{const zt=Math.max(roofZ(r,r.v0),roofZ(r,r.v1),roofZ(r,(r.vm104!=null?r.vm104:(r.v0+r.v1)/2))),q=r.B.poly.flatMap(p=>[pr(p[0],p[1],0),pr(p[0],p[1],zt)]);boxes.push([Math.min(...q.map(t=>t[0])),Math.min(...q.map(t=>t[1])),Math.max(...q.map(t=>t[0])),Math.max(...q.map(t=>t[1]))])});
+  on.forEach((r,i)=>{const bb=boxes[i],zt=Math.max(roofZ(r,r.v0),roofZ(r,r.v1),roofZ(r,(r.vm104!=null?r.vm104:(r.v0+r.v1)/2))),c2=r.B.poly.reduce((a,p)=>[a[0]+p[0]/r.B.poly.length,a[1]+p[1]/r.B.poly.length],[0,0]),an=pr(c2[0],c2[1],zt),t=`${r.name} ${(r.n*dwaSt().W/1000).toFixed(1)} kW`,w=g.measureText(t).width+14,h=20,cx=(bb[0]+bb[2])/2,cy=(bb[1]+bb[3])/2;
     const cand=[[cx,bb[1]-h/2-16],[bb[2]+w/2+18,cy],[bb[0]-w/2-18,cy],[cx,bb[3]+h/2+16],[bb[2]+w/2+18,bb[1]-6],[bb[0]-w/2-18,bb[1]-6],[cx,bb[1]-h/2-44],[bb[2]+w/2+18,bb[3]]];let best=null;
     for(const p of cand){const R2=[p[0]-w/2,p[1]-h/2,p[0]+w/2,p[1]+h/2];if(R2[0]<4||R2[1]<4||R2[2]>W-4||R2[3]>H-30)continue;if(placed.some(o=>hit(R2,o)))continue;if(boxes.some((b,j)=>j!==i&&hit(R2,b)))continue;best={p,R2};break}
     if(!best){const p=[cx,Math.max(14,bb[1]-h/2-16)];best={p,R2:[p[0]-w/2,p[1]-h/2,p[0]+w/2,p[1]+h/2]}}placed.push(best.R2);
@@ -8475,7 +8553,7 @@ kwBox10=function(){try{const w=$('mvW');if(!w)return;let b=$('kw10');const on=MV
     b.hidden=false;const c=$('lgChips');if(c){const r=c.getBoundingClientRect(),q=w.getBoundingClientRect();b.style.top=Math.round(r.bottom-q.top+6)+'px';b.style.right=Math.round(q.right-r.right)+'px'}
     let L=null;try{L=layOf()}catch(e){}const kw=(()=>{try{return kw9()}catch(e){return L?L.kw:0}})(),est=(()=>{try{return kwEst9()}catch(e){return 0}})();let R0=null,r8={kw:0,n:0,ar:0};try{R0=roofResCur()}catch(e){}try{r8=rough8()||r8}catch(e){}
     const cl=!!st.kw10c,noB=!(R0&&R0.nb>0)&&!(r8&&r8.n>0);
-    const bRow=noB?`<div class="kr10 kn10"><span>지붕</span>${cfOk()||tg8()==='bld'?'<b>정보 없음</b><i>건물 정보(지도 윤곽·건축물대장) 없음</i>':'<b>확정 뒤 계산</b><i>확정하면 건물 윤곽을 받아 지붕 용량을 계산합니다</i>'}</div>`:`<div class="kr10"><span>지붕${R0?'':' <em>예상</em>'}</span><b>${kwmw8(R0?R0.kw:r8.kw)}</b><i>${R0?`${R0.nb}동 · ${fk(R0.n)}장`:`${r8.n}동 · ${fk(r8.ar)} m² 기준`}</i></div>`;
+    const bRow=noB?`<div class="kr10 kn10"><span>지붕</span>${cfOk()||tg8()==='bld'?'<b title="건물 정보(지도 윤곽·건축물대장) 없음" data-tip104="건물 정보(지도 윤곽·건축물대장) 없음">정보 없음</b>':'<b title="확정하면 건물 윤곽을 받아 지붕 용량을 계산합니다" data-tip104="확정하면 건물 윤곽을 받아 지붕 용량을 계산합니다">확정 뒤 용량 계산</b>'}</div>`:`<div class="kr10"><span>지붕${R0?'':' <em>예상</em>'}</span><b>${kwmw8(R0?R0.kw:r8.kw)}</b><i>${R0?`${R0.nb}동 · ${fk(R0.n)}장`:`${r8.n}동 · ${fk(r8.ar)} m² 기준`}</i></div>`;
     b.innerHTML=`<div class="kh10"><b>설치 예상 용량</b><button data-kw10="t" title="${cl?'펼치기':'접기'}">${cl?'▸':'▾'}</button></div>${cl?'':`<div class="kr10"><span>토지${est?' <em>예상</em>':''}</span><b>${kwmw8(kw)}</b><i>${L?`${L.D.W} W × ${fk(L.mods)}장`:'배치 없음'}</i></div>${bRow}`}`}catch(e){console.warn('kw10',e)}};
 // (V6.6-5·6) 위성 평면도 사진 조각: 한 번 받은 조각은 다시 받지 않음(배치를 고칠 때마다 도면 다시 만들 때 대기 없음)
 stile9=(f=>{const C=new Map();return function(z,x,y){const k=(st.vwKey||'')+'/'+z+'/'+x+'/'+y;if(!C.has(k)){C.set(k,f(z,x,y).then(im=>{if(!im)C.delete(k);return im}))}return C.get(k)}})(stile9);
@@ -8502,7 +8580,7 @@ function spec67(r,T){const S=dwaSt(),I=bInfo67(r),dI=I.dAx==='u'?0:1,cI=1-dI,L=T
   const tilt=t0.mount==='flush'?(+S.rackTilt||15):(t0.rtilt!=null?+t0.rtilt:+t0.tilt||15);
   return{front:I.sgn>0?Math.max(...ds):Math.min(...ds),c0:Math.min(...cs),cols,stack:st,tilt:+(+tilt).toFixed(1),base:t0.base||S.rackBase||'roof',mount:t0.mount==='plate'?'plate':'rack'}}
 function rm67(P){P.forEach(q=>{if(String(q.id).startsWith('c9_'))DWA.add9=DWA.add9.filter(a=>a.p.id!==q.id);else DWA.ex.add(q.id)})}
-function okRoof67(r,p){const rp=r.B.poly,e=Math.max(0,(r.edge||0)-0.02),vm=(r.v0+r.v1)/2,gab=r.type==='gable'&&!r.noRidge&&r.rg>0;if(!p.plan.every(q=>pipXY(q,rp)))return false;
+function okRoof67(r,p){const rp=r.B.poly,e=Math.max(0,(r.edge||0)-0.02),vm=(r.vm104!=null?r.vm104:(r.v0+r.v1)/2),gab=r.type==='gable'&&!r.noRidge&&r.rg>0;if(!p.plan.every(q=>pipXY(q,rp)))return false;
   if(e>0&&!p.plan.every(q=>{for(let i=0;i<rp.length-1;i++)if(dSeg2(q,rp[i],rp[i+1])<e)return false;return dSeg2(q,rp[rp.length-1],rp[0])>=e}))return false;
   if(gab){const vs=p.plan.map(q=>r.loc(q)[1]);if(!(vs.every(v=>v<=vm-r.rg+0.02)||vs.every(v=>v>=vm+r.rg-0.02)))return false}return true}
 function put67(r,NP,g){const ids=[];let cut=0;NP.forEach(p=>{if(!okRoof67(r,p)){cut++;return}p.id='c9_67'+(++cid67)+'_'+(Date.now()%100000);DWA.add9.push({bid:r.B.id,g,p});ids.push(p.id)});return{ids,cut}}
@@ -9647,7 +9725,7 @@ topAct=(f=>function(){const r=f.apply(this,arguments);const t=$('topAct');if(!t)
 bb8Sync=(f=>function(){const r=f.apply(this,arguments);const b=$('bb8');if(!b||b.hidden)return r;const p=b.querySelector('[data-bb8=rv]');if(p){const n=MV.sel.length;
     if(MV.busy82){p.disabled=true;p.textContent=MV.busy82==='cf'?'확정 중…':'검토 중…'}else if(!cfOk()){p.dataset.bb8='cf82';p.disabled=false;p.textContent=`${MV.cf82&&n?'다시 확정':'확정'} · ${n}필지`;p.title='고른 필지를 확정(지도에 그대로) — 배치는 위 「② 배치」'}
     else p.textContent=rvOk()?'↻ 다시 검토':'검토 시작'}
-  const t=b.querySelector('.bbt8');if(t&&!cfOk()&&!MV.busy82)t.innerHTML=`① 지도 <b>${MV.sel.length}필지</b> → 아래 <b>확정</b> → 위 <b>② 배치</b>(배치 화면) → <b>③ 상세 검토</b>(조례·선로 등)`;return r})(bb8Sync);
+  const t=b.querySelector('.bbt8');if(t&&!cfOk()&&!MV.busy82){const h=`① <b>${MV.sel.length}필지</b> → <b>확정</b> → <b>② 배치</b> → <b>③ 상세 검토</b>`;if(t.dataset.h104!==h){t.dataset.h104=h;t.innerHTML=h;t.title='① 지도에서 필지 고르기 → 아래 「확정」 → 위 「② 배치」(배치 화면) → 「③ 상세 검토」(조례·선로 등)';t.dataset.tip104=t.title}};return r})(bb8Sync);
 async function lay82(k){if(!cfOk()){const ok=await cf82();if(!ok)return}if(k==='v3')railGo('v3');else if(k==='ed'||k==='lay'){const b=document.querySelector('[data-bb8=ed]');if(b)b.click()}else railGo(k)}
 window.addEventListener('click',e=>{const t=e.target;if(!t.closest||MV.busy82)return;let b;
   if((b=t.closest('[data-sp82]'))){e.stopImmediatePropagation();e.preventDefault();const k=b.dataset.sp82;if(k==='cf')go93();else if(k==='rv')rvStart();else lay82('lay');return}
@@ -11300,7 +11378,7 @@ function sideTwo96(){const sv=$('b3sv71');if(!sv||!DWA.res)return false;const r=
   const L4=p=>p.q3.map(q=>{const l=r.loc(q);return[l[0],l[1],q[2]]});
   // 앞뒤(줄이 쌓이는) 방향 축: 모듈 안에서 높이가 바뀌는 축
   let du=0,dv=0;P.slice(0,40).forEach(p=>{const c=L4(p);for(let i=0;i<4;i++)for(let j=i+1;j<4;j++){const dz=Math.abs(c[i][2]-c[j][2]),a=Math.abs(c[i][0]-c[j][0]),b=Math.abs(c[i][1]-c[j][1]);if(a>0.05&&b<0.05)du=Math.max(du,dz/a);if(b>0.05&&a<0.05)dv=Math.max(dv,dz/b)}});
-  const ax=dv>=du?1:0,vm=(r.v0+r.v1)/2,gable=r.type==='gable'&&ax===1;
+  const ax=dv>=du?1:0,vm=(r.vm104!=null?r.vm104:(r.v0+r.v1)/2),gable=r.type==='gable'&&ax===1;
   const azOf=(lx,ly)=>{const g=r.glob(lx,ly);return(Math.atan2(g[0],g[1])*180/Math.PI+360)%360},sth=a=>Math.abs(((a-180+540)%360)-180);
   // 박공: 남쪽에 가까운 면(그 면에 모듈이 없으면 다른 면)
   let grp=P,faceS=0;if(gable){const F=[-1,1].map(s=>({s,az:azOf(0,s),L:P.filter(p=>{const c=L4(p),v=c.reduce((t,x)=>t+x[1],0)/4;return s<0?v<vm:v>=vm})})).filter(f=>f.L.length).sort((a,b)=>sth(a.az)-sth(b.az));if(F.length){grp=F[0].L;faceS=F[0].s}}
@@ -11562,7 +11640,7 @@ function sideRoof97(){const sv=$('b3sv71');if(!sv||!DWA.res)return false;const r
   const eave=r.eave||(r.B&&r.B.cfg&&(r.B.cfg.h0??r.B.cfg.eave))||3,Sx=Object.assign({},r,{eave}),rz=v=>{try{return roofZ(Sx,Math.max(r.v0,Math.min(r.v1,v)))}catch(e){return eave}};
   const L4=p=>p.q3.map(q=>{const l=r.loc(q);return[l[0],l[1],q[2]]});
   let du=0,dv=0;P.slice(0,40).forEach(p=>{const c=L4(p);for(let i=0;i<4;i++)for(let j=i+1;j<4;j++){const dz=Math.abs(c[i][2]-c[j][2]),a=Math.abs(c[i][0]-c[j][0]),b=Math.abs(c[i][1]-c[j][1]);if(a>0.05&&b<0.05)du=Math.max(du,dz/a);if(b>0.05&&a<0.05)dv=Math.max(dv,dz/b)}});
-  const ax=dv>=du?1:0,vm=(r.v0+r.v1)/2,azOf=(lx,ly)=>{const g=r.glob(lx,ly);return(Math.atan2(g[0],g[1])*180/Math.PI+360)%360},sth=a=>Math.abs(((a-180+540)%360)-180);
+  const ax=dv>=du?1:0,vm=(r.vm104!=null?r.vm104:(r.v0+r.v1)/2),azOf=(lx,ly)=>{const g=r.glob(lx,ly);return(Math.atan2(g[0],g[1])*180/Math.PI+360)%360},sth=a=>Math.abs(((a-180+540)%360)-180);
   // 남쪽: 축의 +/− 중 바깥 방향이 남쪽에 가까운 쪽
   const sP=ax===1?[0,1]:[1,0],sgnS=sth(azOf(...sP))<sth(azOf(-sP[0],-sP[1]))?1:-1;// sgnS=+1 이면 축 + 방향이 남쪽
   // 모듈 → 자기 위치의 지붕 높이 기준 상대 높이
@@ -12185,7 +12263,7 @@ split96=(f=>function(b){const m0=V102.mode;V102.mode=b&&b.mt102==='v'?'v':'m';V1
 // 모임 방식 날개에는 골 계산(V10.0·V10.1)을 쓰지 않음
 jn10=(f=>function(){const r=f.apply(this,arguments);try{DWA.blds.forEach(b=>{if(b.mt102==='m'){delete b.jn10;delete b.vx10}})}catch(e){}return r})(jn10);
 // 용마루 구간: 용마루 선(날개 가운데)이 건물 안에 있는 구간만 · 꺾인 선 양쪽 모듈 이격
-function rgI102(r,B){try{const P=open10((B||r.B).poly).map(r.loc),vm=(r.v0+r.v1)/2,X=[];for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];if(a[1]===b[1])continue;if((a[1]-vm)*(b[1]-vm)<=0)X.push(a[0]+(b[0]-a[0])*(vm-a[1])/(b[1]-a[1]))}if(X.length<2)return null;return[Math.min(...X),Math.max(...X)]}catch(e){return null}}
+function rgI102(r,B){try{const P=open10((B||r.B).poly).map(r.loc),vm=(r.vm104!=null?r.vm104:(r.v0+r.v1)/2),X=[];for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];if(a[1]===b[1])continue;if((a[1]-vm)*(b[1]-vm)<=0)X.push(a[0]+(b[0]-a[0])*(vm-a[1])/(b[1]-a[1]))}if(X.length<2)return null;return[Math.min(...X),Math.max(...X)]}catch(e){return null}}
 dwaRoof=(f=>function(B){const r=f.apply(this,arguments);try{if(r&&B){if(r.type==='gable'){const I=rgI102(r,B);if(I){r.ru0=I[0];r.ru1=I[1]}}
     if(B.mt102==='m'&&B.ch102&&B.ch102.length&&r.panels){const bad=pt=>B.ch102.some(([a,b])=>dS10(pt,a,b)<VX10-1e-6);const n0=r.panels.length;r.panels=r.panels.filter(p=>{const q=p.plan||[];if(q.length<3)return true;const c=[(q[0][0]+q[2][0])/2,(q[0][1]+q[2][1])/2];return![c,...q].some(bad)});if(r.panels.length!==n0){r.mt102=n0-r.panels.length;r.n=r.panels.filter(p=>!p.ex).length}}}}catch(e){console.warn('rf102',e)}return r})(dwaRoof);
 // 3D: 모임 날개는 언제나 날개 모양대로 지붕면을 자르고, 자른 선(다른 날개와 맞닿는 변)에는 박공 벽을 세우지 않음
@@ -12484,7 +12562,7 @@ function showHelp(){openSet('h')}
 const ICO={map:'<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>',cam:'<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
   search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/>',loc:'<circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',layer:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',photo:'<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/>'};
 const ico=(k,sz=20)=>`<svg class="ic" width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]}</svg>`;
-$('gMap').innerHTML=ico('map',22)+'지도';$('gShade').innerHTML=ico('cam',22)+'음영 분석';$('gSet').innerHTML=ico('gear',22)+'설정·도움말<small class="gver">V10.3</small>';$('bCam').innerHTML=ico('photo',18);
+$('gMap').innerHTML=ico('map',22)+'지도';$('gShade').innerHTML=ico('cam',22)+'음영 분석';$('gSet').innerHTML=ico('gear',22)+'설정·도움말<small class="gver">V10.4</small>';$('bCam').innerHTML=ico('photo',18);
 // D12 홈 화면 앱 설치
 let instP=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instP=e});
 function installHtml(){return isApp?'<p class="src">홈 화면 앱으로 실행 중입니다(전체 화면).</p>':`<p>${instP?'<button id="bInst" style="min-height:40px;font-weight:700">⬇ 홈 화면에 앱 설치 (전체 화면으로 사용)</button>':'크롬 오른쪽 위 <b>⋮ → 홈 화면에 추가</b>(또는 앱 설치)를 누르면 주소창 없이 전체 화면으로 쓸 수 있습니다.'}</p>`}
@@ -12560,6 +12638,193 @@ function layout(){const t=$('top').getBoundingClientRect(),L=$('legend');if($('t
 setInterval(()=>{try{if(typeof MV!=='undefined'&&MV.on)return;if(document.hidden)return}catch(e){}layout()},700);
 applyTheme();(()=>{let w=null;try{w=localStorage.getItem('pv-welcome-v2')}catch(e){}if(w){$('start').style.display='none';boot();setGroup('map')}else showWelcome()})();selKind(st.obs[st.cur].type==='mtn'||st.obs[st.cur].pts.some(p=>p.k==='L')?'H':'L');
 window.__st=st;window.__aim=()=>aim(rot());window.__start=start;
+
+// ===== V10.4 =====
+const V104={};
+const esc104=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let raf104=0;const soon104=f=>{if(raf104)return;raf104=requestAnimationFrame(()=>{raf104=0;try{f()}catch(e){console.warn('v104',e)}})};
+
+// ---------- (V10.4-1) 3D 「배치 조정」 접기 막대: 창의 실제 화면 자리 기준(창 안 글자 위치 값이 아니라 화면에 보이는 자리) ----------
+lh93=function(p,h,on){try{const hp=h.offsetParent||p.parentElement;if(!hp)return;const hr=hp.getBoundingClientRect(),pr=p.getBoundingClientRect();
+  const ph=pr.height>0?pr.height:(+p.dataset.h93||0);if(pr.height>0&&!on)p.dataset.h93=Math.round(pr.height);
+  const T=Math.round(pr.top-hr.top+Math.max(ph,80)/2-32)+'px',L=(on?0:Math.round(pr.right-hr.left))+'px';if(h.style.top!==T)h.style.top=T;if(h.style.left!==L)h.style.left=L}catch(e){}};
+
+// 창 윗변을 정하는 곳이 여럿(V9.2 ri91 「화면 위 188 px」 · V10.2 pos10 「흰 줄 아래 8 px」) → ri91이 쓴 뒤 바로 pos10 값으로 맞추고 막대도 그 자리로
+try{ri91=(f=>function(){const r=f.apply(this,arguments);try{if(typeof pos10==='function')pos10();fold104();document.querySelectorAll('#v3adj.lp92,#dwaR .b3p10.lp92').forEach(p=>{const h=p.parentElement&&p.parentElement.querySelector(':scope>.lh92');if(h)lh93(p,h,p.classList.contains('lf92'))})}catch(e){}return r})(ri91)}catch(e){}
+// (선장 확인 12-30) 3D 「배치 조정」 접기: 옆 막대 대신 오른쪽 「정보」 창처럼 창 머리에 「◀ 접기 / ▶ 펼치기」
+function fold104(){document.querySelectorAll('#v3adj.lp92,#dwaR .b3p10.lp92').forEach(p=>{const hd=p.querySelector(':scope>.v3t,:scope>.b3h');if(!hd)return;let b=hd.querySelector(':scope>.af104');if(!b){b=document.createElement('button');b.className='af104';b.dataset.lh92='1';hd.appendChild(b)}
+  const on=p.classList.contains('lf92'),t=on?'▶ 펼치기':'◀ 접기';if(b.textContent!==t)b.textContent=t;b.title=on?'배치 조정 펼치기':'배치 조정 접기';
+  if(on){p.style.setProperty('bottom','auto','important');p.style.setProperty('height','auto','important');p.style.setProperty('width','auto','important')}else if(p.style.width==='auto')p.style.removeProperty('width')})}
+try{pos10=(f=>function(){const r=f.apply(this,arguments);try{fold104()}catch(e){}return r})(pos10)}catch(e){}
+// ---------- (V10.4-2) 긴 설명은 마우스 안내 글로 — 휴대폰은 길게 누르기 ----------
+(()=>{let t=0,x0=0,y0=0;const clr=()=>{clearTimeout(t);t=0};
+  document.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;const el=e.target.closest&&e.target.closest('[data-tip104]');if(!el)return;x0=e.clientX;y0=e.clientY;clr();t=setTimeout(()=>{try{toast(el.getAttribute('data-tip104'),2600)}catch(er){}},550)},true);
+  document.addEventListener('pointermove',e=>{if(t&&Math.hypot(e.clientX-x0,e.clientY-y0)>8)clr()},true);document.addEventListener('pointerup',clr,true);document.addEventListener('pointercancel',clr,true)})();
+
+// ---------- (V10.4-4) 진행 창: 3줄 고정 · 끝난 것은 개수 한 줄 · 위 정보 한 줄 · 창 위 휠·끌기는 지도로 안 넘김 ----------
+function pw104(o){try{if(!o)return;const c=o.querySelector('.ld82c');if(!c)return;
+  const sm=c.querySelector('.ld82h small');let slow=false;if(sm){const t=sm.textContent,i=t.indexOf(' · 오래 걸리는');if(i>0){sm.textContent=t.slice(0,i);slow=true}}
+  const L=c.querySelector('.ld82l');if(L){const rows=[...L.children],dn=rows.filter(x=>x.classList.contains('dn')),rest=rows.filter(x=>!x.classList.contains('dn'));
+    let s=c.querySelector(':scope>.dn104');if(!s){s=document.createElement('div');s.className='dn104';L.before(s)}
+    const nm=dn.length?((dn[0].querySelector('span')||{}).firstChild||{}).textContent||'':'',more=rest.length-3;
+    const h=`<em>${dn.length?'✓':''}</em><span>완료 ${dn.length}건${dn.length?` <small>(${esc104(String(nm).trim())}${dn.length>1?` 외 ${dn.length-1}`:''})</small>`:''}${more>0?` <small>· 대기 ${more}건 더</small>`:''}</span>`;if(s.dataset.h!==h){s.dataset.h=h;s.innerHTML=h}
+    s.classList.toggle('z104',!dn.length);rows.forEach(x=>{const hide=x.classList.contains('dn')||rest.indexOf(x)>=3;if(hide&&!x.dataset.h104)x.dataset.h104='1';else if(!hide&&x.dataset.h104)delete x.dataset.h104})}
+  const f=c.querySelector('.ld82f>span');if(f&&slow&&!/곧 닫힙니다/.test(f.textContent))f.textContent='오래 걸리는 항목은 받는 대로 채웁니다'}catch(e){}}
+render97=(f=>function(){const r=f.apply(this,arguments);try{pw104($('pg97'))}catch(e){}return r})(render97);
+ld82Up=(f=>function(){const r=f.apply(this,arguments);try{pw104($('ld82'))}catch(e){}return r})(ld82Up);
+{let q=0;const mo=new MutationObserver(()=>{if(q)return;q=1;Promise.resolve().then(()=>{q=0;pw104($('pg97'));pw104($('ld82'))})});const w=()=>{['pg97','ld82'].forEach(id=>{const e=$(id);if(e&&!e.dataset.mo104){e.dataset.mo104='1';mo.observe(e,{childList:true,subtree:true,characterData:true})}})};w();setInterval(w,1500)}
+try{done98=(f=>function(){const r=f.apply(this,arguments);try{pw104($('pg97'))}catch(e){}return r})(done98)}catch(e){}
+{const stop=e=>{const c=e.target&&e.target.closest&&e.target.closest('#pg97 .ld82c,#ld82 .ld82c');if(!c)return;if(e.type==='wheel')e.preventDefault();if(e.target.closest('button'))return;e.stopPropagation()};
+  document.addEventListener('wheel',stop,{capture:true,passive:false});['pointerdown','pointermove','mousedown','touchstart','dblclick'].forEach(k=>document.addEventListener(k,stop,{capture:true,passive:true}))}
+
+// ---------- (V10.4-5) 범례: 앱을 열 때마다 「모듈 배치」「필지 번호·면적」만 켜진 채 시작 ----------
+function lg104(){try{st.lgOff=st.lgOff||{};['hs','ob','sb'].forEach(k=>st.lgOff[k]=1);delete st.lgOff.lay;delete st.lgOff.lbl;st.rtLy=st.rtLy||{};['acc','drn','pwr'].forEach(k=>st.rtLy[k]=false);MV.slgOn=false;delete st.lg92b;MV.lg92=null;
+  const l=document.querySelector('#mvW .lg9,#lg9');if(l)delete l.dataset.sig;if(MV.on){mapDraw();try{mapSum()}catch(e){}}}catch(e){console.warn('lg104',e)}}
+lg104();V104.lg=lg104;
+
+// ---------- (V10.4-6) 한 건물(용마루 고정): 일부가 덧붙은 건물은 나누지 않고 용마루 한 줄 ----------
+const D104=Math.PI/180;
+function mbr104(P){let best=null;const n=P.length;for(let i=0;i<n;i++){const a=P[i],b=P[(i+1)%n],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<0.5)continue;const an=Math.atan2(b[1]-a[1],b[0]-a[0]),c=Math.cos(an),s=Math.sin(an),us=P.map(p=>p[0]*c+p[1]*s),vs=P.map(p=>-p[0]*s+p[1]*c),du=Math.max(...us)-Math.min(...us),dv=Math.max(...vs)-Math.min(...vs),A=du*dv;if(!best||A<best.A)best={A,an:du>=dv?an:an+Math.PI/2,L:Math.max(du,dv),W:Math.min(du,dv)}}return best}
+const opn104=p=>{const P=(p||[]).slice();if(P.length>1&&P[0][0]===P[P.length-1][0]&&P[0][1]===P[P.length-1][1])P.pop();return P};
+const adiff104=(a,b)=>{let d=Math.abs(((a-b)%Math.PI+Math.PI)%Math.PI);return Math.min(d,Math.PI-d)};
+function par104(W){const M=W.map(w=>mbr104(opn104(w.poly))).filter(Boolean);if(M.length<2)return false;const L=M.filter(m=>m.W>0&&m.L/m.W>=1.25);if(!L.length)return false;return L.every(m=>adiff104(m.an,L[0].an)<=15*D104)}
+// 큰 덩어리: 직각으로 나눈 조각 중 가장 넓은 것(비스듬하면 전체 둘레 사각형)
+function main104(b){const P=opn104(b.poly);let R=null;try{R=rectDecomp96(b.poly)}catch(e){}let big=null;if(R&&R.length){let A=-1;R.forEach(r=>{const a=Math.abs(pAreaXY(r));if(a>A){A=a;big=opn104(r)}})}return{all:P,big:big||P}}
+function one104apply(b){try{const o=b&&b.cfg&&b.cfg.one104;if(!o){if(b&&b.o104){delete b.ax102;delete b.vm104;delete b.hw104;delete b.o104}return}if(b.par96)return;
+  const{all,big}=main104(b),mb=mbr104(big)||mbr104(all);let an=o.ax==='auto'||o.ang==null?mb.an:o.ang;b.ax102=an;b.o104=1;delete b.vb102;
+  const a2=an+(b.cfg.ridge==='short'?Math.PI/2:0),c=Math.cos(a2),s=Math.sin(a2),V=p=>-p[0]*s+p[1]*c,va=all.map(V),vb=big.map(V),v0=Math.min(...va),v1=Math.max(...va),b0=Math.min(...vb),b1=Math.max(...vb);
+  let vm,hw;if(o.ax==='line'&&o.rv!=null){vm=Math.max(v0+0.5,Math.min(v1-0.5,o.rv));hw=Math.min(vm-v0,v1-vm)}else if(o.pos==='all'){vm=(v0+v1)/2;hw=(v1-v0)/2}else{vm=(b0+b1)/2;hw=(b1-b0)/2}
+  b.vm104=vm;b.hw104=Math.max(0.5,hw)}catch(e){console.warn('one104',e)}}
+V104.one=one104apply;
+dwaCalc=(f=>function(){try{(DWA.blds||[]).forEach(b=>{if(b.cfg&&(b.cfg.one104||b.o104))one104apply(b)})}catch(e){}return f.apply(this,arguments)})(dwaCalc);
+dwaRoof=(f=>function(B){const r=f.apply(this,arguments);try{if(r&&B&&B.vm104!=null&&B.cfg&&B.cfg.type==='gable'){r.vm104=B.vm104;r.hw104=B.hw104}}catch(e){}return r})(dwaRoof);
+// 자동 나눔 막기: 나눈 날개의 긴 축이 모두 나란하면(15° 안) 나누지 않고 한 건물로
+split96=(f=>function(b){if(V104.force||(b&&b.cfg&&b.cfg.one104&&b.cfg.one104.ext==='mono'))return f.apply(this,arguments);const W=f.apply(this,arguments);
+  try{if(W&&W.length>=2&&par104(W)&&b&&!b.par96){unsplit96(b.id);const o=DWA.blds.find(x=>x.id===b.id)||b;o.ns96=1;o.cfg=o.cfg||{};o.cfg.one104=o.cfg.one104||{ax:'auto',pos:'main',ext:'same'};one104apply(o);V104.auto=(V104.auto||0)+1;return null}}catch(e){console.warn('sp104',e)}return W})(split96);
+window.addEventListener('change',e=>{const s=e.target;if(s&&s.matches&&s.matches('select[data-sh10]')&&s.value==='bent'){V104.force=1;setTimeout(()=>{V104.force=0},0)}},true);
+// 카드: 「모양」에 「한 건물(용마루 고정)」 + 용마루 기준·자리·확장부
+function card104(){try{const P=$('dwaP');if(!P)return;P.querySelectorAll('select[data-sh10]').forEach(s=>{if(!s.querySelector('option[value=one]'))s.insertAdjacentHTML('beforeend','<option value="one">한 건물(용마루 고정) — 덧붙은 부분 포함</option>');
+    const root=s.dataset.root,b=root?null:DWA.blds[+s.dataset.sh10];const w=s.closest('.sh10');if(!w)return;let row=w.nextElementSibling&&w.nextElementSibling.classList.contains('o104')?w.nextElementSibling:null;
+    const o=b&&b.cfg&&b.cfg.one104;if(o){if(s.value!=='one')s.value='one';const pk=V104.pk&&V104.pk.b===b?V104.pk.m:'';
+      const h=`<div class="sh10 o104"><span>용마루</span><select data-o104="ax" data-bi104="${s.dataset.sh10}"><option value="auto"${o.ax==='auto'?' selected':''}>자동(큰 덩어리 긴 변)</option><option value="edge"${o.ax==='edge'?' selected':''}>변 고르기(화면에서 변 누르기)</option><option value="line"${o.ax==='line'?' selected':''}>직접 긋기(두 점)</option></select></div>
+      <div class="sh10 o104"><span>자리</span><select data-o104="pos" data-bi104="${s.dataset.sh10}" ${o.ax==='line'?'disabled':''}><option value="main"${o.pos!=='all'?' selected':''}>큰 덩어리 가운데</option><option value="all"${o.pos==='all'?' selected':''}>건물 전체 가운데</option></select></div>
+      <div class="sh10 o104"><span>덧붙은 곳</span><select data-o104="ext" data-bi104="${s.dataset.sh10}"><option value="same"${o.ext!=='mono'?' selected':''}>같은 면 이어짐</option><option value="mono">따로 외쪽(한쪽 경사)</option></select></div>${pk?`<p class="src warn5 o104">${pk==='edge'?'용마루와 나란히 할 건물 변을 누르세요':'용마루 선의 두 끝을 차례로 누르세요'} · Esc = 취소</p>`:''}`;
+      if(!row||row.dataset.h!==h){P.querySelectorAll('.o104').forEach(x=>{if(x.closest('.bc')===w.closest('.bc'))x.remove()});w.insertAdjacentHTML('afterend',h);const f=w.nextElementSibling;if(f)f.dataset.h=h}}
+    else if(row){P.querySelectorAll('.o104').forEach(x=>{if(x.closest('.bc')===w.closest('.bc'))x.remove()})}})}catch(e){console.warn('card104',e)}}
+dwaPanel=(f=>function(){const r=f.apply(this,arguments);try{card104();dr104()}catch(e){}return r})(dwaPanel);
+document.addEventListener('change',e=>{const s=e.target;if(!s||!s.matches)return;
+  if(s.matches('select[data-sh10]')&&s.value==='one'){e.stopImmediatePropagation();const root=s.dataset.root;let b=null;if(root){if(unsplit96(root))b=DWA.blds.find(x=>x.id===root)}else b=DWA.blds[+s.dataset.sh10];if(!b)return;b.ns96=1;b.cfg.one104={ax:'auto',pos:'main',ext:'same'};one104apply(b);DWA.ex.clear();dwaRe();toast('한 건물로 두고 용마루를 큰 덩어리 긴 변과 나란히 한 줄로 했습니다',2200);return}
+  if(s.matches('select[data-sh10]')&&s.value!=='one'&&!s.dataset.root){const b=DWA.blds[+s.dataset.sh10];if(b&&b.cfg&&b.cfg.one104){delete b.cfg.one104;one104apply(b)}return}
+  if(s.matches('select[data-o104]')){e.stopImmediatePropagation();const b=DWA.blds[+s.dataset.bi104];if(!b||!b.cfg.one104)return;const o=b.cfg.one104,k=s.dataset.o104,v=s.value;
+    if(k==='ext'&&v==='mono'){o.ext='mono';b.ns96=0;b.sp96c=0;const W=split96(b);if(W){const mb=W.map(w=>Math.abs(pAreaXY(w.poly)));const mx=Math.max(...mb);W.forEach((w,i)=>{if(mb[i]<mx){w.cfg.type='mono';w.note='덧붙은 곳 — 따로 외쪽(한쪽 경사)'}else{w.cfg.type=b.cfg.type||'gable'}delete w.cfg.one104});DWA.ex.clear();dwaRename();dwaRe();toast('덧붙은 곳을 따로 외쪽 지붕으로 나눴습니다 — 카드 「모양」에서 한 건물로 되돌림',2600)}else{o.ext='same';toast('덧붙은 곳을 나누지 못했습니다',1800)}return}
+    if(k==='ax'){o.ax=v;if(v==='auto'){delete o.ang;delete o.rv;V104.pk=null;one104apply(b);dwaRe();return}V104.pk={b,m:v,pts:[]};dwaPanel();toast(v==='edge'?'용마루와 나란히 할 건물 변을 누르세요':'용마루 선의 두 끝을 차례로 누르세요',2400);return}
+    if(k==='pos'){o.pos=v;one104apply(b);dwaRe();return}}},true);
+// 변 고르기 · 직접 긋기(지붕 2D 그림에서)
+function pk104(e){const K=V104.pk;if(!K||!e||!DWA.vw)return false;V104.pkT=Date.now();if(!V104.snap){V104.snap=DWA.blds.map(b=>[b,!!b.on]);setTimeout(unsnap104,0);setTimeout(()=>{unsnap104();V104.snap=null},450)}try{const r=$('dwaC').getBoundingClientRect(),w=dwaS2W(e.clientX-r.left,e.clientY-r.top),b=K.b,o=b.cfg.one104;
+  if(K.m==='edge'){const P=opn104(b.poly);let best=null;for(let i=0;i<P.length;i++){const a=P[i],q=P[(i+1)%P.length],d=dS10(w,a,q);if(!best||d<best.d)best={d,an:Math.atan2(q[1]-a[1],q[0]-a[0])}}if(!best||best.d>4/Math.max(0.2,DWA.vw.s)*6){toast('건물 변 가까이를 누르세요',1400);return}o.ang=best.an;delete o.rv;V104.pk=null;one104apply(b);dwaRe();toast('고른 변과 나란히 용마루를 놓았습니다',1600);return}
+  K.pts.push(w);if(K.pts.length<2){toast('두 번째 점을 누르세요',1200);return}const[a,q]=K.pts;if(Math.hypot(q[0]-a[0],q[1]-a[1])<1){K.pts=[a];toast('조금 더 떨어진 곳을 누르세요',1400);return}
+  o.ang=Math.atan2(q[1]-a[1],q[0]-a[0]);const c=Math.cos(o.ang+(b.cfg.ridge==='short'?Math.PI/2:0)),s=Math.sin(o.ang+(b.cfg.ridge==='short'?Math.PI/2:0));o.rv=(-a[0]*s+a[1]*c-q[0]*s+q[1]*c)/2;V104.pk=null;one104apply(b);dwaRe();toast('그은 선을 용마루로 했습니다',1600);return true}catch(er){console.warn('pk104',er);return true}}
+['pointerdown','mousedown'].forEach(k=>window.addEventListener(k,e=>{if(V104.pk&&e.target&&e.target.id==='dwaC'){if(k==='pointerdown')V104.snap=DWA.blds.map(b=>[b,!!b.on]);e.stopImmediatePropagation();e.preventDefault()}},true));
+// 고르기 누름이 건물 켜기·끄기(dwaClick)로도 처리되면 되돌림
+const unsnap104=()=>{const S=V104.snap;if(!S)return;let ch=false;S.forEach(([b,o])=>{if(!!b.on!==o){b.on=o;ch=true}});if(ch){try{dwaRename();dwaRe()}catch(e){}}};
+window.addEventListener('pointerup',()=>{if(V104.snap){setTimeout(unsnap104,0);setTimeout(()=>{unsnap104();V104.snap=null},400)}},true);
+window.addEventListener('pointerup',e=>{if(V104.pk&&e.target&&e.target.id==='dwaC'){e.stopImmediatePropagation();e.preventDefault();pk104(e);V104.pkT=Date.now()}},true);
+window.addEventListener('click',e=>{if(V104.pkT&&Date.now()-V104.pkT<500&&e.target&&e.target.id==='dwaC'){e.stopImmediatePropagation();e.preventDefault()}},true);
+try{dwaClick=(f=>function(e){if(V104.pkT&&Date.now()-V104.pkT<500)return;if(V104.pk&&pk104(e)){V104.pkT=Date.now();return}return f.apply(this,arguments)})(dwaClick)}catch(er){}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&V104.pk){const b=V104.pk.b;V104.pk=null;if(b&&b.cfg.one104&&b.cfg.one104.ang==null)b.cfg.one104.ax='auto';try{dwaPanel()}catch(er){}}},true);
+// 작업 파일 열기·저장: cfg 안에 one104가 같이 저장됨 → 열 때 다시 계산
+try{wfLoad68=(f=>function(){const r=f.apply(this,arguments);try{(DWA.blds||[]).forEach(b=>{if(b.cfg&&b.cfg.one104)one104apply(b)})}catch(e){}return r})(wfLoad68)}catch(e){}
+
+// ---------- (V10.4-7) 지붕 건물 그리기: 머리줄 「🏢 건물 ▾」 없애고 왼쪽 「✏ 직접 그리기」 안으로 ----------
+function dr104(){try{const P=$('dwaP');if(!P)return;const b=P.querySelector('.imp6 [data-da=draw5]')||P.querySelector('[data-da=draw5]');if(!b)return;let m=b.parentElement.querySelector(':scope>.dr104');
+  const on=V104.drOpen||!!DWA.drawB||!!md96();if(!on){if(m)m.remove();return}const cur=DWA.h98&&DWA.drawB?'hole':md96();
+  const h=`<div class="dr104">${[['rect','🏢 사각형','두 점 + 폭'],['poly','⬠ 다각형','꼭짓점 차례로'],['cut','✂ 자르기','가로지르는 두 점'],['hole','⬚ 안뜰 빼기','두 점 + 폭']].map(([k,t,s])=>`<button data-dr104="${k}" class="${cur===k?'on':''}">${t}<small>${s}</small></button>`).join('')}</div>`;
+  if(!m){b.insertAdjacentHTML('afterend',h);return}if(m.outerHTML!==h)m.outerHTML=h}catch(e){console.warn('dr104',e)}}
+window.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;const d=t.closest('#dwaP [data-da=draw5]');if(d&&d.closest('.imp6')){e.stopImmediatePropagation();e.preventDefault();V104.drOpen=!V104.drOpen;if(!V104.drOpen&&(DWA.drawB||md96())){DWA.drawB=null;DWA.h98=0;DWA.rc96=0;DWA.cut96=0;try{dwaDraw()}catch(er){}}dr104();try{tb96()}catch(er){}return}
+  const k=t.closest('[data-dr104]');if(!k)return;e.stopImmediatePropagation();e.preventDefault();const m=k.dataset.dr104;V104.drOpen=1;
+  if(m==='hole'){const h=document.querySelector('.g96 [data-h98]');if(h)h.click()}else{const x=document.querySelector(`.g96 [data-bt96="${m}"]`);if(x)x.click();else bt96(m)}setTimeout(()=>{dr104()},30)},true);
+try{tb96=(f=>function(){const r=f.apply(this,arguments);try{dr104()}catch(e){}return r})(tb96)}catch(e){}
+
+// ---------- (V10.4-8 · 11) 2D·3D 머리줄: 같은 순서 · 같은 자리(없는 단추는 흐리게) ----------
+const HS104=[['land2','#le9 .l9h'],['land3','#v3d .v3h'],['roof2','#dwa .dwaH'],['roof3','#dwaR .rh']];
+function ph104(g,key,txt,tip){let x=g.querySelector(`:scope>[data-ph104="${key}"]`);if(!x){x=document.createElement('button');x.className='ph104';x.dataset.ph104=key;x.disabled=true;x.textContent=txt;x.title=tip;g.appendChild(x)}return x}
+const so104=(el,n)=>{if(el&&el.style.order!==String(n))el.style.order=String(n)};
+function hd104(){HS104.forEach(([k,sel])=>{const H=document.querySelector(sel);if(!H||!H.isConnected)return;try{hdOne104(k,H)}catch(e){console.warn('hd104',k,e)}})}
+function hdOne104(k,H){const is3=k.endsWith('3'),land=k.startsWith('land');H.classList.add('hd104');
+  const ed=H.querySelector('[data-g="편집"]'),gr=H.querySelector('[data-g="범위지정"]'),gv=H.querySelector('[data-g="보기"]');if(!ed||!gv)return;
+  // 편집: ↶ ↷ 화면 이동 초기화
+  if(is3){ph104(ed,'reset','초기화','2D 화면에서 씁니다');so104(ed.querySelector('[data-e3=undo]'),1);so104(ed.querySelector('[data-e3=redo]'),2);const pn=ed.querySelector('[data-e3=pan]');if(pn){pn.dataset.s104='pan';so104(pn,3)}so104(ed.querySelector('[data-ph104=reset]'),4)}
+  else{const a=land?'l9a':'d9h';so104(ed.querySelector(`[data-${a}=undo]`),1);so104(ed.querySelector(`[data-${a}=redo]`),2);const pn=ed.querySelector('.pn10');if(pn){pn.dataset.s104='pan';so104(pn,3)}so104(ed.querySelector(land?'[data-l9a=reset9]':'[data-d9h=reset]'),4)}
+  // 보기: 미리보기 · 전체 보기/시점 처음으로 · 위성 · 지적 · 지형 · 영농형
+  so104(gv.querySelector('[data-pv10]'),1);
+  if(k==='roof3'){const vr=document.querySelector('#dwaR [data-v3r]');if(vr&&vr.parentElement!==gv)gv.appendChild(vr);if(vr){vr.dataset.s104='fit';so104(vr,2)}}
+  else if(k==='land3'){const x=ph104(gv,'fit','시점 처음으로','토지 3D에는 없습니다');x.dataset.s104='fit';so104(x,2)}
+  else{const ft=gv.querySelector(land?'[data-l9a=fit]':'[data-d9h=fit]');if(ft){ft.dataset.s104='fit';so104(ft,2)}}
+  if(k==='land2'){so104(gv.querySelector('.vg103'),3);const x=ph104(gv,'agri','영농형','3D에서 씁니다');so104(x,6)}
+  if(k==='land3'){so104(gv.querySelector('.v3g'),3);so104(gv.querySelector('.ag103'),6)}
+  if(k==='roof2'){const s=gv.querySelector('[data-d9h=sat]');so104(s,3);let c=gv.querySelector('[data-d104=cad]');if(!c){c=document.createElement('button');c.dataset.d104='cad';c.textContent='지적';c.title='지적(필지 경계) 선 켜기·끄기';gv.appendChild(c)}c.classList.toggle('on',DWA.cad104!==false);so104(c,4)}
+  if(k==='roof3')so104(gv.querySelector('.vo103'),3);
+  // 내보내기: 저장 · 열기 · 도면 · 구조검토
+  let gx=H.querySelector('[data-g="내보내기"]');
+  if(k==='roof3'){if(!gx){gx=document.createElement('span');gx.className='g68 gx gx104';gx.dataset.g='내보내기';const rt=H.querySelector('.rtab');(rt||gv).insertAdjacentElement('afterend',gx)}
+    const dw=H.querySelector('[data-rt=dwg]'),sr=H.querySelector('[data-rt=str]');if(dw&&dw.parentElement!==gx)gx.appendChild(dw);if(sr&&sr.parentElement!==gx)gx.appendChild(sr);if(dw){dw.dataset.s104='dwg';so104(dw,3)}so104(sr,4)}
+  if(!gx)return;
+  if(is3){so104(ph104(gx,'save','💾 저장','2D 화면에서 씁니다'),1);so104(ph104(gx,'load','📂 열기','2D 화면에서 씁니다'),2)}
+  else{so104(gx.querySelector('[data-wf68=save]'),1);so104(gx.querySelector('[data-wf68=load]'),2);const vw=gx.querySelector('.vw9');if(vw){vw.dataset.s104='dwg';so104(vw,3)}}
+  if(k==='land3'){const d=[...gx.children].find(x=>x.tagName==='BUTTON'&&/도면/.test(x.textContent)&&!x.dataset.ph104);if(d){d.dataset.s104='dwg';so104(d,3);if(d.textContent!=='도면 보기')d.textContent='도면 보기'}}
+  if(k==='roof3'){const d=H.querySelector('[data-rt=dwg]');if(d&&d.textContent!=='도면 보기')d.textContent='도면 보기'}
+  if(k==='roof2')so104(ph104(gx,'str','구조검토','3D(결과) 화면에서 씁니다'),4);
+  if(land)so104(ph104(gx,'str','구조검토','건물(지붕) 화면에서 씁니다'),4);
+  // 닫기 ✕: 맨 오른쪽
+  const cx=k==='land3'?$('v3x'):k==='roof3'?H.querySelector('[data-ra=close]'):H.querySelector('[data-cx103]');
+  if(cx){if(is3&&cx.parentElement!==H)H.appendChild(cx);cx.classList.add('cx104')}
+  // 좁은 화면(1600 px 이하): 「2D 검토·3D 검토」 → 「2D·3D」 (마우스 안내에 원래 이름)
+  const nar=innerWidth<=1600;{const tb=H.querySelector(':scope>b');if(tb){const full=tb.dataset.f104||(tb.dataset.f104=tb.textContent.trim());const t=nar?full.replace(/^[^가-힣A-Za-z0-9]+\s*/,''):full;if(tb.textContent!==t)tb.textContent=t}}
+  H.querySelectorAll('.dd10>button,[data-v3r],[data-ph104=fit],[data-e3=pan]').forEach(b=>{const full=b.dataset.f104||(b.dataset.f104=b.textContent.trim());const t=nar?full.replace(/\s*검토$/,'').replace('시점 처음으로','처음 시점').replace('화면 이동·회전','이동·회전'):full;if(b.textContent!==t)b.textContent=t;if(!b.title)b.title=full})
+  const rt=H.querySelector('.rtab');if(rt)rt.classList.add('e104');
+  // 같은 자리: 칸마다 같은 최소 폭
+  const mk=(q,n)=>H.querySelectorAll(q).forEach(e=>{if(e.dataset.s104!==n)e.dataset.s104=n});
+  mk('[data-l9a=reset9],[data-d9h=reset],[data-ph104=reset]','reset');mk('[data-pv10]','pv');mk('[data-l9g=sat],[data-v3g=sat],[data-v3o=sat],[data-d9h=sat]','sat');mk('[data-l9g=cad],[data-v3g=cad],[data-v3o=cad],[data-d104=cad]','cad');
+  mk('[data-l9g=ter],[data-v3g=ter]','ter');mk('[data-v3x=agri],[data-ph104=agri]','agri');mk('[data-wf68=save],[data-ph104=save]','save');mk('[data-wf68=load],[data-ph104=load]','load');mk('[data-rt=str],[data-ph104=str]','str');
+  mk('[data-l9a=undo],[data-d9h=undo],[data-e3=undo]','undo');mk('[data-l9a=redo],[data-d9h=redo],[data-e3=redo]','redo');}
+V104.hd=hd104;
+addEventListener('resize',()=>soon104(hd104));
+// 주기 점검(vg103)이 단추를 옮긴 때만 다시 맞춤(쉬는 동안 일 줄이기)
+const sig104=()=>HS104.map(([k,sel])=>{const H=document.querySelector(sel);if(!H)return'-';const g=H.querySelector('[data-g="보기"]');return H.childElementCount+':'+(g?g.childElementCount:0)+':'+(H.classList.contains('hd104')?1:0)}).join('|');
+try{vg103=(f=>function(){const r=f.apply(this,arguments);try{const g=sig104();if(g!==V104.sig){V104.sig=g;hd104()}}catch(e){}return r})(vg103)}catch(e){}
+['le9Panel','dwaPanel'].forEach(n=>{try{const f=eval(n);const g=function(){const r=f.apply(this,arguments);try{hd104()}catch(e){}return r};eval(`${n}=g`)}catch(e){}});
+try{open3d=(f=>function(){const r=f.apply(this,arguments);try{hd104();bar104()}catch(e){}setTimeout(()=>{hd104();bar104()},0);return r})(open3d)}catch(e){}
+try{dwaResDraw=(f=>function(){const r=f.apply(this,arguments);try{hd104();bar104()}catch(e){}return r})(dwaResDraw)}catch(e){}
+{const mo=new MutationObserver(()=>soon104(()=>{hd104();bar104()}));const watch=()=>{HS104.forEach(([k,sel])=>{const H=document.querySelector(sel);if(H&&!H.dataset.mo104){H.dataset.mo104='1';mo.observe(H,{childList:true,subtree:true})}})};watch();setInterval(watch,2000)}
+// 지붕 2D 「지적」: 둘레 필지 선 켜기·끄기(그림만)
+dwaDraw=(f=>function(){if(DWA.cad104===false&&DWA.pars&&DWA.pars.size){const P=DWA.pars;DWA.pars=new Map();try{return f.apply(this,arguments)}finally{DWA.pars=P}}return f.apply(this,arguments)})(dwaDraw);
+window.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;const c=t.closest('[data-d104=cad]');if(c){e.stopImmediatePropagation();e.preventDefault();DWA.cad104=DWA.cad104===false;c.classList.toggle('on',DWA.cad104!==false);try{dwaDraw()}catch(er){}toast(DWA.cad104!==false?'지적 선 켬':'지적 선 끔',1000);return}
+  // 지붕 3D에서 「3D 검토」 = 3D 보기 탭으로
+  const d3=t.closest('#dwaR [data-dd10="3"]');if(d3){const b3=document.querySelector('#dwaR [data-rt="3d"]');if(b3&&!b3.classList.contains('on')){e.stopImmediatePropagation();e.preventDefault();b3.click()}}},true);
+
+// ---------- (V10.4-10) 3D에도 「❓ 조작 안내」(흰 줄 오른쪽 끝) · 3D 전용 안내 ----------
+function bar104(){[['#v3d .v3k67'],['#dwaR .r3k']].forEach(([s])=>{const B=document.querySelector(s);if(B&&!B.querySelector(':scope>.gd104')){const b=document.createElement('button');b.className='gd9b gd104';b.dataset.gd9='op';b.textContent='❓ 조작 안내';B.appendChild(b)}})}
+GD9.op3=`<h4>3D 검토 — 토지·건물 같은 조작</h4>
+<table class="gd9t"><tr><th>끌기</th><td>머리줄 「✣ 화면 이동·회전」을 켜면 왼쪽 끌기 = 화면 이동 · 오른쪽 끌기 = 돌리기 · 휠 = 확대·축소</td></tr>
+<tr><th>누르기</th><td>모듈(테이블) 고르기 · Ctrl/Shift+누르기 = 더하기·빼기 · 건물을 누르면 그 건물 지붕 배치</td></tr>
+<tr><th>빈 곳 끌기</th><td>범위 고르기 — 머리줄 「범위지정」에서 사각형 · 자유선 · 꼭짓점</td></tr>
+<tr><th>오른쪽 클릭</th><td>편집 메뉴(휴대폰 = 길게 누르기): 지우기 · 되살리기 · 속성 등</td></tr>
+<tr><th>단축키</th><td>Ctrl+Z/Y 되돌리기·다시 · Esc 풀기</td></tr></table>
+<h4>머리줄</h4><table class="gd9t"><tr><th>2D 검토 · 3D 검토</th><td>같은 배치를 2D(평면)·3D로 바꿔 보기</td></tr><tr><th>↶ ↷</th><td>바로 전 수정 되돌리기·다시</td></tr><tr><th>시점 처음으로</th><td>처음 보던 방향·크기로(건물 3D)</td></tr><tr><th>위성 · 지적 · 지형</th><td>바닥 그림 바꾸기 · 영농형 = 영농형 가대 높이로 보기(토지)</td></tr><tr><th>도면 · 구조검토</th><td>지금 배치로 도면·구조 검토(건물)</td></tr><tr><th>닫기 ✕</th><td>지도로 돌아가기(고친 내용은 저장됨)</td></tr></table>
+<h4>흰 줄</h4><p>월·시각 = 그 시각 해 위치와 그림자 · 높이 과장 = 지형 높낮이 크게(토지) · 일조시간 = 하루 해 드는 시간 색(토지) · 주변 건물·그림자·이름표·모듈 = 켜기·끄기(건물).</p>
+<h4>왼쪽 · 오른쪽 창</h4><p>왼쪽 「배치 조정」 = 2D와 같은 배치 설정(가장자리 ◀ 막대로 접기) · 오른쪽 「정보」 = 설계 개요·요약·색·측면도(▶ 접기).</p>`;
+const in3d104=()=>{const a=$('v3d'),b=$('dwaR');return !!((a&&!a.hidden&&a.getClientRects().length)||(b&&!b.hidden&&b.getClientRects().length))};
+gd9Open=(f=>function(k){if(k==='op'&&in3d104())k='op3';const r=f.call(this,k);try{if(MV.gd9k==='op3'){const b=document.querySelector('#gd9 [data-gd9=op]');if(b)b.classList.add('on')}}catch(e){}return r})(gd9Open);
+
+// ---------- (V10.4-9) 사업명: ⚙ 설정 상자 [도면] 탭 맨 위 한 곳(토지·지붕 따로) ----------
+function prj104(){document.querySelectorAll('.rp9 [data-rp9p=dw]').forEach(p=>{if(p.querySelector(':scope>.prj104'))return;const roof=!!p.closest('#dwaP');let v='',ph='';
+  try{if(roof){const S=dwaSt();v=S.prj||'';ph=dwaInfo().prj||''}else{v=siteCfg().prj9||'';ph=typeof prjDef9==='function'?prjDef9():''}}catch(e){}
+  p.insertAdjacentHTML('afterbegin',`<label class="prj104"><span>사업명</span><input ${roof?'data-sk="prj"':'data-l9prj="1"'} value="${esc104(v)}" placeholder="${esc104(ph)}"><small>도면 표제란·보고서·저장 파일 이름에 씁니다 · 비우면 자동 이름</small></label>`)})}
+rp9Wrap=(f=>function(){const r=f.apply(this,arguments);try{prj104()}catch(e){}return r})(rp9Wrap);
+V104.prj=prj104;
+setTimeout(()=>{try{hd104();bar104();prj104()}catch(e){}},0);
+Object.assign(V104,{bar:bar104,pw:pw104,dr:dr104,card:card104,par:par104});
+
 }
 </script>
 </body>
