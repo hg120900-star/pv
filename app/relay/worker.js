@@ -1,4 +1,12 @@
-// 앱뷰어 토지정보 중계 서버 (Cloudflare Workers) — V4.7 / 2026-12-15
+// 앱뷰어 토지정보 중계 서버 (Cloudflare Workers) — V4.8 / 2026-12-31
+// V4.8: 전력시설 월별 저장본(저장소 KV 바인딩 PVKV 필요 · 정기 실행 Cron Trigger 필요, 권장 "5 * * * *" = 매시 5분)
+//       ① 정기 실행이 매달 처음 며칠 동안 한 번에 조금씩(실행마다 최대 8건 · 25초) 전국 자료를 미리 받아 저장(40일 보관)
+//          - 한전 분산전원연계정보: 시도 19개(구·신 강원·전북 코드 모두) 원문 그대로 → pwr/kepm/{시도}
+//          - 오픈스트리트맵 전력선·변전소: 전국 0.5° 칸 143개(북위 33~38.5 · 동경 124.5~131) 원문 그대로 → pwr/ovp/{칸}
+//          - 받은 글을 풀지 않고 그대로 저장(무료 요금제 계산 시간 1회 10 ms 안)
+//       ② GET /pwrovp?t=37.0_127.0 → 저장본 원문(없으면 404) · GET /pwrkep?metroCd=41 → 시도 원문(없으면 404)
+//       ③ /kepco: 시군구 결과를 35일 저장해 다시 씀(&fresh=1 이면 원본을 새로 받아 저장본도 바꿈 · &cache=only 면 저장본만)
+//       ④ /ping에 저장 진행 상태(pwr)
 // V4.7: ① /asos 일조시간·가조시간·일조율(연·월)과 월별 일사 추가(저장 키 asos2 — 예전 저장분과 섞이지 않게)
 //       ② /mois 행정안전부 법정동별(행정동 통반단위) 주민등록 인구·세대(DATA_GO_KR_KEY 공용, 15108071 활용신청 필요) — 월 1회 갱신, 30일 저장
 //       ③ /sgis 통계청 SGIS 읍면동 총인구·가구·평균연령·인구밀도(SGIS_KEY·SGIS_SECRET 비밀값, 연 단위) — 1년 저장
@@ -46,6 +54,7 @@ const BLD = 'https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo';
 const BLD_ATCH = 'https://apis.data.go.kr/1613000/BldRgstHubService/getBrAtchJibunInfo';
 
 export default {
+  async scheduled(event, env, ctx) { ctx.waitUntil(pwrCron(env)); },
   async fetch(req, env, ctx) {
     const origin = req.headers.get('Origin') || '';
     const allow = (env.ALLOWED_ORIGIN || '').split(',').map(s => s.trim()).filter(Boolean);
@@ -68,6 +77,7 @@ export default {
       if (path.endsWith('/parcels')) return out(await parcels(u, env));
       if (path.endsWith('/detail')) return out(await detail(u, env));
       if (path.endsWith('/kepco')) return out(await kepco(u, env));
+      if (path.endsWith('/pwrovp') || path.endsWith('/pwrkep')) return await pwrRaw(u, env, path.endsWith('/pwrovp') ? 'ovp' : 'kepm', cors);
       if (path.endsWith('/ordin')) return out(await ordin(u, env));
       if (path.endsWith('/act')) return out(await act(u, env));
       if (path.endsWith('/bldMany')) return out(await bldMany(u, env));
@@ -84,9 +94,9 @@ export default {
       if (path.endsWith('/mois')) return out(await mois(u, env));
       if (path.endsWith('/sgis')) return out(await sgis(u, env));
       if (path.endsWith('/apitest')) return out(await apitest(u, env));
-      if (path.endsWith('/ping')) return out({ ok: true, ver: '4.7', kv: !!env.PVKV, apis79: ['bld2', 'elec', 'ghi', 'asos', 'mkt', 'mois', 'sgis', 'apitest'], sgis: !!(env.SGIS_KEY && env.SGIS_SECRET), vworld: !!env.VWORLD_KEY, data: !!env.DATA_GO_KR_KEY, kepco: !!env.KEPCO_KEY, law: !!env.LAW_OC, ecvam: !!env.ECVAM_KEY, ecvamDomain: env.ECVAM_DOMAIN || '', origin: env.ALLOWED_ORIGIN || '(제한 없음)' });
-      if (path === '/') return out({ ok: true, ver: '4.7', msg: '중계 서버가 동작 중입니다. 점검은 주소 끝에 /ping 을 붙여 여세요.' });
-      return out({ error: '경로 없음: /parcels, /detail, /kepco, /ordin, /act, /bldMany, /atch, /trade, /eco, /ecvam, /ovp, /bld2, /elec, /ghi, /asos, /mkt, /mois, /sgis, /apitest, /ping' }, 404);
+      if (path.endsWith('/ping')) return out({ ok: true, ver: '4.8', kv: !!env.PVKV, pwr: await pwrStateGet(env), apis79: ['bld2', 'elec', 'ghi', 'asos', 'mkt', 'mois', 'sgis', 'apitest'], sgis: !!(env.SGIS_KEY && env.SGIS_SECRET), vworld: !!env.VWORLD_KEY, data: !!env.DATA_GO_KR_KEY, kepco: !!env.KEPCO_KEY, law: !!env.LAW_OC, ecvam: !!env.ECVAM_KEY, ecvamDomain: env.ECVAM_DOMAIN || '', origin: env.ALLOWED_ORIGIN || '(제한 없음)' });
+      if (path === '/') return out({ ok: true, ver: '4.8', msg: '중계 서버가 동작 중입니다. 점검은 주소 끝에 /ping 을 붙여 여세요.' });
+      return out({ error: '경로 없음: /parcels, /detail, /kepco, /pwrovp, /pwrkep, /ordin, /act, /bldMany, /atch, /trade, /eco, /ecvam, /ovp, /bld2, /elec, /ghi, /asos, /mkt, /mois, /sgis, /apitest, /ping' }, 404);
     } catch (e) {
       return out({ error: String(e.message || e) }, e.status || 502);
     }
@@ -170,6 +180,15 @@ async function detail(u, env) {
 // 한전 분산전원연계정보(전력데이터 개방포털). 법정동 시도코드 2자리(metroCd) + 시군구코드 3자리(cityCd)로 조회.
 // 응답 항목 이름이 바뀌어도 쓸 수 있게 원본(raw)을 함께 돌려줌.
 async function kepco(u, env) {
+  const metroCd0 = (u.searchParams.get('metroCd') || '').replace(/\D/g, ''), cityCd0 = (u.searchParams.get('cityCd') || '').replace(/\D/g, '');
+  const ck = `kep/${metroCd0}/${cityCd0 || 'all'}`, fresh = u.searchParams.get('fresh') === '1', only = u.searchParams.get('cache') === 'only';
+  if (!fresh && env.PVKV) { try { const h = await env.PVKV.get('c/' + ck, 'json'); if (h) { h.cached = 'kv'; return h; } } catch (e) {} }
+  if (only) throw bad('저장본 없음', 404);
+  const o = await kepcoLive(u, env);
+  if (env.PVKV && o && o.list) { try { await env.PVKV.put('c/' + ck, JSON.stringify(o), { expirationTtl: 35 * 86400 }); } catch (e) {} }
+  return o;
+}
+async function kepcoLive(u, env) {
   if (!env.KEPCO_KEY) throw bad('KEPCO_KEY 미설정 — 한전 전력데이터 개방포털 인증키를 Secret으로 넣으세요.', 500);
   const metroCd = (u.searchParams.get('metroCd') || '').replace(/\D/g, ''), cityCd = (u.searchParams.get('cityCd') || '').replace(/\D/g, '');
   if (metroCd.length !== 2) throw bad('metroCd는 2자리 숫자입니다.');
@@ -823,4 +842,62 @@ async function sgis(u, env) {
     }
     throw bad('SGIS 통계 없음: ' + last, 502);
   });
+}
+
+
+// ===================== V4.8 전력시설 월별 저장본 =====================
+const PWR_METROS = ['11', '26', '27', '28', '29', '30', '31', '36', '41', '42', '43', '44', '45', '46', '47', '48', '50', '51', '52'];
+const PWR_TILES = (() => { const a = []; for (let la = 33.0; la < 38.5; la += 0.5) for (let lo = 124.5; lo < 131.0; lo += 0.5) a.push(la.toFixed(1) + '_' + lo.toFixed(1)); return a; })();
+const PWR_TTL = 40 * 86400, PWR_PER_RUN = 8, PWR_RUN_MS = 25000;
+const kstYm = () => { const d = new Date(Date.now() + 9 * 3600e3); return d.getUTCFullYear() + String(d.getUTCMonth() + 1).padStart(2, '0'); };
+async function pwrStateGet(env) { if (!env || !env.PVKV) return null; try { return await env.PVKV.get('pwr/state', 'json'); } catch (e) { return null; } }
+// 저장본 원문을 풀지 않고 그대로 돌려줌(계산 시간 거의 없음)
+async function pwrRaw(u, env, kind, cors) {
+  const k = kind === 'ovp' ? (u.searchParams.get('t') || '') : (u.searchParams.get('metroCd') || '').replace(/\D/g, '');
+  const okK = kind === 'ovp' ? /^\d{2}\.\d_\d{3}\.\d$/.test(k) : /^\d{2}$/.test(k);
+  const h = { ...cors, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Access-Control-Expose-Headers': 'X-At' };
+  if (!okK) return new Response(JSON.stringify({ error: '칸 이름이 맞지 않습니다.' }), { status: 400, headers: h });
+  if (!env.PVKV) return new Response(JSON.stringify({ error: '저장소(KV) 없음' }), { status: 404, headers: h });
+  const r = await env.PVKV.getWithMetadata(`pwr/${kind}/${k}`, 'stream');
+  if (!r || !r.value) return new Response(JSON.stringify({ error: '저장본 없음' }), { status: 404, headers: h });
+  return new Response(r.value, { status: 200, headers: { ...h, 'X-At': (r.metadata && r.metadata.at) || '' } });
+}
+// 정기 실행: 이번 달 목록을 이어서 몇 건씩 받아 저장
+async function pwrCron(env) {
+  if (!env.PVKV) return;
+  const ym = kstYm(), t0 = Date.now();
+  let S = await pwrStateGet(env);
+  if (!S || S.ym !== ym) S = { ym, i: 0, ok: 0, fail: 0, last: '' };
+  const items = PWR_METROS.map(m => ['kepm', m]).concat(PWR_TILES.map(t => ['ovp', t]));
+  if (S.i >= items.length) return;
+  let n = 0;
+  while (S.i < items.length && n < PWR_PER_RUN && Date.now() - t0 < PWR_RUN_MS) {
+    const [kind, k] = items[S.i]; S.i++; n++;
+    if (kind === 'kepm' && !env.KEPCO_KEY) continue;
+    try { await pwrFetchPut(env, kind, k); S.ok++; } catch (e) { S.fail++; S.last = `${kind}/${k}: ${String(e.message || e).slice(0, 80)}`; }
+  }
+  S.at = new Date().toISOString();
+  try { await env.PVKV.put('pwr/state', JSON.stringify(S)); } catch (e) {}
+}
+async function pwrFetchPut(env, kind, k) {
+  let r;
+  if (kind === 'kepm') {
+    const q = new URLSearchParams({ metroCd: k, apiKey: env.KEPCO_KEY, returnType: 'json' });
+    r = await fetch(`https://bigdata.kepco.co.kr/openapi/v1/dispersedGeneration.do?${q}`, { headers: { Accept: 'application/json' } });
+  } else {
+    const [la, lo] = k.split('_').map(Number), bb = `${la},${lo},${(la + 0.5).toFixed(1)},${(lo + 0.5).toFixed(1)}`;
+    const q = `[out:json][timeout:60];(way["power"~"^(line|minor_line|cable)$"](${bb});node["power"="substation"](${bb});way["power"="substation"](${bb}););out geom;`;
+    let last = '';
+    for (const sv of OVPS) {
+      const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 20000);
+      try { r = await fetch(sv, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'pv-site-review/4.8 (Cloudflare Worker, monthly)' }, body: 'data=' + encodeURIComponent(q), signal: ac.signal });
+        if (r.ok && /json/.test(r.headers.get('Content-Type') || '')) break; last = sv.split('/')[2] + ' ' + r.status; r = null; }
+      catch (e) { last = sv.split('/')[2] + ' ' + (e.name === 'AbortError' ? '응답 없음' : e.message); r = null; }
+      finally { clearTimeout(tm); }
+    }
+    if (!r) throw new Error(last || '오픈스트리트맵 실패');
+  }
+  if (!r.ok) throw new Error('응답 ' + r.status);
+  // 원문 그대로 저장(풀지 않음)
+  await env.PVKV.put(`pwr/${kind}/${k}`, r.body, { expirationTtl: PWR_TTL, metadata: { at: new Date().toISOString() } });
 }
