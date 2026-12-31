@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>태양광 현장 검토 V10.4.2</title>
+<title>태양광 현장 검토 V10.4.3</title>
 <style>
 :root{--hi:#ffe600;--sun:#ffd400;--win:#ff9f43;--sum:#6fd0ff;--obs:#ff5252}
 *{box-sizing:border-box}
@@ -2718,6 +2718,21 @@ body.pc #le9 .l9w.lf91>.lh91,body.pc #dwa .dwaW.lf91>.lh91{left:0!important;top:
 #le9 .l9w>.lh91,#dwa .dwaW>.lh91{display:none!important}
 /* 1400 px 이하(글꼴이 넓은 PC 포함): 머리줄 화면 이름은 아이콘만 → 한 줄 유지 */
 @media (max-width:1400px){#le9#le9 .l9h>b,#v3d#v3d .v3h>b,#dwa#dwa .dwaH>b,#dwaR#dwaR .rh>b{font-size:0!important;width:22px!important;overflow:hidden!important;flex:none!important}#le9#le9 .l9h>b::first-letter,#v3d#v3d .v3h>b::first-letter,#dwa#dwa .dwaH>b::first-letter,#dwaR#dwaR .rh>b::first-letter{font-size:16px}}
+
+/* ===== V10.4.3 ===== */
+/* (V10.4.3-3) 설치 예상 용량 카드: 토지·지붕 칸 같은 높이(두 줄) */
+#kw10 .kr10{height:48px!important;box-sizing:border-box!important;grid-template-rows:1fr 1fr!important;align-items:center!important;row-gap:0!important}
+#kw10 .kr10 b,#kw10 .kr10 i{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
+#kw10 .kr10 i.ph1043{visibility:hidden}
+#kw10 .kn10 b{color:#64748b}
+/* (V10.4.3-5) 한글 낱말을 중간에서 끊지 않음(긴 낱말만 끊음) */
+body{word-break:keep-all;overflow-wrap:break-word}
+/* 최소 크기에서도 넘치는 칸: … + 마우스 안내 */
+button.ov1043{overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+#v3d>p.v3n.v3n1043{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;right:auto!important}
+.kk1043{color:#b45309;font-weight:700;cursor:help;border-bottom:1px dotted #b45309;margin-left:4px}
+/* 표 머리칸·굵은 글: 낱말 중간에서 끊지 않음(앞판 overflow-wrap:anywhere 대신) */
+table.ft th,table.ft td>b{overflow-wrap:normal!important;word-break:keep-all!important}
 </style>
 </head>
 <body>
@@ -2748,7 +2763,7 @@ body.pc #le9 .l9w.lf91>.lh91,body.pc #dwa .dwaW.lf91>.lh91{left:0!important;top:
 
 <button id="barTog" hidden>메뉴 접기 ▼</button>
 <div id="panel" class="glass"></div>
-<nav id="gbar"><button data-g="map" id="gMap"><b>🗺</b>지도</button><button data-g="shade" id="gShade"><b>📷</b>음영 분석</button><button id="gSet"><b>⚙</b>설정·도움말<small class="gver">V10.4.2</small></button></nav>
+<nav id="gbar"><button data-g="map" id="gMap"><b>🗺</b>지도</button><button data-g="shade" id="gShade"><b>📷</b>음영 분석</button><button id="gSet"><b>⚙</b>설정·도움말<small class="gver">V10.4.3</small></button></nav>
 <div id="toast" class="glass"></div>
 
 <div id="start"><div class="in" id="help"></div></div>
@@ -3586,7 +3601,7 @@ function estHtml(x){const y=st.mapLy||{};let h=`<details open><summary>추정 �
   h+=`<table class="ft wr"><tr><th>구분</th><th>필지에서</th><th>이름</th><th>신뢰도</th></tr>${row('main','간선도로 (추정 간선)','낮음')}${row('sub','이면도로 (추정 분기)','낮음')}${row('osm','등록된 전력선(오픈스트리트맵)','중간')}${row('pole','등록된 전주(오픈스트리트맵)','중간')}</table>
   <p class="src">거리는 지금 지도 화면 주변에 불러온 자료 기준 필지 경계에서의 최단 직선거리입니다. 도로에 배전선이 없거나, 도로가 아닌 곳으로 선이 지나는 경우가 많아 <b>실제와 다를 수 있습니다</b>. 실제 접속 선로·거리는 현장 전주 확인(전주 번호표)과 한전 사업소 상담으로 확인하세요.</p></details>`;
   return h}
-const APPV='V10.4.2';
+const APPV='V10.4.3';
 // ================= V3.0~V3.1 PC 전용: 밝은 디자인 · 필지 목록 · 체크리스트 · 설치 가능 면적 · 검토 보고서 =================
 const isPC=()=>document.body.classList.contains('pc');
 const EDGE=()=>+st.edge>=0&&st.edge!==''&&st.edge!=null?+st.edge:3, ANNEX=()=>+st.annex>=0&&st.annex!=null?+st.annex:20;
@@ -6224,10 +6239,10 @@ function dwa3d(){const c=$('d3c');if(!c)return;const W=c.clientWidth,H=c.clientH
   // 그림자(땅)
   const hull=P=>{P=P.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),lo=[],up=[];for(const p of P){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}for(const p of P.slice().reverse()){while(up.length>=2&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}return lo.slice(0,-1).concat(up.slice(0,-1))};
   const tops=[];on.forEach(r=>{const zt=Math.max(roofZ(r,r.v0),roofZ(r,r.v1),roofZ(r,(r.vm104!=null?r.vm104:(r.v0+r.v1)/2)));tops.push({base:r.B.poly,top:r.B.poly.map(p=>[p[0],p[1],r.eave]).concat([[...r.glob(r.ru0??r.u0,(r.vm104!=null?r.vm104:(r.v0+r.v1)/2)),zt],[...r.glob(r.ru1??r.u1,(r.vm104!=null?r.vm104:(r.v0+r.v1)/2)),zt]])})});
-  DWA.blds.filter(b=>!b.on).forEach(b=>{const h=b.cfg.eave||6;tops.push({base:b.poly,top:b.poly.map(p=>[p[0],p[1],h]),ctx:1})});
+  DWA.blds.filter(b=>!b.on&&!ovl1043(b)).forEach(b=>{const h=b.cfg.eave||6;tops.push({base:b.poly,top:b.poly.map(p=>[p[0],p[1],h]),ctx:1})});
   if(SN.alt>2&&DWA.v3o.sh){g.fillStyle='rgba(30,41,59,.28)';tops.filter(T=>DWA.v3o.ctx||!T.ctx).forEach(T=>{const pj=T.top.map(p=>[p[0]-p[2]*sx/sz,p[1]-p[2]*sy/sz]),hl=hull(T.base.concat(pj)).map(p=>pr(p[0],p[1],0.03));g.beginPath();hl.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fill()})}
   // 주변 건물(연하게)
-  DWA.blds.filter(b=>!b.on&&DWA.v3o.ctx).forEach((b,bi)=>{CUR={g:'c'+bi,m:0};const h=b.cfg.eave||6,P=b.poly;for(let i=0;i<P.length-1;i++){const a=P[i],d=P[i+1],n=[d[1]-a[1],-(d[0]-a[0]),0];F([[a[0],a[1],0],[d[0],d[1],0],[d[0],d[1],h],[a[0],a[1],h]],uc90(b.use,b.house,lit(n),.62),'rgba(100,116,139,.55)',0.6)}F(P.map(p=>[p[0],p[1],h]),uc90(b.use,b.house,1,.75,1),'rgba(100,116,139,.55)',0.6)});
+  DWA.blds.filter(b=>!b.on&&DWA.v3o.ctx&&!ovl1043(b)).forEach((b,bi)=>{CUR={g:'c'+bi,m:0};const h=b.cfg.eave||6,P=b.poly;for(let i=0;i<P.length-1;i++){const a=P[i],d=P[i+1],n=[d[1]-a[1],-(d[0]-a[0]),0];F([[a[0],a[1],0],[d[0],d[1],0],[d[0],d[1],h],[a[0],a[1],h]],uc90(use1043(b),house1043(b),lit(n),.62),'rgba(100,116,139,.55)',0.6)}F(P.map(p=>[p[0],p[1],h]),uc90(use1043(b),house1043(b),1,.75,1),'rgba(100,116,139,.55)',0.6)});
   // 대상 건물: 벽·지붕·모듈
   const sh=(base,l)=>{const k=0.62+0.38*l;return`rgb(${Math.round(base[0]*k)},${Math.round(base[1]*k)},${Math.round(base[2]*k)})`};
   on.forEach((r,ri)=>{CUR={g:'t'+ri,m:0};const P=r.B.poly,e=r.eave;for(let i=0;i<P.length-1;i++){const a=P[i],d=P[i+1],n=[d[1]-a[1],-(d[0]-a[0]),0];F([[a[0],a[1],0],[d[0],d[1],0],[d[0],d[1],e],[a[0],a[1],e]],sh([226,232,240],lit(n)),'#64748b',0.8)}
@@ -9054,7 +9069,7 @@ function b3ov71(){try{const R0=$('dwaR'),c3=R0&&R0.querySelector('.r3c');if(!c3|
   const ty={gable:'A형(박공)',flat:'평지붕',shed:'외쪽(편경사)',hip:'모임지붕'}[r&&r.type]||(r&&r.type)||'-',ctx=(DWA.blds||[]).filter(b=>!b.on).length;
   $('b3f71').textContent=r?`지붕 ${ty} ${f1(r.rtilt||0)}° · 처마 ${f1(r.eave||0)} m · 용마루 ${f1(r.h1||r.eave||0)} m · 주변 건물 ${ctx}동`:'지붕 배치 건물 없음';
   const bad=DWA.bad68?DWA.bad68.size:0;
-  $('b3lg71').innerHTML=`<b>배치 색</b><div><i class="c7 b"></i>파랑 = 모듈</div><div><i class="c7 s71"></i>하늘색 테두리 = 고른 모듈</div><div><i class="c7 r"></i>빨강 테두리 = 규칙 확인(겹침·지붕 밖·이격) ${bad}장</div><div><i class="c7 g71"></i>회색 = 주변 건물 · 어두운 면 = 그림자</div><div><i class="c7 o71"></i>주황 선 = 필지 경계</div><small>모듈을 누르면 고르기 · 오른쪽 클릭 = 편집 메뉴</small>`;
+  $('b3lg71').innerHTML=`<b>배치 색</b><div><i class="c7 b"></i>파랑 = 모듈</div><div><i class="c7 s71"></i>하늘색 테두리 = 고른 모듈</div><div><i class="c7 r"></i>빨강 테두리 = 규칙 확인(겹침·지붕 밖·이격) ${bad}장</div><div><i class="c7 g71"></i>회색 = 용도 모름 주변 건물 · 어두운 면 = 그림자</div><div><i class="c7 o71"></i>주황 선 = 필지 경계</div><small>모듈을 누르면 고르기 · 오른쪽 클릭 = 편집 메뉴</small>`;
   cp71();side71()}catch(e){console.warn('b3ov71',e)}}
 // 방위: 지금 보는 방향 기준으로 남쪽을 가리킴(건물 3D 화면 회전과 함께)
 function cp71(){const c=$('b3cp71');if(!c||!DWA.c3)return;const g=c.getContext('2d'),W=c.width,ox=W/2,oy=W/2,C=DWA.c3,se=Math.sin(C.el);let ux=Math.sin(C.yaw),uy=Math.cos(C.yaw)*se;const l=Math.hypot(ux,uy)||1;ux/=l;uy/=l;
@@ -10371,7 +10386,7 @@ function core86(t,x,S2,H){const A=S2.reduce((a,q)=>a+q.area,0),m2=v=>`${fk(v)} m
     if(!O&&st.landApi)act=`<button data-px86="#oLoad">조례에서 이격거리 찾기</button>`}
   else if(t==='grid'){const K0=MV.kep&&MV.kep[x.pnu.slice(0,5)];let r0=null;try{r0=K0&&K0.list?kepRows(K0.list,dong10(x))[0]:null}catch(e){}const s=(()=>{try{return site()}catch(e){return null}})(),W0=s&&MV.pwr&&MV.pwr[s.pnu],sb=W0&&W0.subs&&W0.subs[0];
     const kv=v=>{const m=String(v||'').match(/\d+/g);return m?m.map(n=>+n>=1000?+(n/1000).toFixed(1):+n).join('/')+' kV':''};
-    rows=[['여유용량 판정',!K0?'한전 여유용량 조회 전':K0.busy?'<i class="w72">받는 중…</i>':K0.err?'확인 불가':!r0?'맞는 선로 없음':r0.mn==null?'여유 값 없음':r0.mn>0?`<b class="kb2">여유 있음</b> <small>최소 ${f1(r0.mn)} MW (변전소/변압기/선로 ${r0.v.map(v=>v==null?'-':f1(v)).join(' / ')})</small>`:`<b class="kb0">여유 없음</b> <small>(${r0.v.map(v=>v==null?'-':f1(v)).join(' / ')} MW)</small>`,r0?(r0.mn>0?'':'bad'):''],
+    rows=[['여유용량 판정',!K0?'한전 여유용량 조회 전':K0.busy?'<i class="w72">받는 중…</i>':K0.err?kerr1043(K0):!r0?'맞는 선로 없음':r0.mn==null?'여유 값 없음':r0.mn>0?`<b class="kb2">여유 있음</b> <small>최소 ${f1(r0.mn)} MW (변전소/변압기/선로 ${r0.v.map(v=>v==null?'-':f1(v)).join(' / ')})</small>`:`<b class="kb0">여유 없음</b> <small>(${r0.v.map(v=>v==null?'-':f1(v)).join(' / ')} MW)</small>`,r0?(r0.mn>0?'':'bad'):''],
       ['변전소',r0?esc(r0.s||'-'):sb?`${esc(sb.n)} <small>${fm(sb.d)} · 지도 기준</small>`:'-'],['선로명',r0?esc(r0.d||'-')+(r0.m?` <small>변압기 ${esc(r0.m)}</small>`:''):'-'],
       sb&&r0?['가까운 변전소',`${esc(sb.n)}${sb.v?' <small>'+esc(kv(sb.v))+'</small>':''} · ${fm(sb.d)}`]:null];
     if(!K0&&st.landApi)act=`<button data-px86="#gKapi">한전 여유용량 조회</button>`;act+=`<button data-pt86="한전ON 열기">한전ON 열기 (지번 복사)</button>`}
@@ -10497,7 +10512,7 @@ function rows86(t,q){if(t==='info'){const lc=(MV.ii8[q.pnu]||{}).lc,v=vd86(q);le
       ['행위제한',!Ac?'조회 전':Ac.busy?'<i class="w72">받는 중…</i>':Ac.err?'확인 불가':L.length?(n0?`<b class="kb0">불가·제한 ${n0}건</b>`:n1?`<b class="kb1">조건부 ${n1}건</b>`:'<b class="kb2">가능</b>'):'관련 항목 없음']].filter(Boolean)}
   if(t==='grid'){const K0=MV.kep&&MV.kep[q.pnu.slice(0,5)];let r0=null;try{r0=K0&&K0.list?kepRows(K0.list,dong10(q))[0]:null}catch(e){}const s=(()=>{try{return site()}catch(e){return null}})(),W0=(MV.pwr&&(MV.pwr[q.pnu]||(s&&MV.pwr[s.pnu])))||null,sb=W0&&W0.subs&&dd86(W0.subs)[0];
     const mv=r0?r0.v.map(v=>v==null?'-':f1(v)).join(' / '):'';
-    return[['동·리',esc(dong10(q)||'-')],['여유용량 판정',!K0?'한전 여유용량 조회 전':K0.busy?'<i class="w72">받는 중…</i>':K0.err?'확인 불가':!r0?'맞는 선로 없음':r0.mn==null?'여유 값 없음':r0.mn>0?`<b class="kb2">여유 있음</b> <small>최소 ${f1(r0.mn)} MW (변전소/변압기/선로 ${mv})</small>`:`<b class="kb0">여유 없음</b> <small>(${mv} MW)</small>`],
+    return[['동·리',esc(dong10(q)||'-')],['여유용량 판정',!K0?'한전 여유용량 조회 전':K0.busy?'<i class="w72">받는 중…</i>':K0.err?kerr1043(K0):!r0?'맞는 선로 없음':r0.mn==null?'여유 값 없음':r0.mn>0?`<b class="kb2">여유 있음</b> <small>최소 ${f1(r0.mn)} MW (변전소/변압기/선로 ${mv})</small>`:`<b class="kb0">여유 없음</b> <small>(${mv} MW)</small>`],
       ['변전소',r0?esc(r0.s||'-'):'-'],['선로명',r0?esc(r0.d||'-')+(r0.m?` <small>변압기 ${esc(r0.m)}</small>`:''):'-'],
       ['가까운 변전소',sb?`${esc(sb.n)}${sb.v?' <small>'+esc(kvf86(sb.v))+'</small>':''} · ${fm(sb.d)}`:'-']]}
   return[]}
@@ -12682,7 +12697,7 @@ function showHelp(){openSet('h')}
 const ICO={map:'<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>',cam:'<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
   search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/>',loc:'<circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',layer:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',photo:'<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/>'};
 const ico=(k,sz=20)=>`<svg class="ic" width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]}</svg>`;
-$('gMap').innerHTML=ico('map',22)+'지도';$('gShade').innerHTML=ico('cam',22)+'음영 분석';$('gSet').innerHTML=ico('gear',22)+'설정·도움말<small class="gver">V10.4.2</small>';$('bCam').innerHTML=ico('photo',18);
+$('gMap').innerHTML=ico('map',22)+'지도';$('gShade').innerHTML=ico('cam',22)+'음영 분석';$('gSet').innerHTML=ico('gear',22)+'설정·도움말<small class="gver">V10.4.3</small>';$('bCam').innerHTML=ico('photo',18);
 // D12 홈 화면 앱 설치
 let instP=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instP=e});
 function installHtml(){return isApp?'<p class="src">홈 화면 앱으로 실행 중입니다(전체 화면).</p>':`<p>${instP?'<button id="bInst" style="min-height:40px;font-weight:700">⬇ 홈 화면에 앱 설치 (전체 화면으로 사용)</button>':'크롬 오른쪽 위 <b>⋮ → 홈 화면에 추가</b>(또는 앱 설치)를 누르면 주소창 없이 전체 화면으로 쓸 수 있습니다.'}</p>`}
@@ -13176,6 +13191,88 @@ document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.targ
 try{gridHtml=(f=>function(){let h=f.apply(this,arguments);try{const s=site();const W0=s&&MV.pwr&&MV.pwr[s.pnu],K=s&&MV.kep&&MV.kep[s.pnu.slice(0,5)];const d=v=>v?String(v).slice(0,10):'';
     const ft=`<p class="src kf1042">변전소 거리: 부지 경계에서 가장 가까운 점까지 직선(전선 경로 아님) · 철도용 시설(급전구분소 등)은 따로 표시 · 기준일 전력선 ${d(W0&&W0.at)||'-'}${W0&&W0.src==='tile'?'(중계 서버 월별 저장본)':''} · 한전 ${d(K&&K.at)||'-'}${K&&K.cached?'(저장본)':''} <button data-kf1042="1">새로 받기</button></p>`;
     const rl=W0&&W0.rail&&W0.rail.length?`<p class="src">철도용(계통 연계 대상 아님): ${W0.rail.map(r=>`${esc(r.n)} ${fm(r.d)}`).join(' · ')}</p>`:'';h+=rl+ft}catch(e){}return h})(gridHtml)}catch(e){}
+
+// ===== V10.4.3 =====
+const V1043={th:0.5,kn:'A',min:10,grp:1,hide2d:0,fitN:0,fitMs:0};
+// ---------- (V10.4.3-3) 설치 예상 용량 카드: 토지·지붕 칸을 늘 두 줄 높이로 · 확정 전 지붕 칸도 같은 자리에 글만 ----------
+kwBox10=(f=>function(){const r=f.apply(this,arguments);try{const b=$('kw10');if(b&&!b.hidden)b.querySelectorAll('.kr10').forEach(R=>{if(R.querySelector('i'))return;const bb=R.querySelector('b');
+    if(V1043.kn==='A'&&bb&&R.classList.contains('kn10')){const msg=bb.textContent.trim();bb.textContent='— kW';const i=document.createElement('i');i.textContent=msg;i.title=bb.title||msg;R.appendChild(i)}
+    else{const i=document.createElement('i');i.className='ph1043';i.innerHTML='&nbsp;';R.appendChild(i)}})}catch(e){}return r})(kwBox10);
+
+// ---------- (V10.4.3-4) 지붕 3D: 고른 건물과 바닥이 많이 겹치는 주변 건물은 그리지 않음 ----------
+// 겹친 비율 = 주변 건물 바닥 가운데 고른 건물(들) 안에 드는 몫(14×14 점으로 셈)
+const OV1043=new Map();
+function ovl1043(b){try{if(!b||b.on)return false;const on=DWA.blds.filter(o=>o.on&&o!==b);if(!on.length)return false;
+    const k=b.id+'|'+b.poly.length+':'+b.poly[0][0].toFixed(2)+'|'+on.map(o=>o.id+':'+o.poly.length+':'+o.poly[0][0].toFixed(2)+':'+o.poly[0][1].toFixed(2)).join(',')+'|'+V1043.th;
+    if(OV1043.has(k))return OV1043.get(k);if(OV1043.size>3000)OV1043.clear();
+    const P=b.poly,xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);let n=0,m=0;
+    for(let i=0;i<14;i++)for(let j=0;j<14;j++){const p=[x0+(x1-x0)*(i+.5)/14,y0+(y1-y0)*(j+.5)/14];if(!pipXY(p,P))continue;n++;if(on.some(o=>pipXY(p,o.poly)))m++}
+    const v=n>0&&m/n>=V1043.th;OV1043.set(k,v);return v}catch(e){return false}}
+// 꺾인 지붕을 날개로 나눈 뒤 주변 건물을 더 불러오면 원래 건물(나누기 전)이 「후보」로 다시 들어오던 것 빼기
+function dedup1043(){try{if(!DWA.sp96||!DWA.sp96.size)return 0;const cen=P=>P.reduce((a,p)=>[a[0]+p[0]/P.length,a[1]+p[1]/P.length],[0,0]);
+    const C=[...DWA.sp96.values()].map(o=>[o.k,cen(o.poly)]),n0=DWA.blds.length;
+    DWA.blds=DWA.blds.filter(b=>{if(b.on||b.man||b.par96)return true;const c=cen(b.poly);return!C.some(([k,cc])=>(k&&b.k===k)||Math.hypot(c[0]-cc[0],c[1]-cc[1])<1.5)});
+    const d=n0-DWA.blds.length;if(d){V1043.dd=(V1043.dd||0)+d;try{dwaRename()}catch(e){}}return d}catch(e){return 0}}
+try{dwaBldLoad=(f=>async function(){const r=await f.apply(this,arguments);try{dedup1043()}catch(e){}return r})(dwaBldLoad)}catch(e){}
+try{dwaFromMap=(f=>function(){const r=f.apply(this,arguments);try{dedup1043()}catch(e){}return r})(dwaFromMap)}catch(e){}
+
+// ---------- (V10.4.3-6) 지붕 3D 주변 건물 용도 색: 지도 건물 자료(용도)를 찾아 씀 ----------
+const UB1043={n:-1,m:null,c:null,w:new WeakMap()};
+function ub1043(){const N=MV.bv?MV.bv.size:0;if(UB1043.n===N&&UB1043.m)return UB1043;const m=new Map(),c=[];
+  try{if(MV.bv)for(const o of MV.bv.values()){if(!o||!o.g||!(o.use||o.house))continue;m.set(dwaKey(o.g),o);c.push(o)}}catch(e){}
+  try{(bldAround()||[]).forEach(o=>{if(!o||!o.g||!(o.use||o.house))return;const k=dwaKey(o.g);const p=m.get(k);if(!p||(!p.use&&o.use))m.set(k,o);c.push(o)})}catch(e){}
+  UB1043.n=N;UB1043.m=m;UB1043.c=c;UB1043.w=new WeakMap();return UB1043}
+function ubOf1043(b){try{const U=ub1043();if(U.w.has(b))return U.w.get(b);let o=null;const k=b.k||'',k0=k.split('~')[0];o=U.m.get(k)||U.m.get(k0)||null;
+    if(!o&&DWA.c0){const src=b.par96&&DWA.sp96&&DWA.sp96.get(b.par96)?DWA.sp96.get(b.par96).poly:b.poly,cc=src.reduce((a,p)=>[a[0]+p[0]/src.length,a[1]+p[1]/src.length],[0,0]);let best=2.5;
+      U.c.forEach(q=>{const g=q.g,ll=[g.reduce((s,p)=>s+ +p[0],0)/g.length,g.reduce((s,p)=>s+ +p[1],0)/g.length],xy=dwaXY(ll),d=Math.hypot(xy[0]-cc[0],xy[1]-cc[1]);if(d<best){best=d;o=q}})}
+    U.w.set(b,o);return o}catch(e){return null}}
+// 지도 건물 자료에 용도 코드만 있으면(「기타(17000)」처럼) 코드 앞 두 자리로 용도 이름(건축법 시행령 별표 1 순서, 추정)
+const UCODE1043={'01':'단독주택','02':'공동주택','03':'제1종근린생활시설','04':'제2종근린생활시설','05':'문화및집회시설','06':'종교시설','07':'판매시설','08':'운수시설','09':'의료시설','10':'교육연구시설','11':'노유자시설','12':'수련시설','13':'운동시설','14':'업무시설','15':'숙박시설','16':'위락시설','17':'공장','18':'창고시설','19':'위험물저장및처리시설','20':'자동차관련시설','21':'동물및식물관련시설','22':'자원순환관련시설','23':'교정및군사시설','24':'방송통신시설','25':'발전시설','26':'묘지관련시설','27':'관광휴게시설','28':'장례시설','29':'야영장시설'};
+function ucName1043(u){const m=/^기타\((\d{2})\d{3}\)$/.exec(u||'');return m&&UCODE1043[m[1]]?UCODE1043[m[1]]:(u||'')}
+function use1043(b){if(b&&b.use)return ucName1043(b.use);const o=ubOf1043(b);return o?ucName1043(o.use||''):''}
+try{ucK90=(f=>function(use,house){return f(ucName1043(use),house)})(ucK90)}catch(e){}
+function house1043(b){if(b&&b.house)return true;const o=ubOf1043(b);return!!(o&&o.house)}
+
+// ---------- (V10.4.3-5) 전체 화면 글 잘림·겹침: 상자는 그대로, 글자 크기로 맞춤 ----------
+// 칸을 넘는 글은 같은 묶음(같은 창 · 같은 종류)끼리 같은 비율로 줄임 · 최소 크기에서도 넘치면 … + 마우스 안내
+const FIT1043=[['select','sel'],['input[type=number],input[type=text],input:not([type])','inp'],
+  ['button','btn'],['label>span,label>b,label>small','lab'],['th','th'],['td>b,td>span,td>small','td'],['#kw10 .kr10 b,#kw10 .kr10 i','kw'],['h3,h4,summary,.h72 b,.h86 b,.ch73 b','hd']];
+const ROOT1043='.rp9,#b3p10,.ri91,#dwaP,#le9P,#cmp73,#mvB,#kw10,#topAct,.wp1042,#lgBox,#lg7,#b3lg71,#dwaR,#v3d,#dwa,#le9';
+const CV1043=document.createElement('canvas').getContext('2d');
+function txtW1043(el,t){const c=getComputedStyle(el);CV1043.font=`${c.fontStyle} ${c.fontWeight} ${c.fontSize} ${c.fontFamily}`;return CV1043.measureText(t).width+(parseFloat(c.letterSpacing)||0)*t.length}
+function need1043(el,kind){const c=getComputedStyle(el);
+  if(kind==='sel'||kind==='inp'){const t=el.tagName==='SELECT'?((el.options[el.selectedIndex]||{}).text||''):el.value;if(!t)return 1;
+    const av=el.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight)-(el.tagName==='SELECT'?(c.appearance==='none'?2:20):(el.type==='number'?16:2));return av>4?txtW1043(el,t)/av:1}
+  const cw=el.clientWidth;if(cw<4)return 1;const sw=el.scrollWidth;return sw>cw+1?sw/cw:1}
+function fit1043(){const t0=performance.now();try{if(!isPC())return;const G=new Map();
+    FIT1043.forEach(([sel,kind])=>{document.querySelectorAll(ROOT1043.split(',').map(r=>r+' '+sel).join(',')).forEach(el=>{if(el.dataset.k1043&&el.dataset.k1043!==kind)return;if(el.dataset.em1043)return;if(el.closest('.hd104,svg,canvas,#lpRail'))return;if(!el.getClientRects().length)return;
+      const r=el.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight+400)return;el.dataset.k1043=kind;
+      if(!el.dataset.fs1043){el.dataset.fs1043=parseFloat(getComputedStyle(el).fontSize)||12;el.dataset.cw1043=el.clientWidth}
+      // 폭이 글자 크기를 따라 줄어드는 칸(em 단위)은 줄여도 소용없으므로 빼고 원래 크기로
+      if(el.style.fontSize&&el.clientWidth<(+el.dataset.cw1043||0)*0.97){el.style.fontSize='';el.classList.remove('fs1043');el.dataset.em1043=1;return}const root=el.closest(ROOT1043);const key=(root?(root.id||root.className.split(' ')[0]):'doc')+'|'+kind+(V1043.grp?'':'|'+G.size);
+      if(!G.has(key))G.set(key,[]);G.get(key).push(el)})});
+    const W=[];G.forEach((L,key)=>{let req=Infinity;const per=L.map(el=>{const base=+el.dataset.fs1043,cur=parseFloat(el.style.fontSize)||base,nd=need1043(el,el.dataset.k1043),atBase=nd*base/cur;
+        return{el,base,cur,atBase}});
+      // 묶음 크기: 기본 크기가 같은 것끼리 가장 많이 넘치는 것 기준
+      const byBase=new Map();per.forEach(p=>{const k=p.base;if(!byBase.has(k))byBase.set(k,[]);byBase.get(k).push(p)});
+      byBase.forEach((ps,base)=>{const mx=Math.max(...ps.map(p=>p.atBase));let fs=base;if(mx>1.005)fs=Math.max(Math.min(V1043.min,base),Math.floor(base/mx*4)/4);
+        ps.forEach(p=>{const want=fs<base-0.01?fs:null;W.push([p.el,want,p.atBase*base/(want||base)>1.02,p.el.dataset.k1043])})})});
+    W.forEach(([el,want,over,kind])=>{const s=want?want+'px':'';if(el.style.fontSize!==s)el.style.fontSize=s;el.classList.toggle('fs1043',!!want);
+      const full=kind==='sel'?((el.options[el.selectedIndex]||{}).text||''):kind==='inp'?'':el.textContent.trim();
+      if(over&&full){el.classList.add('ov1043');if(!el.title)el.title=full,el.dataset.t1043=1}else{el.classList.remove('ov1043');if(el.dataset.t1043){el.removeAttribute('title');delete el.dataset.t1043}}});
+    // 줄였더니 칸 폭도 같이 줄어든 것(em 단위 칸)은 되돌리고 다음부터 빼기
+    W.forEach(([el,want])=>{if(want&&el.clientWidth<(+el.dataset.cw1043||0)*0.97){el.style.fontSize='';el.classList.remove('fs1043','ov1043');el.dataset.em1043=1}});
+    // 3D 아래 안내 글이 상태 줄과 겹치면: 글자를 줄이고 상태 줄 앞에서 끊음
+    const sb=$('sb68');document.querySelectorAll('#v3d>p.v3n').forEach(p=>{p.style.maxWidth='';p.style.fontSize='';if(!sb||!sb.getClientRects().length||!p.getClientRects().length)return;const a=p.getBoundingClientRect(),s=sb.getBoundingClientRect();
+      if(a.right>s.left-6&&a.bottom>s.top&&a.top<s.bottom){const av=s.left-8-a.left;if(av>60){const base=parseFloat(getComputedStyle(p).fontSize)||11,nd=p.scrollWidth/av;p.style.fontSize=Math.max(V1043.min-0.5,Math.floor(base/Math.max(1,nd)*4)/4)+'px';p.style.maxWidth=av+'px';p.classList.add('v3n1043')}}});
+  }catch(e){console.warn('fit1043',e)}V1043.fitN++;V1043.fitMs=Math.round((performance.now()-t0)*10)/10}
+function fitSoon1043(){clearTimeout(V1043.ft);V1043.ft=setTimeout(()=>{try{fit1043()}catch(e){}},260)}
+try{new MutationObserver(M=>{for(const m of M){const t=m.target;if(t&&t.closest&&t.closest('#mvMap,#mvC,canvas'))continue;fitSoon1043();return}}).observe(document.body,{childList:true,subtree:true,characterData:true})}catch(e){}
+document.addEventListener('change',fitSoon1043,true);addEventListener('resize',fitSoon1043);
+try{document.fonts&&document.fonts.ready.then(fitSoon1043)}catch(e){}
+
+// ---------- (V10.4.3-1) 한전 인증키가 중계 서버에 없을 때: 「확인 불가」 옆에 까닭과 넣는 법(마우스 안내) ----------
+function kerr1043(K){if(K&&K.err&&/KEPCO_KEY/.test(K.err))return'확인 불가 <small class="kk1043" title="중계 서버에 한전 인증키(KEPCO_KEY)가 없습니다 — Cloudflare › 중계 서버 › Settings › Variables and Secrets › Add · 종류 Secret · 이름 KEPCO_KEY · 값 = 한전 전력데이터 개방포털 인증키">한전 키 미등록</small>';return'확인 불가'}
 
 }
 </script>
